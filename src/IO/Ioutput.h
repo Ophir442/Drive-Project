@@ -8,7 +8,7 @@ using namespace std;
 class Ioutput {
     
     public:
-    virtual const void displayCommands(string commands) = 0;
+    virtual const void displayCommands() = 0;
     
     virtual const void displayOutput(string output) = 0;
     
