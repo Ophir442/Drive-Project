@@ -12,7 +12,7 @@ public:
     virtual string getCommand() = 0;
 
     // Returns true if the given command is invalid (used for error handling).
-    virtual bool errorHandle(string) = 0;
+    virtual bool isValid(string) = 0;
 
     virtual ~IInput() = default;
 };
