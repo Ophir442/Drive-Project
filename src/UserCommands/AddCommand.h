@@ -3,8 +3,6 @@
 
 #include "Icommand.h"
 
-#include <stdexcept> // for std::Invalid_argument
-
 class AddCommand : public ICommands
 {
 private:

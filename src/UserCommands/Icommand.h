@@ -1,6 +1,8 @@
 #ifndef ICommand_H
 #define ICommand_H
 
+#include <stdexcept> // for std::Invalid_argument
+
 using namespace std;
 
 // Interface declaration
