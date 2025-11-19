@@ -1,7 +1,7 @@
 #ifndef ICommand_H
 #define ICommand_H
 
-#include <stdexcept> // for std::Invalid_argument
+#include <stdexcept> // for std::Invalid_argument, std::allocation_error, etc.
 
 using namespace std;
 
