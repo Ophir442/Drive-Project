@@ -12,9 +12,10 @@ public:
 
     // const because it does not modify the state of the object.
     virtual void execute(vector<string> args) const = 0;
+
+    // Returns true if the given command and arguments are valid (used for error handling).
+    virtual bool isValid(vector<string> args) = 0;
     
-    // validate() / displayError() methods will be implemented in derived classes and used in execute().
-    // I couldnt put them here because we dont know what parameters they will take.
 };
 
 #endif
