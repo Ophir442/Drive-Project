@@ -13,9 +13,8 @@ public:
     // const because it does not modify the state of the object.
     virtual void execute(vector<string> args) const = 0;
 
-    // Returns true if the given command and arguments are valid (used for error handling).
+    // Returns true if the given arguments are valid (used for error handling).
     virtual bool isValid(vector<string> args) = 0;
-    
 };
 
 #endif
