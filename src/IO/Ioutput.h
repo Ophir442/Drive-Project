@@ -8,9 +8,10 @@ using namespace std;
 class Ioutput {
     
     public:
-    virtual const void displayCommands() = 0;
     
-    virtual const void displayOutput(string output) = 0;
+    virtual void displayCommands(string command) = 0;
+    
+    virtual void displayOutput(string output) = 0;
     
     virtual ~Ioutput() = default;
 };
