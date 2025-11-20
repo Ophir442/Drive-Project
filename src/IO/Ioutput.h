@@ -1,16 +1,18 @@
 #ifndef IOUTPUT_H
 #define IOUTPUT_H
 
+#include "../UserCommands/Icommand.h"
 using namespace std;
 
+#include <map>
 #include <string>
 // Interface declaration
 class Ioutput {
 
 public:
 
-    // Prints a single command name (used when listing all supported commands).
-    virtual void displayCommands(string command) const = 0;
+    // Prints all commands options to the user.
+    virtual void displayCommands(map<string, ICommands*> commands) const = 0;
 
     // Prints a general output line to the user (results, messages, etc.).
     virtual void displayOutput(string output) const = 0;
