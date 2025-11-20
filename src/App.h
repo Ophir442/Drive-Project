@@ -17,7 +17,7 @@ private:
     // a map of all compressors
     map<string, ICompressor*> compressors;
     // a list of all listeners
-    vector<IListener*> listeners;
+    vector<IInput*> listeners;
     // output handler
     IOutput* output; 
     // Data Base handler
