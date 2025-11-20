@@ -8,7 +8,7 @@
 #include <map>
 #include <string>
 
-App::App() :
+App::App() {
     // Initialize commands map
     commands["add"] = new AddCommand(/*arguments */);
     commands["get"] = new GetCommand(/*arguments */);
@@ -25,7 +25,6 @@ App::App() :
 
     // Initialize database handler
     database = new FolderManager();
-{
 }
 
 
@@ -33,9 +32,18 @@ void App::run() {
     // Implementation of the loop shown in the middle of the whiteboard UML
     while (true) {
         // Display menu
-        output.displayMenu();
-        // 2. Get input
-        // 3. Find command in map
-        // 4. Execute command
+        output->displayCommands(commands);
+
+        // Listen for input. Assuming single input listener for simplicity
+        // later we need to change it!!!!
+        string commandName = listeners[0]->getCommand();
+        // try to find the command in the map and execute it
+        try { 
+            commands[commandName]->execute();
+        }
+        catch (...) { // catch all exceptions e.g., invalid command
+            output->displayOutput("Invalid command. Please try again."); // maybe different message
+            continue; // go back to the start of the loop
+        }
     }
 }
