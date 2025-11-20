@@ -41,8 +41,10 @@ void App::run() {
         vector<string> args(commandAndArgs.begin() + 1, commandAndArgs.end());  // extract arguments
         // try to find the command in the map and execute it
         try { 
-            if(!commands[commandName]->isValid(args)) // validate command arguments
-                    output->displayOutput("Incorrect arguments. Please try again."); // maybe different message
+            if(!commands[commandName]->isValid(args)) { // validate command arguments
+                output->displayOutput("Incorrect arguments. Please try again."); // maybe different message
+                continue; // go back to the start of the loop
+                }
             commands[commandName]->execute(args);
         }
         catch (...) { // catch all exceptions e.g., invalid command
