@@ -1,19 +1,18 @@
-# שימוש בתמונה רשמית של GCC (קומפיילר C++) כפי שמופיע במצגת
 FROM gcc:latest
 
-# התקנת CMake (אם תרצה להשתמש ב-CMake כמו בשקופית 40, למרות שאפשר גם בלי)
+# installing cmake
 RUN apt-get update && apt-get install -y cmake
 
-# הגדרת תיקיית העבודה בתוך הקונטיינר
-WORKDIR /usr/src/project
+# configure the working directory inside the container
+WORKDIR /usr/src
 
-# העתקת כל קבצי הפרויקט הנוכחי לתוך הקונטיינר
+# copying all source files to the working directory
 COPY . .
 
-# פקודת הקומפילציה:
-# אנחנו אומרים ל-g++ לקחת את כל קבצי ה-cpp מכל התיקיות
-# וגם מוסיפים דגלים (-I) כדי שיכיר את ה-Headers בכל התיקיות
-RUN g++ -o myApp \
+# compiling the C++ application
+# tell g++ to compile all .cpp files from the specified directories
+# and add the include paths for the header files
+RUN g++ -o App \
     src/BackendCommands/*.cpp \
     src/IO/*.cpp \
     src/UserCommands/*.cpp \
@@ -21,5 +20,5 @@ RUN g++ -o myApp \
     -I./src/IO \
     -I./src/UserCommands
 
-# הרצת התוכנית כברירת מחדל
-CMD ["./myApp"]
+# specifying the command to run the application
+CMD ["./App"]
