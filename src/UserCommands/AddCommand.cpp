@@ -1,23 +1,23 @@
 #include "AddCommand.h"
 
-#include "IFileSystem.h"
-#include "ICompression.h"
+#include "IdataBaseHandler.h"
+#include "Icompressor.h"
 
 
 // Constructor
-AddCommand::AddCommand(IFileSystem* fileSystem, ICompression* compression)
-    : fileSystem(fileSystem), compression(compression)  // initialize members after ':' for efficiency
+AddCommand::AddCommand(IdataBaseHandler* dataBase, Icompressor* compressor) 
+    : dataBase(dataBase), compressor(compressor) // initialize members after ':' 
 {
 }
 
 AddCommand::~AddCommand() // Destructor
 {
     // Clean up resources
-    delete fileSystem;
-    delete compression;
+    delete dataBase;
+    delete compressor;
 }
 
-AddCommand::isValid(vector<string> args) // Validate arguments
+bool AddCommand::isValid(vector<string> args) const // Validate arguments
 {
     // Check if the 2 arguments are provided (fileName and content)
     if (args.size() != 2) {
@@ -35,7 +35,7 @@ AddCommand::isValid(vector<string> args) // Validate arguments
     }
 
     // Check if the file name already exists in the database
-    if (fileSystem->fileExists(args[0])) {
+    if (dataBase->isExists(args[0])) {
         return false;
     }
 
@@ -43,19 +43,19 @@ AddCommand::isValid(vector<string> args) // Validate arguments
     return true;
 }
 
-AddCommand::execute(vector<string> args) const // Execute the command
+void AddCommand::execute(vector<string> args) const // Execute the command
 {
     // Validate arguments
     if (!isValid(args)) {
-        throw invalid_argument();
+        throw exception();
     }
     // Extract arguments
     string filename = args[0];
     string content = args[1];
 
     // Compress the content before adding to the database
-    string compressedContent = compression->compress(content);
+    string compressedContent = compressor->compressFile(content);
 
     // Add file to database
-    addFileToDatabase(filename, compressedContent);
+    dataBase-> insertFile(filename, compressedContent);
 }
