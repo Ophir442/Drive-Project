@@ -14,8 +14,6 @@ using namespace std;
 class CLIManager : public IInput, public Ioutput {
 
 private:
-    IInput* inputHandler; // Pointer to input handler
-    Ioutput* outputHandler; // Pointer to output handler
     map<string, ICommands*> commands; // Map of command names to command objects
 public:
     // Constructor
