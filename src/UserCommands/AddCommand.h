@@ -19,9 +19,6 @@ private:
     // Returns true if the given arguments are valid (used for error handling).
     virtual bool isValid(vector<string> args) = 0;
 
-    // add file to database (using the Database handler)
-    // throw exception for file operation errors.
-    void addFileToDatabase(const string filename, const string content) const;
 public:
     AddCommand(); // constructor
 

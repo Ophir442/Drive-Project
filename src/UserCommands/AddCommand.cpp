@@ -6,7 +6,7 @@
 
 // Constructor
 AddCommand::AddCommand(IFileSystem* fileSystem, ICompression* compression)
-    : fileSystem(fileSystem), compression(compression)  // initialize members
+    : fileSystem(fileSystem), compression(compression)  // initialize members after ':' for efficiency
 {
 }
 
@@ -47,9 +47,9 @@ AddCommand::execute(vector<string> args) const // Execute the command
 {
     // Validate arguments
     if (!isValid(args)) {
-        throw invalid_argument("Invalid arguments for AddCommand.");
+        throw invalid_argument();
     }
-
+    // Extract arguments
     string filename = args[0];
     string content = args[1];
 
