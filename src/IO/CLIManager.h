@@ -26,7 +26,7 @@ public:
     vector<string> getCommandAndArgs() override;
     
     // Implementing Ioutput interface
-    void displayCommands(map<string, ICommands*> commands) const override;
+    void displayCommands(vector<string> commands) const override;
     
     // Implementing Ioutput interface
     void displayOutput(string output) const override;

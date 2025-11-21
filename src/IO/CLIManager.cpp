@@ -13,9 +13,9 @@ vector<string> CLIManager::getCommandAndArgs() {
     }
     return commandAndArgs;
 }
-void CLIManager::displayCommands(map<string, ICommands*> commands) const {
-    for (const pair<string, ICommands*>& nameAndCommand : commands) {
-        cout << nameAndCommand.first << endl; // Display each command name
+void CLIManager::displayCommands(vector<string> commands) const {
+    for (const string& nameOfCommand : commands) {
+        cout << nameOfCommand << endl; // Display each command name
     }
 }
 void CLIManager::displayOutput(string output) const {

@@ -1,7 +1,6 @@
 #ifndef IOUTPUT_H
 #define IOUTPUT_H
 
-#include "../UserCommands/Icommand.h"
 using namespace std;
 
 #include <map>
@@ -12,7 +11,7 @@ class Ioutput {
 public:
 
     // Prints all commands options to the user.
-    virtual void displayCommands(map<string, ICommands*> commands) const = 0;
+    virtual void displayCommands(vector<string> commands) const = 0;
 
     // Prints a general output line to the user (results, messages, etc.).
     virtual void displayOutput(string output) const = 0;
