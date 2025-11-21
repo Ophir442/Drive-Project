@@ -15,12 +15,12 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 # Include the directory where your header files are
-include_directories(src/BackendCommands) 
+include_directories(src/BackendCommands)        # Adjust this path as necessary (for example, "src/BackendCommands" for files that are in that folder)
 
 # Add the executable with the CORRECT paths
-add_executable(runTests 
-    src/BackendCommands/RLEcompressor.cpp 
-    tests/compressor.cpp
+add_executable(runTests                         # no need to change this line
+    src/BackendCommands/RLEcompressor.cpp       # Implementation file - change to the file you want to test
+    tests/compressor.cpp                        # Test file for that implementation - change accordingly   
 )
 
 target_link_libraries(runTests gtest_main)
