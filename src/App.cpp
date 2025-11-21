@@ -36,10 +36,16 @@ void App::run() {
 
         // Listen for input. Assuming single input listener for simplicity
         // later we need to change it!!!!
-        string commandName = listeners[0]->getCommand();
+        vector<string> commandAndArgs = listeners[0]->getCommand(); // get command and its arguments
+        string commandName = commandAndArgs[0]; // first element is the command name
+        vector<string> args(commandAndArgs.begin() + 1, commandAndArgs.end());  // extract arguments
         // try to find the command in the map and execute it
         try { 
-            commands[commandName]->execute();
+            if(!commands[commandName]->isValid(args)) { // validate command arguments
+                output->displayOutput("Incorrect arguments. Please try again."); // maybe different message
+                continue; // go back to the start of the loop
+                }
+            commands[commandName]->execute(args);
         }
         catch (...) { // catch all exceptions e.g., invalid command
             output->displayOutput("Invalid command. Please try again."); // maybe different message
