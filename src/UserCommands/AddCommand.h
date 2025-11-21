@@ -16,8 +16,8 @@ private:
     IFileSystem* fileSystem; // pointer to file system handler
     ICompression* compression; // pointer to compression handler
 
-    // validate the input for "add" command. returns validated input or NULL
-    string validateInput(const vector<std::string>& args) const;
+    // Returns true if the given arguments are valid (used for error handling).
+    virtual bool isValid(vector<string> args) = 0;
 
     // add file to database (using the Database handler)
     // throw exception for file operation errors.
