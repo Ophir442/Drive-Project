@@ -9,16 +9,15 @@ WORKDIR /usr/src
 # copying all source files to the working directory
 COPY . .
 
-# compiling the C++ application
-# tell g++ to compile all .cpp files from the specified directories
-# and add the include paths for the header files
-RUN g++ -o App \
-    src/BackendCommands/*.cpp \
-    src/IO/*.cpp \
-    src/UserCommands/*.cpp \
-    -I./src/BackendCommands \
-    -I./src/IO \
-    -I./src/UserCommands
+# setting an environment variable for the database directory
+ENV STORAGE_DIR=/usr/src/file_storage
 
-# specifying the command to run the application
-CMD ["./App"]
+# create the database directory
+# the -p flag creates parent directories as needed and makes no error if the directory already exists
+RUN mkdir -p $STORAGE_DIR
+
+# we use cmake to build the project
+RUN cmake . && make 
+
+# run tests
+CMD ["./runTests"]

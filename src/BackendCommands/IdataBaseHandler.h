@@ -18,7 +18,7 @@ public:
     virtual bool isExists(const string fileName) = 0;
 
     // Insert a file into the database
-    virtual bool insertFile(const string fileName, const filesystem::path filePath) = 0; // return true if inserted, false otherwise
+    virtual bool insertFile(const string fileName, const string content, const filesystem::path filePath) = 0; // return true if inserted, false otherwise
 
     // get all file names in the database
     virtual vector<string> getAllFileNames() = 0;

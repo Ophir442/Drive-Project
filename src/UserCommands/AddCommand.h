@@ -6,6 +6,7 @@
 #include "Icompressor.h"
 #include <string>
 #include <vector>
+#include <cstdlib> // for getenv
 
 using namespace std;
 
