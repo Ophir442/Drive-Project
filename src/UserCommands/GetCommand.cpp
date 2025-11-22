@@ -1,13 +1,13 @@
 #include "GetCommand.h"
 
 // Constructor
-GetCommand::GetCommand(IdataBaseHandler* dataBase)
-    : dataBase(dataBase) // initialize members after ':'
+GetCommand::GetCommand(IdataBaseHandler* dataBase, Icompressor* compressor) 
+    : dataBase(dataBase), compressor(compressor) // initialize members after ':' 
 {
 }
 
 // Destructor
-GetCommand::~GetCommand() // Destructor
+GetCommand::~GetCommand()
 {
     // Clean up resources
     delete dataBase;
@@ -31,9 +31,20 @@ void GetCommand::execute(vector<string> args) const
         throw exception();
     }
     // Extract argument
-    string filename = args[0];
-    // Retrieve file content from database
-    string fileContent = dataBase->getContent(filename);
-    // Display file content
-    cout << fileContent << endl;
+    string fileName = args[0];
+    // Check if file exists in database
+    if (!dataBase->isExists(fileName)) {
+        throw exception();
+    }
+    try {
+        // Retrieve file content from database
+        string fileContent = dataBase->getContent(fileName);
+        // Decompress file content before returning it
+        string decompressedContent = compressor->decompressFile(fileContent);
+        // Display file content
+        cout << decompressedContent << endl;
+    } catch (...) {
+        // If any exception occurs, rethrow as a generic exception
+        throw exception();
+    }
 }
