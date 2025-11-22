@@ -1,7 +1,7 @@
     #include "SearchCommand.h"
 
     // Constructor
-    SearchCommand::SearchCommand(IdataBAseHandler* dataBase)
+    SearchCommand::SearchCommand(IdataBaseHandler* dataBase)
         : dataBase(dataBase)// initialize members after ':' 
     {
     }
@@ -33,7 +33,14 @@
         // Extract argument
         string fileContent = args[0];
         // Search for files containing the given content
-        vector<string> matchingFiles = dataBase->get(fileContent);
+        vector<string> allFiles = dataBase->getAllFileNames();
+        vector<string> matchingFiles;
+        for (const string& filename : allFiles) {
+            string content = dataBase->getContent(filename);
+            if (content.find(fileContent) != string::npos) {
+                matchingFiles.push_back(filename);
+            }
+        }
         // Display matching file names
         for (const string& filename : matchingFiles) {
             cout << filename << endl;

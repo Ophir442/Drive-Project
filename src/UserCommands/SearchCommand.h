@@ -2,25 +2,26 @@
 #define SEARCHCOMMAND_H
 
 #include "Icommand.h"
+#include "IdataBAseHandler.h"
+#include "GetCommand.h"
 #include <string>
 #include <vector>
-#include "IdataBAseHandler.h"
 
 using namespace std;
 
-class IdataBAseHandler; // forward declaration
+class IdataBaseHandler; // forward declaration
 
 class SearchCommand : public ICommands
 {
 
 private:
-    IdataBAseHandler* dataBase; // pointer to data base handler
+    IdataBaseHandler* dataBase; // pointer to data base handler
 
     // Returns true if the given file content is valid (used for error handling).
     bool isValid(string fileContent) const;
 
 public:
-    SearchCommand(IdataBAseHandler* dataBase); // constructor
+    SearchCommand(IdataBaseHandler* dataBase); // constructor
     
     ~SearchCommand(); // destructor
     
