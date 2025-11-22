@@ -13,10 +13,10 @@
         delete dataBase;
     }
     // Validate arguments
-    bool SearchCommand::isValid(string fileContent) const 
+    bool SearchCommand::isValid(string fileContent) const
     {
-        // Check if there are spaces in the file content
-        if (fileContent.find(' ') != string::npos) {
+        // Check if the file content is not empty
+        if (fileContent.empty()) {
             return false;
         }
         // else, all checks passed
