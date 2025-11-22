@@ -2,7 +2,7 @@
 #define SEARCHCOMMAND_H
 
 #include "Icommand.h"
-#include "IdataBAseHandler.h"
+#include "IdataBaseHandler.h"
 #include "GetCommand.h"
 #include <string>
 #include <vector>
