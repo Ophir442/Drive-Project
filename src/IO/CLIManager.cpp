@@ -14,9 +14,9 @@ vector<string> CLIManager::getCommandAndArgs() {
     return commandAndArgs;
 }
 void CLIManager::displayCommands(vector<string> commands) const {
-    for (const string& nameOfCommand : commands) {
-        cout << nameOfCommand << endl; // Display each command name
-    }
+    // for (const string& nameOfCommand : commands) {
+    //     cout << nameOfCommand << endl; // Display each command name
+    // }
 }
 void CLIManager::displayOutput(string output) const {
     cout << output << endl; // Display the output message
