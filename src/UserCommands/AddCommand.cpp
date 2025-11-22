@@ -51,7 +51,12 @@ void AddCommand::execute(vector<string> args) const // Execute the command
     }
     // Extract arguments
     string filename = args[0];
+
+    // for the content, we need to join all args from index 1 to end (in case content has spaces)
     string content = args[1];
+    for (int i = 2; i < args.size(); i++) {
+        content += " " + args[i];
+    }
 
     // Compress the content before adding to the database
     string compressedContent = compressor->compressFile(content);
