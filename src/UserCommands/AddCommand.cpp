@@ -19,8 +19,8 @@ AddCommand::~AddCommand() // Destructor
 
 bool AddCommand::isValid(vector<string> args) const // Validate arguments
 {
-    // Check if the 2 arguments are provided (fileName and content)
-    if (args.size() != 2) {
+    // Check if the 2 arguments are provided (fileName and content) (content can be with spaces so even 3 or more args are valid)
+    if (args.size() < 2) {
         return false;
     }
 
