@@ -2,6 +2,10 @@
 #include "UserCommands/AddCommand.h"
 #include "UserCommands/GetCommand.h"
 #include "UserCommands/SearchCommand.h"
+#include "BackendCommands/RLEcompressor.h"
+#include "IO/CLIManager.h"
+#include "BackendCommands/FolderManager.h"
+
 // Include other necessary headers
 
 #include <vector>
@@ -36,7 +40,7 @@ void App::run() {
 
         // Listen for input. Assuming single input listener for simplicity
         // later we need to change it!!!!
-        vector<string> commandAndArgs = listeners[0]->getCommand(); // get command and its arguments
+        vector<string> commandAndArgs = listeners[0]->getCommandAndArgs(); // get command and its arguments
         string commandName = commandAndArgs[0]; // first element is the command name
         vector<string> args(commandAndArgs.begin() + 1, commandAndArgs.end());  // extract arguments
         // try to find the command in the map and execute it
