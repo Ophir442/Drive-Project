@@ -31,6 +31,8 @@
         for (const string& arg : args) {
             fileContent += arg + " ";
         }
+        // Remove trailing space
+        fileContent = fileContent.substr(0, fileContent.size() - 1);
         // Validate file content
         if (!isValid(fileContent)) {
             throw exception();
