@@ -14,13 +14,54 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-# Include the directory where your header files are
-include_directories(src/BackendCommands)        # Adjust this path as necessary (for example, "src/BackendCommands" for files that are in that folder)
+# Include the directory for your source files
+include_directories(src/BackendCommands src/UserCommands src/IO src)
 
-# Add the executable with the CORRECT paths
-add_executable(runTests                         # no need to change this line
-    src/BackendCommands/RLEcompressor.cpp       # Implementation file - change to the file you want to test
-    tests/compressor.cpp                        # Test file for that implementation - change accordingly   
+
+# --- Target 1: The Main Application (COMMENTED OUT) ---
+# שמנו את כל החלק הזה בהערה כדי שלא יכשיל את הבנייה
+#add_executable(mainApp
+    #src/App.cpp
+    #src/BackendCommands/RLEcompressor.cpp
+    #src/UserCommands/AddCommand.cpp
+    #src/UserCommands/GetCommand.cpp
+    #src/UserCommands/SearchCommand.cpp
+    #src/IO/FileHandler.cpp
+#)
+
+# --- Target 2: The Tests ---
+
+add_executable(runTests
+    # RLEcompressor unit tests - PASSED
+    src/BackendCommands/RLEcompressor.cpp
+    tests/compressor.cpp
+
+    # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
+
+    # FileHandler unit tests - NEED TO IMPLEMENTED
+    #src/BackendCommands/FileHandler.cpp
+    #tests/filehandler_tests.cpp
+
+    # CLIManager unit tests - NEED TO IMPLEMENTED
+    #src/IO/CLIManager.cpp
+    #tests/climanager_tests.cpp
+
+    # AddCommand unit tests  - NEED TO IMPLEMENTED
+    #src/UserCommands/AddCommand.cpp
+    #tests/addcommand_tests.cpp
+
+    # GetCommand unit tests  - NEED TO IMPLEMENTED
+    #src/UserCommands/GetCommand.cpp
+    #tests/getcommand_tests.cpp
+
+    # SearchCommand unit tests - NEED TO IMPLEMENTED
+    #src/UserCommands/SearchCommand.cpp
+    #tests/searchcommand_tests.cpp
+
+    # add integration tests
+
+    # end to end tests - NEED TO IMPLEMENT
+    #tests/main_tests.cpp
 )
 
 target_link_libraries(runTests gtest_main)
