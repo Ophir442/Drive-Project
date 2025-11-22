@@ -13,10 +13,10 @@
         delete dataBase;
     }
     // Validate arguments
-    bool SearchCommand::isValid(string fileContent) const 
+    bool SearchCommand::isValid(string fileContent) const
     {
-        // Check if there are spaces in the file content
-        if (fileContent.find(' ') != string::npos) {
+        // Check if the file content is not empty
+        if (fileContent.empty()) {
             return false;
         }
         // else, all checks passed
@@ -26,23 +26,29 @@
     // Execute the command
     void SearchCommand::execute(vector<string> args) const
     {
-        // Validate arguments
-        if (args.size() != 1 || !isValid(args[0])) {
+        // Combine args into a single string representing file content
+        string fileContent;
+        for (const string& arg : args) {
+            fileContent += arg + " ";
+        }
+        // Remove trailing space
+        fileContent = fileContent.substr(0, fileContent.size() - 1);
+        // Validate file content
+        if (!isValid(fileContent)) {
             throw exception();
         }
-        // Extract argument
-        string fileContent = args[0];
         // Search for files containing the given content
         vector<string> allFiles = dataBase->getAllFileNames();
         vector<string> matchingFiles;
-        for (const string& filename : allFiles) {
-            string content = dataBase->getContent(filename);
+        for (const string& fileName : allFiles) {
+            string content = dataBase->getContent(fileName);
+            // Check if the file content contains the search string
             if (content.find(fileContent) != string::npos) {
-                matchingFiles.push_back(filename);
+                matchingFiles.push_back(fileName);
             }
         }
         // Display matching file names
-        for (const string& filename : matchingFiles) {
-            cout << filename << endl;
+        for (const string& fileName : matchingFiles) {
+            cout << fileName << endl;
         }
     }
