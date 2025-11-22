@@ -2,14 +2,14 @@
 #define GETCOMMAND_H
 
 #include "Icommand.h"
-#include "IdataBAseHandler.h"
+#include "IdataBaseHandler.h"
 #include "Icompressor.h"
 #include <string>
 #include <vector>
 
 using namespace std;
 
-class IdataBAseHandler; // forward declaration
+class IdataBaseHandler; // forward declaration
 class Icompressor; // forward declaration
 
 class GetCommand : public ICommands
