@@ -17,9 +17,14 @@ private:
     
     filesystem::path mainStorage;
 
+    filesystem::path folderForLogicalNames;
+
+    filesystem::path logicalNames;
+
 public: 
 
-    FolderManager(const filesystem::path& mainStorage);
+    // Constructor
+    FolderManager::FolderManager(const filesystem::path& mainStorage, const filesystem::path& folderForLogicalNames, const filesystem::path& logicalNames);
         
     // Check if a file exists in the database
     bool isExists(const string fileName) override;

@@ -17,8 +17,22 @@ string sha256(const string& str) {
     return ss.str();
 }
 
-FolderManager::FolderManager(const filesystem::path& mainStorage) : mainStorage(mainStorage) {
-
+FolderManager::FolderManager(const filesystem::path& mainStorage, const filesystem::path& folderForLogicalNames, const filesystem::path& logicalNames) : mainStorage(mainStorage), folderForLogicalNames(folderForLogicalNames), logicalNames(logicalNames) {
+    if (!filesystem::exists(folderForLogicalNames / logicalNames)) {
+        std::ofstream out(folderForLogicalNames / logicalNames);
+    }
+    ifstream in(folderForLogicalNames / logicalNames);
+    if (!in.is_open()) {
+        throw exception();
+    }
+    string logicalName;
+    while (getline(in, logicalName)) {
+        if (logicalName.empty()) {
+            continue;
+        }
+        string physicalName = sha256(logicalName);
+        logicToPhysicalName.insert({logicalName, physicalName});
+    }
 }
 
 bool FolderManager::isExists(const string fileName) {
@@ -41,6 +55,12 @@ bool FolderManager::insertFile(const string fileName, const string content, cons
     if (!out) {         
         return false;
     }
+    ofstream out(logicalNames, std::ios::app);
+    if (!out.is_open()) {
+        deleteFile(fileName);
+        return false;
+    }
+    out << fileName << '\n';
     return true;
 }
 
