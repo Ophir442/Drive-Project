@@ -15,6 +15,7 @@ class CLIManager : public IInput, public Ioutput {
 
 private:
     map<string, ICommands*> commands; // Map of command names to command objects
+    static string parseVecIntoString(const vector<string>& args);
 public:
     // Constructor
     CLIManager(IInput* inputHandler, Ioutput* outputHandler, map<string, ICommands*> commands);
