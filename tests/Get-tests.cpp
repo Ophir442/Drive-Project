@@ -121,8 +121,34 @@ protected:
 
 // --- Test Cases ---
 
-TEST_F(GetCommandTest, GetExistingFile) {
+TEST_F(GetCommandTest, sanityCheck) {
     createAndGetFile("testFile.txt", "This is a test file content.");
     createAndGetFile("abcd", "this is a file without .txt in the end");
     createAndGetFile("file123", "1234567890");
+}
+
+TEST_F(GetCommandTest, edgeCases) {
+    createAndGetFile("emptyfile.txt", "");
+    createAndGetFile("special_chars_!@#.txt!", "!@#$%^& *()_+");
+    createAndGetFile("longfilename_" + string(100, 'a') + ".txtttt", "Long filename content.");
+}
+
+TEST_F(GetCommandTest, invalidFileName) {
+    // Empty file name
+    vector<string> args1 = {""};
+    GetFileTests(args1, "", false);
+
+    // File does not exist
+    vector<string> args2 = {"nonExistentFile.txt"};
+    GetFileTests(args2, "", false);
+}
+
+TEST_F(GetCommandTest, invalidArguments) {
+    // No arguments
+    vector<string> args1 = {};
+    GetFileTests(args1, "", false);
+
+    // More than one argument
+    vector<string> args2 = {"file1.txt", "file2.txt"};
+    GetFileTests(args2, "", false);
 }
