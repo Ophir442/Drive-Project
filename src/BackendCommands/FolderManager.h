@@ -4,11 +4,8 @@
 
 using namespace std;
 
-
 class FolderManager: public IdataBaseHandler {
 
-private:
-    IdataBaseHandler *dataBase;
 public:
         
     // Check if a file exists in the database
@@ -26,6 +23,6 @@ public:
     // delete a file from the database
     bool deleteFile(const string fileName) override;
 
-}
+};
 
 #endif
