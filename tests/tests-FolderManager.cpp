@@ -75,12 +75,7 @@ TEST_F(FolderManagerTest, BatchOperations) {
 
     vector<string> files = dbHandler->getAllFileNames();
     EXPECT_EQ(files.size(), 3);
-    
-    int found = 0;
-    for(const auto& f : files) {
-        if(f == "a.txt" || f == "b.txt" || f == "c.txt") found++;
-    }
-    EXPECT_EQ(found, 3);
+    EXPECT_EQ(files, {"a.txt", "b.txt", "c.txt"});
 }
 
 // 4. Stability: Persistence, Overwriting, and Stress
