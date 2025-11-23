@@ -43,7 +43,7 @@ add_executable(runTests
     #tests/filehandler_tests.cpp
 
     # CLIManager unit tests - NEED TO IMPLEMENTED
-    #src/IO/CLIManager.cpp
+    src/IO/CLIManager.cpp
     #tests/climanager_tests.cpp
 
     # AddCommand unit tests  - now is  IMPLEMENTing

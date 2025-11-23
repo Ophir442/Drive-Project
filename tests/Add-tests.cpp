@@ -2,6 +2,7 @@
 #include "AddCommand.h"
 #include "IdataBaseHandler.h"
 #include "Icompressor.h"
+#include "CLIManager.h"
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -81,34 +82,39 @@ protected:
         filesystem::remove_all(testStoragePath);
     }
 
-    // --- Helper Methods ---
+    // Helper functions to simplify test code
+    void AddFileTests(const vector<string>& args, bool shouldSucceed = true) {
+        vector<string> contentVec(args.begin() + 1, args.end());
+        string expectedContent = CLIManager::parseVecIntoString(contentVec);
+        string expectedCompressedContent = "COMPRESSED_" + expectedContent;
+        if (shouldSucceed) {
+            // Execute the command
+            EXPECT_NO_THROW(addCmd->execute(args));
 
-    void parseVecIntoString(const vector<string>& args) {
-        string content = args[1]; // from vector of words (no spaces) to string
-        for (int i = 2; i < args.size(); i++) 
-            content += " " + args[i]; 
-        
-        return content;
+            // Verify the file "exists" in the Mock Database
+            EXPECT_TRUE(mockDB->isExists(args[0]));
+
+            // Verify the stored content matches our Mock Compression logic
+            EXPECT_EQ(mockDB->storedFiles[args[0]], expectedCompressedContent);
+            }
+        else {
+            // We expect validation to fail and throw an exception
+            EXPECT_THROW(addCmd->execute(args), exception);
+        }
     }
 };
 
 // --- Tests ---
 
-// Sanity check: Adding a valid file
+// Adding a valid file
 TEST_F(AddCommandTest, Sanity_AddValidFile) {
     // The command simulates: "add myFile.txt Hello World From Cpp"
-    vector<string> args = {"myFile.txt", "Hello", "World", "From", "Cpp"};
-    string expectedContent = "Hello World From Cpp";
-    string expectedCompressed = "COMPRESSED_" + expectedContent;
-
-    // Execute the command
-    EXPECT_NO_THROW(addCmd->execute(args));
-
-    // Verify the file "exists" in the Mock Database
-    EXPECT_TRUE(mockDB->isExists("myFile.txt"));
-
-    // Verify the stored content matches our Mock Compression logic
-    EXPECT_EQ(mockDB->storedFiles["myFile.txt"], expectedCompressed);
+    AddFileTests({"myFile.txt", "Hello", "World", "From", "Cpp"});
+    AddFileTests({"repetition.txt", "AAAAA", "BBBBB", "CCCCC", "DDDDD"});
+    AddFileTests({"special_chars.txt", "Data:", "12345", "Rate:", "5/10", "Status:", "#OK!"});
+    AddFileTests({"empty_content.txt", ""});
+    AddFileTests({"single_word.txt", "JustOneWord"});
+    AddFileTests({"long_content.txt", string(1000, 'A'), string(1000, 'B')}); // 1000 'A's, a space and than 1000 'B's
 }
 
 // Test: Attempting to add a file that already exists
