@@ -23,8 +23,13 @@ void CLIManager::displayOutput(string output) const {
 }
 
 string CLIManager::parseVecIntoString(const vector<string>& args) { //this is a static method
-        string content = args[1]; // from vector of words (no spaces) to string
-        for (int i = 2; i < args.size(); i++) 
+        // check if there are enough arguments
+        if (args.size() < 1) {
+            return "";
+        }
+        
+        string content = args[0]; // from vector of words (no spaces) to string
+        for (int i = 1; i < args.size(); i++) 
             content += " " + args[i]; 
         
         return content;
