@@ -31,6 +31,9 @@ public:
     // Implementing Ioutput interface
     void displayOutput(string output) const override;
 
+    // Helper static function to parse a vector of strings into a single string
+    static string parseVecIntoString(const vector<string>& args);
+
     // virtual destructor
     ~CLIManager() = default;
 };

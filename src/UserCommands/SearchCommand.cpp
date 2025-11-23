@@ -1,4 +1,5 @@
     #include "SearchCommand.h"
+    #include "../IO/CLIManager.h"
 
     // Constructor
     SearchCommand::SearchCommand(IdataBaseHandler* dataBase)
@@ -27,12 +28,7 @@
     void SearchCommand::execute(vector<string> args) const
     {
         // Combine args into a single string representing file content
-        string fileContent;
-        for (const string& arg : args) {
-            fileContent += arg + " ";
-        }
-        // Remove trailing space
-        fileContent = fileContent.substr(0, fileContent.size() - 1);
+        string fileContent = CLIManager::parseVecIntoString(args);
         // Validate file content
         if (!isValid(fileContent)) {
             throw exception();
