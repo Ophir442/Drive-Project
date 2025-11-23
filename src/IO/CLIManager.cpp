@@ -21,3 +21,16 @@ void CLIManager::displayCommands(vector<string> commands) const {
 void CLIManager::displayOutput(string output) const {
     cout << output << endl; // Display the output message
 }
+
+string CLIManager::parseVecIntoString(const vector<string>& args) { //this is a static method
+        // check if there are enough arguments
+        if (args.size() < 1) {
+            return "";
+        }
+        
+        string content = args[0]; // from vector of words (no spaces) to string
+        for (int i = 1; i < args.size(); i++) 
+            content += " " + args[i]; 
+        
+        return content;
+    }

@@ -4,8 +4,10 @@
 #include <map>
 #include <string>
 #include <vector>
-// Include your interfaces
+
 #include "UserCommands/Icommand.h" 
+#include "CLIManager.h"
+#include "Icompressor.h"
 
 using namespace std;
 
@@ -15,11 +17,11 @@ private:
     map<string, ICommands*> commands; 
 
     // a map of all compressors
-    map<string, ICompressor*> compressors;
+    map<string, Icompressor*> compressors;
     // a list of all listeners
     vector<IInput*> listeners;
     // output handler
-    IOutput* output; 
+    Ioutput* output; 
     // Data Base handler
     IDatabase* database;
 
