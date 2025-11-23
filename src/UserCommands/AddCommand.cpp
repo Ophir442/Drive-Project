@@ -60,7 +60,7 @@ void AddCommand::execute(vector<string> args) const // Execute the command
     string compressedContent = compressor->compressFile(content);
 
     // get path to storage directory from the environment variable
-    filesystem::path storagePath = getenv("STORAGE_DIR");
+    filesystem::path storagePath = getenv("DRIVE_STORAGE");
 
     // Add file to database
     dataBase-> insertFile(filename, compressedContent, storagePath);

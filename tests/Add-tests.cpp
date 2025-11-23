@@ -60,9 +60,9 @@ protected:
     void SetUp() override {
         // We set an environment variable so AddCommand knows where to "access"
         // (even though we use a Mock, the code might still look for the env var).
-        setenv("STORAGE_DIR", "./test_storage_env", 1);
+        setenv("DRIVE_STORAGE", "./test_storage_env", 1);
 
-        const char* envPath = getenv("STORAGE_DIR");
+        const char* envPath = getenv("DRIVE_STORAGE");
         testStoragePath = envPath ? envPath : "./test_storage_env";
         filesystem::create_directories(testStoragePath);
 
