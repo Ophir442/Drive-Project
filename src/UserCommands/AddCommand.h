@@ -4,6 +4,7 @@
 #include "Icommand.h"
 #include "IdataBaseHandler.h"
 #include "Icompressor.h"
+#include "CLIManager.h"
 #include <string>
 #include <vector>
 #include <cstdlib> // for getenv
