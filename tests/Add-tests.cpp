@@ -134,5 +134,6 @@ TEST_F(AddCommandTest, EdgeCasesAdd) {
     string longFileName(300, 'a'); // 300 'a's
     AddFileTests({longFileName, "Long", "Filename", "Test"});
     // filename with special characters
-    AddFileTests({"special_!@#.txt", "Special", "Chars", "In", "Filename"});
+    AddFileTests({"wowowowo", "thereIs", "\0", "In", "File"}); // \0 in the file content
+    AddFileTests({"wowo\0wowo", "now", "its", "in", "the","fileName"}, False) // \0 in the file name
 }
