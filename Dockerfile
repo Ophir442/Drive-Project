@@ -18,6 +18,3 @@ RUN mkdir -p $STORAGE_DIR
 
 # we use cmake to build the project
 RUN cmake . && make 
-
-# run tests
-CMD ["./runTests"]
