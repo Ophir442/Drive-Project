@@ -20,9 +20,11 @@ string sha256(const string& str) {
 FolderManager::FolderManager(const filesystem::path& mainStorage) : mainStorage(mainStorage) {
 
 }
+
 bool FolderManager::isExists(const string fileName) {
     return logicToPhysicalName.count(fileName) == 1;
 }
+
 bool FolderManager::insertFile(const string fileName, const string content, const filesystem::path filePath) {
     if (isExists(fileName)) {
         return false;
@@ -41,14 +43,17 @@ bool FolderManager::insertFile(const string fileName, const string content, cons
     }
     return true;
 }
+
 bool FolderManager::deleteFile(const string fileName) {
 
 }
+
 vector<string> FolderManager::getAllFileNames() {
     for (const auto& entry : logicToPhysicalName) {
         cout << entry.first << endl;
     }
 }
+
 string FolderManager::getContent(const string fileName) {
     if (!logicToPhysicalName.count(fileName)) {
         throw exception();

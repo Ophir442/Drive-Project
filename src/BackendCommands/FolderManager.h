@@ -12,9 +12,11 @@ using namespace std;
 class FolderManager: public IdataBaseHandler {
 
 private:
-    string storage_dir;
-    map<string, string> logicToPhysicalName;
+        
+    map<string, string> logicToPhysicalName; 
+    
     filesystem::path mainStorage;
+
 public: 
 
     FolderManager(const filesystem::path& mainStorage);
