@@ -2,6 +2,7 @@
 
 #include "IdataBaseHandler.h"
 #include "Icompressor.h"
+#include "../IO/CLIManager.h"
 
 
 // Constructor
@@ -53,10 +54,8 @@ void AddCommand::execute(vector<string> args) const // Execute the command
     string filename = args[0];
 
     // for the content, we need to join all args from index 1 to end (in case content has spaces)
-    string content = args[1];
-    for (int i = 2; i < args.size(); i++) {
-        content += " " + args[i];
-    }
+    vector<string> contentVec(args.begin() + 1, args.end());
+    string content = CLIManager::parseVecIntoString(contentVec);
 
     // Compress the content before adding to the database
     string compressedContent = compressor->compressFile(content);
