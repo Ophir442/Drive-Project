@@ -45,7 +45,7 @@ bool FolderManager::insertFile(const string fileName, const string content, cons
 }
 
 bool FolderManager::deleteFile(const string fileName) {
-
+    return false;
 }
 
 vector<string> FolderManager::getAllFileNames() {
