@@ -1,6 +1,9 @@
 #ifndef ICommand_H
 #define ICommand_H
 
+#include <string>
+#include <vector>
+
 using namespace std;
 
 // Interface declaration
