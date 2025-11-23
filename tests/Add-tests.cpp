@@ -107,25 +107,32 @@ protected:
 // --- Tests ---
 
 // Adding a valid file
-TEST_F(AddCommandTest, Sanity_AddValidFile) {
+TEST_F(AddCommandTest, SanityAdd) {
     // The command simulates: "add myFile.txt Hello World From Cpp"
     AddFileTests({"myFile.txt", "Hello", "World", "From", "Cpp"});
     AddFileTests({"repetition.txt", "AAAAA", "BBBBB", "CCCCC", "DDDDD"});
-    AddFileTests({"special_chars.txt", "Data:", "12345", "Rate:", "5/10", "Status:", "#OK!"});
-    AddFileTests({"empty_content.txt", ""});
     AddFileTests({"single_word.txt", "JustOneWord"});
-    AddFileTests({"long_content.txt", string(1000, 'A'), string(1000, 'B')}); // 1000 'A's, a space and than 1000 'B's
+    AddFileTests({"numbers.txt", "1234567890", "0987654321"});
+    AddFileTests({"mixed_content.txt", "Line1", "Line2", "123", "!@#$%"});
 }
 
 // Test: Attempting to add a file that already exists
-TEST_F(AddCommandTest, AddExistingFileShouldFail) {
-    // Arrange
-    // Manually insert a file into the fake database
-    mockDB->storedFiles["exists.txt"] = "some data";
-    
-    vector<string> args = {"exists.txt", "new", "content"};
-
-    // Act & Assert
-    // We expect validation to fail and throw an exception
-    EXPECT_THROW(addCmd->execute(args), exception);
+TEST_F(AddCommandTest, EdgeCasesAdd) {
+    AddFileTests({"long_content.txt", string(1000, 'A'), string(1000, 'B'), ""}); // 1000 'A's, a space, 1000 'B's
+    AddFileTests({"empty_content.txt", ""});
+    AddFileTests({"special_chars.txt", "!!!!@#$%^&****()_+-=[]{}|;':,.<>/?`~", "MoreSpecialChars!@#"});
+    AddFileTests({"unicode.txt", "こんにちは", "世界"});
+    // Attempt to add a file that already exists
+    AddFileTests({"foo.txt", "This", "should", "succeed"});
+    AddFileTests({"foo.txt", "This", "should", "fail"}, false); // Expect failure
+    EXPECT_EQ(mockDB->storedFiles["foo.txt"], "COMPRESSED_This should succeed"); // Verify original content remains
+    // an empty filename
+    AddFileTests({"", "No", "Filename"}, false); // Expect failure
+    // a filename with only spaces
+    AddFileTests({" ", "Space", "Only"}, false); // Expect failure
+    // very long filename
+    string longFileName(300, 'a'); // 300 'a's
+    AddFileTests({longFileName, "Long", "Filename", "Test"});
+    // filename with special characters
+    AddFileTests({"special_!@#.txt", "Special", "Chars", "In", "Filename"});
 }
