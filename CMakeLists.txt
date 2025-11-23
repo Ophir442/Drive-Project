@@ -39,7 +39,7 @@ add_executable(runTests
     # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
 
     # FileHandler unit tests - NEED TO IMPLEMENTED
-    #src/BackendCommands/FileHandler.cpp
+    #src/BackendCommands/FolderManager.cpp
     #tests/filehandler_tests.cpp
 
     # CLIManager unit tests - NEED TO IMPLEMENTED
@@ -51,8 +51,8 @@ add_executable(runTests
     tests/Add-tests.cpp
 
     # GetCommand unit tests  - NEED TO IMPLEMENTED
-    #src/UserCommands/GetCommand.cpp
-    #tests/getcommand_tests.cpp
+    src/UserCommands/GetCommand.cpp
+    tests/Get-tests.cpp
 
     # SearchCommand unit tests - NEED TO IMPLEMENTED
     #src/UserCommands/SearchCommand.cpp
