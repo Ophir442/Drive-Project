@@ -84,11 +84,13 @@ protected:
 
     // Helper functions to simplify test code
     void AddFileTests(const vector<string>& args, bool shouldSucceed = true) {
-        vector<string> contentVec(args.begin() + 1, args.end());
-        string expectedContent = CLIManager::parseVecIntoString(contentVec);
-        string expectedCompressedContent = "COMPRESSED_" + expectedContent;
         if (shouldSucceed) {
-            // Execute the command
+            vector<string> contentVec(args.begin() + 1, args.end());
+            string expectedContent = CLIManager::parseVecIntoString(contentVec);
+            string expectedCompressedContent = "COMPRESSED_" + expectedContent;
+
+            ASSERT_TRUE(args.size() > 0); // Safety check
+            // execute the command
             EXPECT_NO_THROW(addCmd->execute(args));
 
             // Verify the file "exists" in the Mock Database
