@@ -98,7 +98,7 @@ protected:
             EXPECT_NO_THROW(content = saveOutput([&]() {getCmd->execute(args);}));
 
             // Verify the content matches our expectation
-            EXPECT_EQ(content, expectedContent);
+            EXPECT_EQ(content, expectedContent + "\n"); // because endl adds a newline
         }
         else {
             // We expect validation to fail and throw an exception
