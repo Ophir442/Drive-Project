@@ -15,7 +15,7 @@ App::App() {
     // Initialize commands map
     commands["add"] = new AddCommand(database, compressors["RLE"]);
     commands["get"] = new GetCommand(database, compressors["RLE"]);
-    commands["search"] = new SearchCommand(database);
+    commands["search"] = new SearchCommand(database, compressors["RLE"]);
 
     // Initialize listeners vector
     listeners.push_back(new CLIManager(commands));
@@ -34,12 +34,16 @@ void App::run() {
 
         // Listen for input. Assuming single input listener for simplicity
         // later we need to change it!!!!
-        vector<string> commandAndArgs = listeners[0]->getCommandAndArgs(); // get command and its arguments
+        vector<string> commandAndArgs;
+        try {
+            commandAndArgs = listeners[0]->getCommandAndArgs(); // get command and its arguments
+            } 
+        catch (...) { continue; } // catch all exceptions e.g., empty input
         string commandName = commandAndArgs[0]; // first element is the command name
         if (commandAndArgs.size() <= 1) {
-            continue; // no command entered, go back to start of loop
+            continue; // invalid command entered, go back to start of loop
         }
-        vector<string> args(commandAndArgs.begin() + 1, commandAndArgs.end());  // extract arguments
+        string args = commandAndArgs[1];  // extract arguments
         // try to find the command in the map and execute it
         try { 
             commands[commandName]->execute(args);
