@@ -114,7 +114,7 @@ protected:
 
         // Now, attempt to get the file using GetCommand
         vector<string> args = {fileName};
-        // content += "\n"; // because cout adds a newline
+
         EXPECT_EQ(saveOutput([&]() {getCmd->execute(args);}), content + "\n"); // because endl adds a newline
     }
 };
@@ -133,6 +133,12 @@ TEST_F(GetCommandTest, edgeCases) {
     createAndGetFile("longfilename_" + string(100, 'a') + ".txtttt", "Long filename content.");
 }
 
+TEST_F(GetCommandTest, onlyGet) {
+    createAndGetFile("special_chars_!@#.txt!", "!@#$%^& *()_+");
+    vector<string> arg = {"special_chars_!@#.txt!"};
+    GetFileTests(arg, "!@#$%^& *()_+", true);
+}
+
 TEST_F(GetCommandTest, invalidFileName) {
     // Empty file name
     vector<string> args1 = {""};
@@ -141,6 +147,10 @@ TEST_F(GetCommandTest, invalidFileName) {
     // File does not exist
     vector<string> args2 = {"nonExistentFile.txt"};
     GetFileTests(args2, "", false);
+
+    //no aeguments
+    vector<string> args3 = {};
+    GetFileTests(args3, "", false);
 }
 
 TEST_F(GetCommandTest, invalidArguments) {
