@@ -83,7 +83,7 @@ string FolderManager::getContent(const string fileName) {
     }
     string physicalName = logicToPhysicalName[fileName];
     filesystem::path fullPath = mainStorage / physicalName;
-    std::ifstream in(fullPath, std::ios::binary);
+    ifstream in(fullPath, ios::binary);
     if (!in.is_open()) {
         throw exception();
     }

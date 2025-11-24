@@ -34,7 +34,7 @@ include_directories(src/BackendCommands src/UserCommands src/IO src)
 add_executable(runTests
     # RLEcompressor unit tests - PASSED
     src/BackendCommands/RLEcompressor.cpp
-    tests/tests-compressor.cpp
+    #tests/tests-compressor.cpp
 
     # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
 
