@@ -87,15 +87,15 @@ TEST_F(FolderManagerTest, SystemStabilityAndEdgeCases) {
     EXPECT_EQ(dbHandler->getContent(pFile), "BBBB");
 
     // B. Same Filename
-    // string dupFile = "duplicate.txt";
-    // dbHandler->insertFile(dupFile, "First", getDummyPath(dupFile));
-    // EXPECT_FALSE(dbHandler->insertFile(dupFile, "Second", getDummyPath(dupFile)));
-    // EXPECT_EQ(dbHandler->getContent(dupFile), "First");
+    string dupFile = "duplicate.txt";
+    dbHandler->insertFile(dupFile, "First", getDummyPath(dupFile));
+    EXPECT_FALSE(dbHandler->insertFile(dupFile, "Second", getDummyPath(dupFile)));
+    EXPECT_EQ(dbHandler->getContent(dupFile), "First");
 
     // // C. Large File Stress Test
-    // string largeContent(1000, 'Z'); 
-    // dbHandler->insertFile(largeContent, largeContent, getDummyPath("large.txt"));
-    // EXPECT_EQ(dbHandler->getContent(largeContent), largeContent);
+    string largeContent(1000, 'Z'); 
+    dbHandler->insertFile(largeContent, largeContent, getDummyPath("large.txt"));
+    EXPECT_EQ(dbHandler->getContent(largeContent), largeContent);
 
     // // D. Special Characters in Filenames (\n, \t)
     // string weirdName = "weird\nname\t.txt";
@@ -103,20 +103,20 @@ TEST_F(FolderManagerTest, SystemStabilityAndEdgeCases) {
     // EXPECT_FALSE(dbHandler->isExists(weirdName));
 
     // // E. Hidden Files (Start with dot)
-    // dbHandler->insertFile(".hidden", "Secret", getDummyPath(".hidden"));
-    // EXPECT_TRUE(dbHandler->isExists(".hidden"));
-    // EXPECT_EQ(dbHandler->getContent(".hidden"), "Secret");
+    dbHandler->insertFile(".hidden", "Secret", getDummyPath(".hidden"));
+    EXPECT_TRUE(dbHandler->isExists(".hidden"));
+    EXPECT_EQ(dbHandler->getContent(".hidden"), "Secret");
 
     // // F. Unicode/Non-ASCII Filenames
-    // string unicodeName = "文件.txt";
-    // EXPECT_FALSE(dbHandler->insertFile(unicodeName, "Uni", getDummyPath(unicodeName)));
-    // EXPECT_FALSE(dbHandler->isExists(unicodeName));
+    string unicodeName = "文件.txt";
+    EXPECT_TRUE(dbHandler->insertFile(unicodeName, "Uni", getDummyPath(unicodeName)));
+    EXPECT_TRUE(dbHandler->isExists(unicodeName));
 
     // // G. Path Traversal / Subdirectories
-    // string nestedName = "a/b.txt";
-    // dbHandler->insertFile(nestedName, "Nested", getDummyPath(nestedName));
-    // EXPECT_TRUE(dbHandler->isExists(nestedName));
+    string nestedName = "a/b.txt";
+    dbHandler->insertFile(nestedName, "Nested", getDummyPath(nestedName));
+    EXPECT_TRUE(dbHandler->isExists(nestedName));
 
-    // fs::path unwantedDir = fs::path(testRootPath) / "a";
-    // EXPECT_FALSE(fs::exists(unwantedDir));
+    fs::path unwantedDir = fs::path(testRootPath) / "a";
+    EXPECT_FALSE(fs::exists(unwantedDir));
 }

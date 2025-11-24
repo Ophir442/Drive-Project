@@ -5,6 +5,9 @@ project(MyProject)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(OpenSSL REQUIRED)
+include_directories(${OPENSSL_INCLUDE_DIR})
+
 include(FetchContent)
 FetchContent_Declare(
   googletest
@@ -64,4 +67,4 @@ add_executable(runTests
     #tests/main_tests.cpp
 )
 
-target_link_libraries(runTests gtest_main)
+target_link_libraries(runTests gtest_main OpenSSL::SSL OpenSSL::Crypto)

@@ -7,9 +7,9 @@
 string sha256(const string& str) {
     unsigned char hash[SHA256_DIGEST_LENGTH];
     SHA256_CTX sha256;
-    // SHA256_Init(&sha256);
-    // SHA256_Update(&sha256, str.c_str(), str.length());
-    // SHA256_Final(hash, &sha256);
+    SHA256_Init(&sha256);
+    SHA256_Update(&sha256, str.c_str(), str.length());
+    SHA256_Final(hash, &sha256);
     stringstream ss;
     for (int i = 0; i < SHA256_DIGEST_LENGTH; i++) {
         ss << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
@@ -24,6 +24,7 @@ FolderManager::FolderManager(const filesystem::path& mainStorage, const filesyst
     }
     ifstream in(folderForLogicalNames / LOGICAL_NAMES);
     if (!in.is_open()) {
+        printf("Could not open logical names file\n");
         throw exception();
     }
     string logicalName;
@@ -79,12 +80,14 @@ vector<string> FolderManager::getAllFileNames() {
 
 string FolderManager::getContent(const string fileName) {
     if (!logicToPhysicalName.count(fileName)) {
+        printf("File %s does not exist in the database\n", fileName.c_str());
         throw exception();
     }
     string physicalName = logicToPhysicalName[fileName];
     filesystem::path fullPath = mainStorage / physicalName;
     ifstream in(fullPath, ios::binary);
     if (!in.is_open()) {
+        printf("Could not open file %s\n", fullPath.c_str());
         throw exception();
     }
     stringstream buffer;

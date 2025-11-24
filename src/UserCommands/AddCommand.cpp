@@ -30,7 +30,7 @@ bool AddCommand::isValid(vector<string> args) const // Validate arguments
     }
 
     // Check if there are spaces in the file name
-    if (args[0].find(' ') != string::npos) {
+    if (args[0].find(' ') != string::npos || args[0].find('\t') != string::npos || args[0].find('\n') != string::npos) {
         return false;
     }
 
