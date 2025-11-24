@@ -14,7 +14,7 @@ public:
     virtual ~ICommands() = default;
 
     // const because it does not modify the state of the object.
-    virtual void execute(vector<string> args) const = 0;
+    virtual void execute(string args) const = 0;
     
     // validation of arguments will be called inside of execute. no need to put in interface
 };

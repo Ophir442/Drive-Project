@@ -84,11 +84,13 @@ protected:
 
     // Helper functions to simplify test code
     void AddFileTests(const vector<string>& args, bool shouldSucceed = true) {
-        vector<string> contentVec(args.begin() + 1, args.end());
-        string expectedContent = CLIManager::parseVecIntoString(contentVec);
-        string expectedCompressedContent = "COMPRESSED_" + expectedContent;
         if (shouldSucceed) {
-            // Execute the command
+            vector<string> contentVec(args.begin() + 1, args.end());
+            string expectedContent = CLIManager::parseVecIntoString(contentVec);
+            string expectedCompressedContent = "COMPRESSED_" + expectedContent;
+
+            ASSERT_TRUE(args.size() > 0); // Safety check
+            // execute the command
             EXPECT_NO_THROW(addCmd->execute(args));
 
             // Verify the file "exists" in the Mock Database
@@ -134,6 +136,13 @@ TEST_F(AddCommandTest, EdgeCasesAdd) {
     string longFileName(300, 'a'); // 300 'a's
     AddFileTests({longFileName, "Long", "Filename", "Test"});
     // filename with special characters
-    AddFileTests({"wowowowo", "thereIs", "\0", "In", "File"}); // \0 in the file content
-    AddFileTests({"wowo\0wowo", "now", "its", "in", "the","fileName"}, False) // \0 in the file name
+    AddFileTests({"wowowowo", "thereIs\0", "In", "File"}); // \0 in the file content
+    string fileNameWithNullChar("file\0name.txt", 14); // explicitly set length to include null char
+    AddFileTests({fileNameWithNullChar, "now", "buulshit","fileName"}, false); // \0 in the file name
+
+    // weird arguments
+    AddFileTests({}, false); // No arguments
+    AddFileTests({"only_filename.txt"}, false); // Only filename, no content
+    AddFileTests({"only_filename.txt", ""}, true); // Only filename, empty content
+    AddFileTests({"   "}, false); // Only spaces as filename
 }

@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 #include <cstdlib> // for getenv
+#include <filesystem>
 
 using namespace std;
 
@@ -21,7 +22,7 @@ private:
     Icompressor* compressor; // pointer to compression handler
 
     // Returns true if the given arguments are valid (used for error handling).
-    bool isValid(vector<string> args) const;
+    bool isValid(string args) const;
 
 public:
     AddCommand(IdataBaseHandler* dataBase, Icompressor* compressor); // constructor
@@ -29,7 +30,7 @@ public:
     ~AddCommand(); // destructor
 
     // the actual execution of the command "add"
-    void execute(vector<string> args) const; // throw exception for invalid input or file operation errors.
+    void execute(string args) const; // throw exception for invalid input or file operation errors.
 };
 
 #endif // AddCommand_H

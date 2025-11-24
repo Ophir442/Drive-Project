@@ -28,7 +28,7 @@ public:
     ~GetCommand(); // destructor
     
     // the actual execution of the command "get"
-    void execute(vector<string> args) const override; // throw exception for invalid input or file
+    void execute(string args) const override; // throw exception for invalid input or file
 };
 
 #endif // GETCOMMAND_H
