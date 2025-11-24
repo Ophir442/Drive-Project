@@ -3,8 +3,8 @@
 
 App::App() {
     // acces environment variables and pass them to FolderManager, AddCommand constructor
-    filesystem::path mainStorage = getenv("MAIN_STORAGE_PATH");
-    filesystem::path folderForLogicalNames = getenv("FOLDER_FOR_LOGICAL_NAMES_PATH");
+    filesystem::path mainStorage = getenv("DRIVE_STORAGE");
+    filesystem::path folderForLogicalNames = getenv("DRIVE_FILE_NAMES");
 
     // Initialize database handler
     database = new FolderManager(mainStorage, folderForLogicalNames);
@@ -29,7 +29,8 @@ void App::run() {
     // Implementation of the loop shown in the middle of the whiteboard UML
     while (true) {
         // Display menu
-        output->displayCommands(commands);
+        printf("\n=== Virtual Drive Application ===\n");
+        // output->displayCommands(commands);
 
         // Listen for input. Assuming single input listener for simplicity
         // later we need to change it!!!!

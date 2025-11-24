@@ -6,10 +6,10 @@ services:
     build: .
     image: google-derive-project
     volumes:
-      - ./Users/yehonatanshemesh/Documents/GitHub/AdvancedSystemProgramming/realSrotage:/usr/src/file_storage # to persist files in the host machine
+      - ./realSrotage:/usr/src/file_storage # to persist files in the host machine
     command: ./mainApp           # docker-compose up app will run the main app
     stdin_open: true             # keep STDIN open for user input
-    tty: true                    # allocate a pseudo-TTY for interactive input (What is a TTY? https://en.wikipedia.org/wiki/Pseudoterminal)
+    tty: true                    # allocate a pseudo-TTY for interactive input (for output i think)
 
   # Tests
   tests:
