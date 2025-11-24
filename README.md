@@ -1,7 +1,7 @@
 # Advanced System Programming - Exercise 1 (RLE Compression)
 
 ## Description
-This is a CLI program that lets you save files with compression. We used the **RLE** algorithm to compress text (for example, `AAABBB` becomes `3/A3/B`).
+This is a CLI program that lets you save files with compression (like google drive). We used the **RLE** algorithm to compress text (for example, `AAABBB` becomes `3/A3/B`).
 
 We built the project using **C++**, **CMake**, and **Docker**. We also followed **SOLID principles** and **Loose Coupling** to make sure the code is easy to change later.
 
