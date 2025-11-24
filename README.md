@@ -1,11 +1,7 @@
 # Advanced System Programming - Exercise 1 (RLE Compression)
 
 ## Description
-<<<<<<< HEAD
 This is a CLI program that lets you save files with compression. We used the *RLE* algorithm to compress text.
-=======
-This is a CLI program that lets you save files with compression (like google drive). We used the **RLE** algorithm to compress text (for example, `AAABBB` becomes `3/A3/B`).
->>>>>>> ee13322efecfadbf174b7845b359c47546ab5c15
 
 We built the project using *C++, **CMake, and **Docker. We also followed **SOLID principles* and *Loose Coupling* to make sure the code is easy to change later(you will see it soon).
 
@@ -15,17 +11,25 @@ We built the project using *C++, **CMake, and **Docker. We also followed **SOLID
     * BackendCommands/: Contains the logic for saving files (FolderManager) and the compression algorithm (RLE).
     * IO/: Handles user input and printing to the screen (CLIManager).
 * tests/: Unit tests (using Google Test).
-* realStorage/: The folder where files are actually saved on your computer.
+* realStorage/: The folder where files are actually saved on your computer (But we also save your files on the docker container so that they are safe and sound.)
 
 ## How to Build and Run
-*Build the image:*
-   ```bash
+### build the image:
+```bash
 docker-compose up --build app
+```
+Note: maybe after the build command you will need to press Ctrl+c (to stop the proccess) and then after you will be able to enter the run command.
+
+### run the app in the container:
+```bash
 docker-compose run --rm app
+```
+and you are all set to go!
 
 
-An exampale of how it should look like:
+### A run exampale to show how it should look like:
 
+```bash
 hello
 add hello1 hello
 get hel
@@ -43,3 +47,5 @@ search h
 hello1
 hello2
 get  hello1
+
+```
