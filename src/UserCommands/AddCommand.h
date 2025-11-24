@@ -22,7 +22,7 @@ private:
     Icompressor* compressor; // pointer to compression handler
 
     // Returns true if the given arguments are valid (used for error handling).
-    bool isValid(string args) const;
+    bool isValid(string fileName, string content) const;
 
 public:
     AddCommand(IdataBaseHandler* dataBase, Icompressor* compressor); // constructor
