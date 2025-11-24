@@ -1,11 +1,15 @@
 #ifndef FOLDERMANAGER_H
 #define FOLDERMANAGER_H
 
+#define LOGICAL_NAMES "logical_names.txt"
+
+
 #include "IdataBaseHandler.h"
 #include <openssl/sha.h>
 #include <filesystem>
 #include <vector>
 #include <string>
+#include <map>
 
 using namespace std;
 
@@ -19,12 +23,10 @@ private:
 
     filesystem::path folderForLogicalNames;
 
-    filesystem::path logicalNames;
-
 public: 
 
     // Constructor
-    FolderManager::FolderManager(const filesystem::path& mainStorage, const filesystem::path& folderForLogicalNames, const filesystem::path& logicalNames);
+    FolderManager(const filesystem::path& mainStorage, const filesystem::path& folderForLogicalNames);
         
     // Check if a file exists in the database
     bool isExists(const string fileName) override;

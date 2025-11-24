@@ -2,6 +2,10 @@
 
 using namespace std;
 
+CLIManager::CLIManager(map<string, ICommands*> commands) : commands(commands) {
+}
+
+
 vector<string> CLIManager::getCommandAndArgs() {
     vector<string> commandAndArgs;
     string stringCLIInput;
@@ -13,7 +17,7 @@ vector<string> CLIManager::getCommandAndArgs() {
     }
     return commandAndArgs;
 }
-void CLIManager::displayCommands(vector<string> commands) const {
+void CLIManager::displayCommands(map<string, ICommands*> commands) const {
     // for (const string& nameOfCommand : commands) {
     //     cout << nameOfCommand << endl; // Display each command name
     // }

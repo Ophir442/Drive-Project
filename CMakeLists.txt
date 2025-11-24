@@ -24,7 +24,7 @@ add_executable(mainApp
     src/App.cpp
 
     src/BackendCommands/RLEcompressor.cpp
-    src/BackendCommands/FileHandler.cpp
+    src/BackendCommands/FolderManager.cpp
     src/IO/CLIManager.cpp
 
     src/UserCommands/AddCommand.cpp
@@ -43,7 +43,7 @@ add_executable(runTests
 
     # FileHandler unit tests - NEED TO IMPLEMENTED
     src/BackendCommands/FolderManager.cpp
-    tests/FolderManager-tests.cpp
+    tests/tests-FolderManager.cpp
 
     # CLIManager unit tests - NEED TO IMPLEMENTED
     src/IO/CLIManager.cpp
@@ -55,15 +55,15 @@ add_executable(runTests
 
     # GetCommand unit tests  - NEED TO IMPLEMENTED
     src/UserCommands/GetCommand.cpp
-    tests/Get_tests.cpp
+    tests/Get-tests.cpp
 
-    # SearchCommand unit tests - NEED TO IMPLEMENTED
-    #src/UserCommands/SearchCommand.cpp
-    #tests/Search_tests.cpp
+    #SearchCommand unit tests - NEED TO IMPLEMENTED
+    src/UserCommands/SearchCommand.cpp
+    tests/Search-tests.cpp
 
-    # add integration tests
+    #add integration tests
 
-    # end to end tests - NEED TO IMPLEMENT
+    #end to end tests - NEED TO IMPLEMENT
     #tests/main_tests.cpp
 )
 

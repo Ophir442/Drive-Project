@@ -17,7 +17,7 @@ private:
     map<string, ICommands*> commands; // Map of command names to command objects
 public:
     // Constructor
-    CLIManager(IInput* inputHandler, Ioutput* outputHandler, map<string, ICommands*> commands);
+    CLIManager(map<string, ICommands*> commands);
     
     // Starts the CLI manager to process user commands.
     void run();
@@ -26,7 +26,7 @@ public:
     vector<string> getCommandAndArgs() override;
     
     // Implementing Ioutput interface
-    void displayCommands(vector<string> commands) const override;
+    void displayCommands(map<string, ICommands*> commands) const override;
     
     // Implementing Ioutput interface
     void displayOutput(string output) const override;

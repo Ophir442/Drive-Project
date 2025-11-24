@@ -5,13 +5,14 @@ using namespace std;
 
 #include <map>
 #include <string>
+#include "../UserCommands/Icommand.h"
 // Interface declaration
 class Ioutput {
 
 public:
 
     // Prints all commands options to the user.
-    virtual void displayCommands(vector<string> commands) const = 0;
+    virtual void displayCommands(map<string, ICommands*> commands) const = 0;
 
     // Prints a general output line to the user (results, messages, etc.).
     virtual void displayOutput(string output) const = 0;

@@ -7,9 +7,9 @@
 string sha256(const string& str) {
     unsigned char hash[SHA256_DIGEST_LENGTH];
     SHA256_CTX sha256;
-    SHA256_Init(&sha256);
-    SHA256_Update(&sha256, str.c_str(), str.length());
-    SHA256_Final(hash, &sha256);
+    // SHA256_Init(&sha256);
+    // SHA256_Update(&sha256, str.c_str(), str.length());
+    // SHA256_Final(hash, &sha256);
     stringstream ss;
     for (int i = 0; i < SHA256_DIGEST_LENGTH; i++) {
         ss << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
@@ -17,11 +17,12 @@ string sha256(const string& str) {
     return ss.str();
 }
 
-FolderManager::FolderManager(const filesystem::path& mainStorage, const filesystem::path& folderForLogicalNames, const filesystem::path& logicalNames) : mainStorage(mainStorage), folderForLogicalNames(folderForLogicalNames), logicalNames(logicalNames) {
-    if (!filesystem::exists(folderForLogicalNames / logicalNames)) {
-        std::ofstream out(folderForLogicalNames / logicalNames);
+FolderManager::FolderManager(const filesystem::path& mainStorage, const filesystem::path& folderForLogicalNames)
+ : mainStorage(mainStorage), folderForLogicalNames(folderForLogicalNames) {
+    if (!filesystem::exists(folderForLogicalNames / LOGICAL_NAMES)) {
+        std::ofstream out(folderForLogicalNames / LOGICAL_NAMES);
     }
-    ifstream in(folderForLogicalNames / logicalNames);
+    ifstream in(folderForLogicalNames / LOGICAL_NAMES);
     if (!in.is_open()) {
         throw exception();
     }
@@ -46,16 +47,16 @@ bool FolderManager::insertFile(const string fileName, const string content, cons
     string physicalName = sha256(fileName);
     logicToPhysicalName.insert({fileName, physicalName});
     filesystem::path fullFilePath = filePath / physicalName;
-    ofstream out(fullFilePath, ios::binary);
-    if (!out.is_open()) {
+    ofstream out1(fullFilePath, ios::binary);
+    if (!out1.is_open()) {
         return false;
     }
-    out << content;
-    out.close();
-    if (!out) {         
+    out1 << content;
+    out1.close();
+    if (!out1) {         
         return false;
     }
-    ofstream out(logicalNames, std::ios::app);
+    ofstream out(folderForLogicalNames / LOGICAL_NAMES, std::ios::app);
     if (!out.is_open()) {
         deleteFile(fileName);
         return false;
@@ -69,9 +70,11 @@ bool FolderManager::deleteFile(const string fileName) {
 }
 
 vector<string> FolderManager::getAllFileNames() {
+    vector<string> result;
     for (const auto& entry : logicToPhysicalName) {
-        cout << entry.first << endl;
+        result.push_back(entry.first);
     }
+    return result;
 }
 
 string FolderManager::getContent(const string fileName) {

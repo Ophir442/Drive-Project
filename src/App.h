@@ -28,7 +28,7 @@ private:
     // output handler
     Ioutput* output; 
     // Data Base handler
-    IDatabase* database;
+    IdataBaseHandler* database;
 
 
 public:

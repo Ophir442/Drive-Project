@@ -3,12 +3,14 @@
 
 App::App() {
     // acces environment variables and pass them to FolderManager, AddCommand constructor
+    filesystem::path mainStorage = getenv("MAIN_STORAGE_PATH");
+    filesystem::path folderForLogicalNames = getenv("FOLDER_FOR_LOGICAL_NAMES_PATH");
 
     // Initialize database handler
-    database = new FolderManager();
+    database = new FolderManager(mainStorage, folderForLogicalNames);
 
     // Initialize compressors map - which arguments to pass?
-    compressors["RLE"] = new RLEcompressor(/*arguments*/);
+    compressors["RLE"] = new RLEcompressor();
 
     // Initialize commands map
     commands["add"] = new AddCommand(database, compressors["RLE"]);
@@ -16,10 +18,10 @@ App::App() {
     commands["search"] = new SearchCommand(database);
 
     // Initialize listeners vector
-    listeners.push_back(new CLIManager());
+    listeners.push_back(new CLIManager(commands));
 
     // Initialize output handler
-    output = new CLIManager();
+    output = new CLIManager(commands);
 }
 
 
@@ -33,6 +35,9 @@ void App::run() {
         // later we need to change it!!!!
         vector<string> commandAndArgs = listeners[0]->getCommandAndArgs(); // get command and its arguments
         string commandName = commandAndArgs[0]; // first element is the command name
+        if (commandAndArgs.size() <= 1) {
+            continue; // no command entered, go back to start of loop
+        }
         vector<string> args(commandAndArgs.begin() + 1, commandAndArgs.end());  // extract arguments
         // try to find the command in the map and execute it
         try { 
