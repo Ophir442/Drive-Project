@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <filesystem>
 #include <fstream>
+#include <vector>
 #include "FolderManager.h" 
 
 using namespace std;
@@ -30,7 +31,7 @@ protected:
 
         // 4. Initialize Handler
         dbHandler = new FolderManager(rootDir, logicalDir);
-    }
+    }
 
     void TearDown() override {
         delete dbHandler;
@@ -67,7 +68,8 @@ TEST_F(FolderManagerTest, BatchOperations) {
 
     vector<string> files = dbHandler->getAllFileNames();
     EXPECT_EQ(files.size(), 3);
-    EXPECT_EQ(files, {"a.txt", "b.txt", "c.txt"});
+    
+    EXPECT_EQ(files, vector<string>({"a.txt", "b.txt", "c.txt"}));
 }
 
 // 3. Stability: Persistence, Overwriting, and Stress
@@ -77,7 +79,8 @@ TEST_F(FolderManagerTest, SystemStabilityAndEdgeCases) {
     dbHandler->insertFile(pFile, "BBBB", getDummyPath(pFile));
     
     delete dbHandler;
-    dbHandler = new FolderManager(testRootPath);
+    
+    dbHandler = new FolderManager(testRootPath, fs::path(testRootPath) / "logical_names");
     
     EXPECT_TRUE(dbHandler->isExists(pFile));
     EXPECT_EQ(dbHandler->getContent(pFile), "BBBB");
@@ -95,7 +98,7 @@ TEST_F(FolderManagerTest, SystemStabilityAndEdgeCases) {
 
     // D. Special Characters in Filenames (\n, \t)
     string weirdName = "weird\nname\t.txt";
-    EXPECT_FALSE(dbHandler->insertFile(weirdName, "Data", getDummyPath(weirdName)))
+    EXPECT_FALSE(dbHandler->insertFile(weirdName, "Data", getDummyPath(weirdName)));
     EXPECT_FALSE(dbHandler->isExists(weirdName));
 
     // E. Hidden Files (Start with dot)
@@ -106,11 +109,12 @@ TEST_F(FolderManagerTest, SystemStabilityAndEdgeCases) {
     // F. Unicode/Non-ASCII Filenames
     string unicodeName = "文件.txt";
     EXPECT_FALSE(dbHandler->insertFile(unicodeName, "Uni", getDummyPath(unicodeName)));
-    EXPECT_FULSE(dbHandler->isExists(unicodeName));
+    EXPECT_FALSE(dbHandler->isExists(unicodeName));
 
     // G. Path Traversal / Subdirectories
-    dbHandler->insertFile("a/b.txt", "Nested", getDummyPath(nestedName));
-    EXPECT_TRUE(dbHandler->isExists("a/b.txt"));
+    string nestedName = "a/b.txt";
+    dbHandler->insertFile(nestedName, "Nested", getDummyPath(nestedName));
+    EXPECT_TRUE(dbHandler->isExists(nestedName));
 
     fs::path unwantedDir = fs::path(testRootPath) / "a";
     EXPECT_FALSE(fs::exists(unwantedDir));
