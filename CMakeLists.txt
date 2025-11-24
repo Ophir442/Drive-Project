@@ -40,11 +40,11 @@ add_executable(runTests
 
     # FileHandler unit tests - NEED TO IMPLEMENTED
     #src/BackendCommands/FolderManager.cpp
-    #tests/filehandler_tests.cpp
+    #tests/FolderManager-tests.cpp
 
     # CLIManager unit tests - NEED TO IMPLEMENTED
     src/IO/CLIManager.cpp
-    #tests/climanager_tests.cpp
+    #tests/CLIManager-tests.cpp
 
     # AddCommand unit tests  - now is  IMPLEMENTing
     #src/UserCommands/AddCommand.cpp
@@ -56,7 +56,7 @@ add_executable(runTests
 
     # SearchCommand unit tests - NEED TO IMPLEMENTED
     #src/UserCommands/SearchCommand.cpp
-    #tests/searchcommand_tests.cpp
+    #tests/Search-tests.cpp
 
     # add integration tests
 
