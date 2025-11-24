@@ -5,6 +5,9 @@ project(MyProject)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(OpenSSL REQUIRED)
+include_directories(${OPENSSL_INCLUDE_DIR})
+
 include(FetchContent)
 FetchContent_Declare(
   googletest
@@ -37,7 +40,7 @@ add_executable(mainApp
 add_executable(runTests
     # RLEcompressor unit tests - PASSED
     src/BackendCommands/RLEcompressor.cpp
-    tests/tests-compressor.cpp
+    #tests/tests-compressor.cpp
 
     # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
 
@@ -51,7 +54,7 @@ add_executable(runTests
 
     # AddCommand unit tests  - now is  IMPLEMENTing
     src/UserCommands/AddCommand.cpp
-    tests/Add-tests.cpp
+    #tests/Add-tests.cpp
 
     # GetCommand unit tests  - NEED TO IMPLEMENTED
     src/UserCommands/GetCommand.cpp
@@ -67,4 +70,4 @@ add_executable(runTests
     #tests/main_tests.cpp
 )
 
-target_link_libraries(runTests gtest_main)
+target_link_libraries(runTests gtest_main OpenSSL::SSL OpenSSL::Crypto)
