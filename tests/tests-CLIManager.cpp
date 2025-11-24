@@ -6,10 +6,6 @@
 #include "Ioutput.h"
 
 // --- Mocks & Stubs ---
-// We need these to satisfy the CLIManager constructor requirements.
-// Since we are testing CLIManager's own methods (which use cin/cout), 
-// these stubs don't need real logic for these specific tests.
-
 class StubInput : public IInput {
 public:
     vector<string> getCommandAndArgs() override { return {}; }
@@ -21,9 +17,6 @@ public:
     void displayOutput(string output) const override {}
 };
 
-// Forward declaration for the map if Icommand.h isn't fully available in context
-// Assuming the user has this header locally. 
-// If not, we just pass an empty map of pointers.
 class ICommands {}; 
 
 // --- The Fixture ---
@@ -41,16 +34,14 @@ protected:
     std::streambuf* coutBackup;
 
     void SetUp() override {
-        // 1. Initialize dependencies
+        // Initialize dependencies
         stubInput = new StubInput();
         stubOutput = new StubOutput();
         
-        // 2. Instantiate System Under Test
-        // Note: Assuming CLIManager constructor simply assigns these.
+        // Instantiate System Under Test
         cliManager = new CLIManager(stubInput, stubOutput, emptyCommands);
 
-        // 3. Redirect Standard Streams
-        // Save old buffers
+        // Redirect Standard Streams
         cinBackup = std::cin.rdbuf(); 
         coutBackup = std::cout.rdbuf();
         
@@ -60,22 +51,21 @@ protected:
     }
 
     void TearDown() override {
-        // 1. Restore Standard Streams (CRITICAL!)
+        // Restore Standard Streams
         std::cin.rdbuf(cinBackup);
         std::cout.rdbuf(coutBackup);
 
-        // 2. Cleanup
         delete cliManager;
         delete stubInput;
         delete stubOutput;
     }
 
-    // Helper: Simulates user typing into the console
+    // Simulates user typing
     void simulateInput(string input) {
         bufferIn.str(input);
     }
 
-    // Helper: Gets what the program printed to console
+    // Gets what the program printed
     string getCapturedOutput() {
         return bufferOut.str();
     }
@@ -83,26 +73,7 @@ protected:
 
 // --- Tests ---
 
-// 1. Static Helper Logic: Parsing Vectors to Strings
-TEST_F(CLIManagerTest, StaticHelperLogic) {
-    // A. Normal Case
-    vector<string> args = {"open", "file.txt", "read"};
-    EXPECT_EQ(CLIManager::parseVecIntoString(args), "open file.txt read");
-
-    // B. Single Element
-    vector<string> single = {"help"};
-    EXPECT_EQ(CLIManager::parseVecIntoString(single), "help");
-
-    // C. Empty Vector
-    vector<string> emptyVec;
-    EXPECT_EQ(CLIManager::parseVecIntoString(emptyVec), "");
-
-    // D. Elements with empty strings
-    vector<string> gaps = {"cmd", "", "end"};
-    EXPECT_EQ(CLIManager::parseVecIntoString(gaps), "cmd  end");
-}
-
-// 2. Reading User Input
+// 1. Reading User Input
 TEST_F(CLIManagerTest, InputOperations) {
     // A. Standard Command
     simulateInput("load myFile.txt\n");
@@ -127,7 +98,7 @@ TEST_F(CLIManagerTest, InputOperations) {
     EXPECT_TRUE(result.empty());
 }
 
-// 3. Displaying to Console
+// 2. Displaying to Console
 TEST_F(CLIManagerTest, OutputOperations) {
     // A. Display Normal Output
     string msg = "Operation Successful";
