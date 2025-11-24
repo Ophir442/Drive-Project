@@ -29,7 +29,6 @@ void App::run() {
     // Implementation of the loop shown in the middle of the whiteboard UML
     while (true) {
         // Display menu
-        printf("\n=== Virtual Drive Application ===\n");
         // output->displayCommands(commands);
 
         // Listen for input. Assuming single input listener for simplicity
@@ -45,12 +44,16 @@ void App::run() {
         }
         string args = commandAndArgs[1];  // extract arguments
         // try to find the command in the map and execute it
-        try { 
-            commands[commandName]->execute(args);
-        }
-        catch (...) { // catch all exceptions e.g., invalid command
-            // dont display any error message, just go back to the start of the loop
-            continue; 
+        if (commands.find(commandName) != commands.end()) {
+            try { 
+                commands[commandName]->execute(args);
+            }
+            catch (...) { 
+                continue; 
+            }
+        } else {
+            // Command not found
+            continue;
         }
     }
 }

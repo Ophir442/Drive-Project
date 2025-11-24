@@ -10,6 +10,11 @@ vector<string> CLIManager::getCommandAndArgs() {
     vector<string> commandAndArgs;
     string stringCLIInput;
     getline(cin, stringCLIInput); // Read a full line of input from the user
+    // check if there is a space to separate command and arguments
+    if (stringCLIInput.find(' ') == string::npos) {
+        throw exception(); // throw exception for invalid input
+    }
+    
     string command = stringCLIInput.substr(0, stringCLIInput.find(' ')); // first argument is the filename
     commandAndArgs.push_back(command); // push the command to commandAndArgs
     string arguments = stringCLIInput.substr(stringCLIInput.find(' ') + 1); // rest is the arguments
