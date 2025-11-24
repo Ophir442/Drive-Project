@@ -35,12 +35,14 @@ add_executable(mainApp
     src/UserCommands/SearchCommand.cpp
 )
 
+target_link_libraries(mainApp OpenSSL::SSL OpenSSL::Crypto)
+
 # --- Target 2: The Tests ---
 
 add_executable(runTests
     # RLEcompressor unit tests - PASSED
     src/BackendCommands/RLEcompressor.cpp
-    #tests/tests-compressor.cpp
+    tests/tests-compressor.cpp
 
     # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
 
@@ -58,9 +60,7 @@ add_executable(runTests
 
     # GetCommand unit tests  - NEED TO IMPLEMENTED
     src/UserCommands/GetCommand.cpp
-    tests/Get-tests.cpp
-    src/UserCommands/GetCommand.cpp
-    tests/Get-tests.cpp
+    #tests/Get-tests.cpp
 
     #SearchCommand unit tests - NEED TO IMPLEMENTED
     src/UserCommands/SearchCommand.cpp
