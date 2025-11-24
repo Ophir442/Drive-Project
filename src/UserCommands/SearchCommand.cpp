@@ -2,8 +2,8 @@
     #include "../IO/CLIManager.h"
 
     // Constructor
-    SearchCommand::SearchCommand(IdataBaseHandler* dataBase)
-        : dataBase(dataBase)// initialize members after ':' 
+    SearchCommand::SearchCommand(IdataBaseHandler* dataBase, Icompressor* compressor)
+        : dataBase(dataBase), compressor(compressor)        // initialize members after ':' 
     {
     }
     
@@ -12,6 +12,7 @@
     {
         // Clean up resources
         delete dataBase;
+        delete compressor;
     }
     // Validate arguments
     bool SearchCommand::isValid(string fileContent) const
@@ -28,18 +29,19 @@
     void SearchCommand::execute(vector<string> args) const
     {
         // Combine args into a single string representing file content
-        string fileContent = CLIManager::parseVecIntoString(args);
+        string substr = CLIManager::parseVecIntoString(args);
         // Validate file content
-        if (!isValid(fileContent)) {
+        if (!isValid(substr)) {
             throw exception();
         }
         // Search for files containing the given content
         vector<string> allFiles = dataBase->getAllFileNames();
         vector<string> matchingFiles;
         for (const string& fileName : allFiles) {
-            string content = dataBase->getContent(fileName);
+            // printf("Searching in file: %s\n", fileName.c_str());
+            string fileContent = compressor->decompressFile(dataBase->getContent(fileName));
             // Check if the file content contains the search string
-            if (content.find(fileContent) != string::npos) {
+            if (fileContent.find(substr) != string::npos) {
                 matchingFiles.push_back(fileName);
             }
         }
