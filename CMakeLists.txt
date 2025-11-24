@@ -40,7 +40,7 @@ add_executable(mainApp
 add_executable(runTests
     # RLEcompressor unit tests - PASSED
     src/BackendCommands/RLEcompressor.cpp
-    #tests/tests-compressor.cpp
+    tests/tests-compressor.cpp
 
     # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
 
@@ -54,7 +54,7 @@ add_executable(runTests
 
     # AddCommand unit tests  - now is  IMPLEMENTing
     src/UserCommands/AddCommand.cpp
-    #tests/Add-tests.cpp
+    tests/Add-tests.cpp
 
     # GetCommand unit tests  - NEED TO IMPLEMENTED
     src/UserCommands/GetCommand.cpp
@@ -62,7 +62,7 @@ add_executable(runTests
 
     #SearchCommand unit tests - NEED TO IMPLEMENTED
     src/UserCommands/SearchCommand.cpp
-    tests/Search-tests.cpp
+    #tests/Search-tests.cpp
 
     #add integration tests
 
