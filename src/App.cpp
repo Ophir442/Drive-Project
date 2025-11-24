@@ -1,34 +1,25 @@
 #include "App.h"
-#include "UserCommands/AddCommand.h"
-#include "UserCommands/GetCommand.h"
-#include "UserCommands/SearchCommand.h"
-#include "BackendCommands/RLEcompressor.h"
-#include "IO/CLIManager.h"
-#include "BackendCommands/FolderManager.h"
 
-// Include other necessary headers
-
-#include <vector>
-#include <map>
-#include <string>
 
 App::App() {
-    // Initialize commands map
-    commands["add"] = new AddCommand(/*arguments */);
-    commands["get"] = new GetCommand(/*arguments */);
-    commands["search"] = new SearchCommand(/*arguments */);
-
-    // Initialize compressors map
-    compressors["RLE"] = new RLEcompressor(/*arguments*/);
-
-    // Initialize listeners vector
-    listeners.push_back(new CLIManager(/*arguments*/));
-
-    // Initialize output handler
-    output = new CLIManager(/*arguments*/);
+    // acces environment variables and pass them to FolderManager, AddCommand constructor
 
     // Initialize database handler
     database = new FolderManager();
+
+    // Initialize compressors map - which arguments to pass?
+    compressors["RLE"] = new RLEcompressor(/*arguments*/);
+
+    // Initialize commands map
+    commands["add"] = new AddCommand(database, compressors["RLE"]);
+    commands["get"] = new GetCommand(database, compressors["RLE"]);
+    commands["search"] = new SearchCommand(database);
+
+    // Initialize listeners vector
+    listeners.push_back(new CLIManager());
+
+    // Initialize output handler
+    output = new CLIManager();
 }
 
 

@@ -4,10 +4,15 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <cstdlib> // for getenv
 
-#include "UserCommands/Icommand.h" 
 #include "CLIManager.h"
 #include "Icompressor.h"
+#include "AddCommand.h"
+#include "GetCommand.h"
+#include "SearchCommand.h"
+#include "RLEcompressor.h"
+#include "FolderManager.h"
 
 using namespace std;
 
