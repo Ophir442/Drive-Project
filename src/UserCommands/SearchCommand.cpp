@@ -15,10 +15,10 @@
         delete compressor;
     }
     // Validate arguments
-    bool SearchCommand::isValid(string fileContent) const
+    bool SearchCommand::isValid(string substr) const
     {
-        // Check if the file content is not empty
-        if (fileContent.empty()) {
+        // Check if substr is not empty
+        if (substr.empty()) {
             return false;
         }
         // else, all checks passed
@@ -26,10 +26,8 @@
     }
 
     // Execute the command
-    void SearchCommand::execute(vector<string> args) const
+    void SearchCommand::execute(string substr) const
     {
-        // Combine args into a single string representing file content
-        string substr = CLIManager::parseVecIntoString(args);
         // Validate file content
         if (!isValid(substr)) {
             throw exception();

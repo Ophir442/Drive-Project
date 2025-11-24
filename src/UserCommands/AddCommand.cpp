@@ -17,30 +17,25 @@ AddCommand::~AddCommand() // Destructor
     delete compressor;
 }
 
-bool AddCommand::isValid(vector<string> args) const // Validate arguments
+bool AddCommand::isValid(string fileName, string content) const // Validate arguments
 {
-    // Check if the 2 arguments are provided (fileName and content) (content can be with spaces so even 3 or more args are valid)
-    if (args.size() < 2) {
-        return false;
-    }
-
     // Check if the file name is not empty
-    if (args[0].empty()) {
+    if (fileName.empty()) {
         return false;
     }
 
     // Check if the file name contains null characters
-    if (args[0].find('\0') != string::npos) {
+    if (fileName.find('\0') != string::npos) {
         return false;
     }
 
     // Check if there are spaces in the file name
-    if (args[0].find(' ') != string::npos || args[0].find('\t') != string::npos || args[0].find('\n') != string::npos) {
+    if (fileName.find(' ') != string::npos || fileName.find('\t') != string::npos || fileName.find('\n') != string::npos) {
         return false;
     }
 
     // Check if the file name already exists in the database
-    if (dataBase->isExists(args[0])) {
+    if (dataBase->isExists(fileName)) {
         return false;
     }
 
@@ -48,18 +43,21 @@ bool AddCommand::isValid(vector<string> args) const // Validate arguments
     return true;
 }
 
-void AddCommand::execute(vector<string> args) const // Execute the command
-{
-    // Validate arguments
-    if (!isValid(args)) {
+void AddCommand::execute(string args) const // Execute the command
+{   
+    // check if there is a space to separate filename and content
+    if (args.find(' ') == string::npos) {
         throw exception();
     }
-    // Extract arguments
-    string filename = args[0];
 
-    // for the content, we need to join all args from index 1 to end (in case content has spaces)
-    vector<string> contentVec(args.begin() + 1, args.end());
-    string content = CLIManager::parseVecIntoString(contentVec);
+    // Extract arguments
+    string filename = args.substr(0, args.find(' ')); // first word is the filename
+    string content = args.substr(args.find(' ') + 1); // rest is the content
+
+    // validate arguments
+    if (!isValid(filename, content)) {
+        throw exception();
+    }
 
     // Compress the content before adding to the database
     string compressedContent = compressor->compressFile(content);

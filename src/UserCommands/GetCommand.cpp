@@ -21,18 +21,20 @@ bool GetCommand::isValid(string fileName) const
     if (fileName.empty()) {
         return false;
     }
+    // Check if there are any spaces in fileName
+    if (fileName.find(' ') != string::npos) {
+        return false;
+    }
     // else, all checks passed
     return true;
 }
 // Execute the command
-void GetCommand::execute(vector<string> args) const
+void GetCommand::execute(string fileName) const
 {
     // Validate arguments
-    if (args.size() != 1 || !isValid(args[0])) {
+    if (!isValid(fileName)) {
         throw exception();
     }
-    // Extract argument
-    string fileName = args[0];
     // Check if file exists in database
     if (!dataBase->isExists(fileName)) {
         throw exception();
