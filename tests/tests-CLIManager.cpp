@@ -93,18 +93,16 @@ TEST_F(CLIManagerTest, StaticHelperLogic) {
     vector<string> single = {"help"};
     EXPECT_EQ(CLIManager::parseVecIntoString(single), "help");
 
-    // C. Empty Vector (Edge Case)
-    // Logic: code checks size < 1 and returns ""
+    // C. Empty Vector
     vector<string> emptyVec;
     EXPECT_EQ(CLIManager::parseVecIntoString(emptyVec), "");
 
-    // D. Elements with empty strings (Edge Case)
-    // Logic: content += " " + args[i]. If args[i] is empty, it adds a space.
+    // D. Elements with empty strings
     vector<string> gaps = {"cmd", "", "end"};
     EXPECT_EQ(CLIManager::parseVecIntoString(gaps), "cmd  end");
 }
 
-// 2. Input Operations: Reading User Input
+// 2. Reading User Input
 TEST_F(CLIManagerTest, InputOperations) {
     // A. Standard Command
     simulateInput("load myFile.txt\n");
@@ -114,9 +112,7 @@ TEST_F(CLIManagerTest, InputOperations) {
     EXPECT_EQ(result[0], "load");
     EXPECT_EQ(result[1], "myFile.txt");
 
-    // B. Multiple Spaces (Edge Case)
-    // The input stream (>>) skips whitespace automatically.
-    // User types: "save    huge     file"
+    // B. Multiple Spaces
     simulateInput("save    huge     file\n");
     result = cliManager->getCommandAndArgs();
     
@@ -125,24 +121,23 @@ TEST_F(CLIManagerTest, InputOperations) {
     EXPECT_EQ(result[1], "huge");
     EXPECT_EQ(result[2], "file");
 
-    // C. Empty Input / Just Enter (Edge Case)
-    // Logic: getline reads empty line, loop (iss >> word) never runs.
+    // C. Empty Input
     simulateInput("\n");
     result = cliManager->getCommandAndArgs();
     EXPECT_TRUE(result.empty());
 }
 
-// 3. Output Operations: Displaying to Console
+// 3. Displaying to Console
 TEST_F(CLIManagerTest, OutputOperations) {
     // A. Display Normal Output
     string msg = "Operation Successful";
     cliManager->displayOutput(msg);
     
-    // Check stdout capture (Your code adds 'endl', so we expect newline)
+    // Check stdout capture
     EXPECT_EQ(getCapturedOutput(), msg + "\n");
 
     // B. Clear Buffer and Test Empty Output
-    bufferOut.str(""); // Reset buffer
+    bufferOut.str("");
     cliManager->displayOutput("");
-    EXPECT_EQ(getCapturedOutput(), "\n"); // Just a newline
+    EXPECT_EQ(getCapturedOutput(), "\n");
 }
