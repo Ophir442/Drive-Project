@@ -20,14 +20,17 @@ include_directories(src/BackendCommands src/UserCommands src/IO src)
 
 # --- Target 1: The Main Application (COMMENTED OUT) ---
 # שמנו את כל החלק הזה בהערה כדי שלא יכשיל את הבנייה
-#add_executable(mainApp
-    #src/App.cpp
-    #src/BackendCommands/RLEcompressor.cpp
-    #src/UserCommands/AddCommand.cpp
-    #src/UserCommands/GetCommand.cpp
-    #src/UserCommands/SearchCommand.cpp
-    #src/IO/FileHandler.cpp
-#)
+add_executable(mainApp
+    src/App.cpp
+
+    src/BackendCommands/RLEcompressor.cpp
+    src/BackendCommands/FileHandler.cpp
+    src/IO/CLIManager.cpp
+
+    src/UserCommands/AddCommand.cpp
+    src/UserCommands/GetCommand.cpp
+    src/UserCommands/SearchCommand.cpp
+)
 
 # --- Target 2: The Tests ---
 
@@ -39,8 +42,8 @@ add_executable(runTests
     # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
 
     # FileHandler unit tests - NEED TO IMPLEMENTED
-    #src/BackendCommands/FileHandler.cpp
-    #tests/filehandler_tests.cpp
+    src/BackendCommands/FolderManager.cpp
+    tests/FolderManager-tests.cpp
 
     # CLIManager unit tests - NEED TO IMPLEMENTED
     src/IO/CLIManager.cpp
@@ -51,12 +54,12 @@ add_executable(runTests
     tests/Add-tests.cpp
 
     # GetCommand unit tests  - NEED TO IMPLEMENTED
-    #src/UserCommands/GetCommand.cpp
-    #tests/getcommand_tests.cpp
+    src/UserCommands/GetCommand.cpp
+    tests/Get_tests.cpp
 
     # SearchCommand unit tests - NEED TO IMPLEMENTED
     #src/UserCommands/SearchCommand.cpp
-    #tests/searchcommand_tests.cpp
+    #tests/Search_tests.cpp
 
     # add integration tests
 
