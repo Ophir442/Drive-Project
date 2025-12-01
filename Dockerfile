@@ -11,7 +11,7 @@ COPY . .
 # setting an environment variable for the database directory
 ENV DRIVE_STORAGE=/usr/src/file_storage
 # setting an environment variable for the file names saver
-ENV DRIVE_FILE_NAMES=/usr/src/file_names
+ENV DRIVE_FILE_NAMES=/usr/src/file_storage/logical_db
 
 # create the database and file names saver directory
 # the -p flag creates parent directories as needed and makes no error if the directory already exists

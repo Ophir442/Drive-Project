@@ -6,7 +6,7 @@ services:
     build: .
     image: google-derive-project
     volumes:
-      - ./realSrotage:/usr/src/file_storage # to persist files in the host machine
+      - realStorage:/usr/src/file_storage # to persist files in the host machine
     command: ./mainApp           # docker-compose up app will run the main app
     stdin_open: true             # keep STDIN open for user input
     tty: true                    # allocate a pseudo-TTY for interactive input (for output i think)
@@ -16,3 +16,7 @@ services:
     build: .
     image: google-derive-project
     command: ./runTests # docker-compose up tests will run the tests
+
+volumes:
+  realStorage:
+      
