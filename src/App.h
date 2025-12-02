@@ -32,7 +32,7 @@ private:
 
 
 public:
-    App(); // Constructor to initialize maps/listeners
+    App(IdataBaseHandler* dbHandler, Ioutput* output); // Constructor to initialize maps/listeners
     void run(); // The while(true) loop from EPIC 3
 };
 
