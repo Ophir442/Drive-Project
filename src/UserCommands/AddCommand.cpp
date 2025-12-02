@@ -10,13 +10,6 @@ AddCommand::AddCommand(IdataBaseHandler* dataBase, Icompressor* compressor)
 {
 }
 
-AddCommand::~AddCommand() // Destructor
-{
-    // Clean up resources
-    delete dataBase;
-    delete compressor;
-}
-
 bool AddCommand::isValid(string fileName, string content) const // Validate arguments
 {
     // Check if the file name is not empty

@@ -6,14 +6,6 @@ GetCommand::GetCommand(IdataBaseHandler* dataBase, Icompressor* compressor)
 {
 }
 
-// Destructor
-GetCommand::~GetCommand() 
-{
-    // Clean up resources
-    delete dataBase;
-    delete compressor;
-}
-
 // Validate file name
 bool GetCommand::isValid(string fileName) const
 {

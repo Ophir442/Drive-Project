@@ -7,13 +7,7 @@ SearchCommand::SearchCommand(IdataBaseHandler* dataBase, Icompressor* compressor
 {
 }
 
-// Destructor
-SearchCommand::~SearchCommand() // Destructor
-{
-    // Clean up resources
-    delete dataBase;
-    delete compressor;
-}
+
 // Validate arguments
 bool SearchCommand::isValid(string substr) const
 {
