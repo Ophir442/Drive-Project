@@ -34,16 +34,11 @@ bool AddCommand::isValid(string fileName, string content) const // Validate argu
         return false;
     }
 
-    // Check if the file name already exists in the database
-    if (dataBase->isExists(fileName)) {
-        return false;
-    }
-
     // else, all checks passed
     return true;
 }
 
-void AddCommand::execute(string args) const // Execute the command
+int AddCommand::execute(string args) const // Execute the command
 {   
     // check if there is a space to separate filename and content
     if (args.find(' ') == string::npos) {
@@ -56,7 +51,11 @@ void AddCommand::execute(string args) const // Execute the command
 
     // validate arguments
     if (!isValid(filename, content)) {
-        throw exception();
+        return 400;      // 400 - bad request
+    }
+    // Check if the file name already exists in the database
+    if (dataBase->isExists(filename)) {
+        return 404;      // 404 - file already exists
     }
 
     // Compress the content before adding to the database
@@ -67,4 +66,6 @@ void AddCommand::execute(string args) const // Execute the command
 
     // Add file to database
     dataBase-> insertFile(filename, compressedContent, storagePath);
+
+    return 200;          // 200 - OK
 }

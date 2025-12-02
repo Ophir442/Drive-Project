@@ -29,15 +29,15 @@ bool GetCommand::isValid(string fileName) const
     return true;
 }
 // Execute the command
-void GetCommand::execute(string fileName) const
+int GetCommand::execute(string fileName) const
 {
     // Validate arguments
     if (!isValid(fileName)) {
-        throw exception();
+        return 400;      // 400 - bad request
     }
     // Check if file exists in database
     if (!dataBase->isExists(fileName)) {
-        throw exception();
+        return 404;      // 404 - file not found
     }
     try {
         // Retrieve file content from database
@@ -50,4 +50,5 @@ void GetCommand::execute(string fileName) const
         // If any exception occurs, rethrow as a generic exception
         throw exception();
     }
+    return 200;          // 200 - OK
 }
