@@ -27,10 +27,8 @@ private:
 public:
     AddCommand(IdataBaseHandler* dataBase, Icompressor* compressor); // constructor
 
-    ~AddCommand(); // destructor
-
     // the actual execution of the command "add"
-    void execute(string args) const; // throw exception for invalid input or file operation errors.
+    int execute(string args) const; // throw exception for invalid input or file operation errors.
 };
 
 #endif // AddCommand_H

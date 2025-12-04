@@ -25,10 +25,8 @@ private:
 public:
     GetCommand(IdataBaseHandler* dataBase, Icompressor* compressor); // constructor
     
-    ~GetCommand(); // destructor
-    
     // the actual execution of the command "get"
-    void execute(string args) const override; // throw exception for invalid input or file
+    int execute(string args) const override; // throw exception for invalid input or file
 };
 
 #endif // GETCOMMAND_H

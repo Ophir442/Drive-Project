@@ -23,11 +23,9 @@ private:
 
 public:
     SearchCommand(IdataBaseHandler* dataBase, Icompressor* compressor); // constructor
-    
-    ~SearchCommand(); // destructor
-    
+
     // the actual execution of the command "search"
-    void execute(string args) const override; // throw exception for invalid input or file
+    int execute(string args) const override; // throw exception for invalid input or file
 };
 
 #endif // SEARCHCOMMAND_H
