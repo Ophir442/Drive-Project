@@ -6,20 +6,20 @@ App::App(IdataBaseHandler* dbHandler, Ioutput* outputHandler) {
     // Initialize database handler
     database = dbHandler;
 
-    // Initialize compressors map - which arguments to pass?
+    // Initialize output handler
+    output = outputHandler;
+
+    // Initialize compressors map
     compressors["RLE"] = new RLEcompressor();
 
     // Initialize commands map
     commands["add"] = new AddCommand(database, compressors["RLE"]);
     commands["get"] = new GetCommand(database, compressors["RLE"]);
     commands["search"] = new SearchCommand(database, compressors["RLE"]);
-    //delete command
+    commands["delete"] = new DeleteCommand(database);
 
     // Initialize listeners vector
     listeners.push_back(new CLIManager(commands));
-
-    // Initialize output handler
-    output = outputHandler;
 }
 
 
@@ -30,13 +30,14 @@ void App::run() {
         // output->displayCommands(commands);
 
         // Listen for input. Assuming single input listener for simplicity
-        // later we need to change it!!!!
+        // later we need to change it properly to support multiple listeners
         vector<string> commandAndArgs;
         try {
             commandAndArgs = listeners[0]->getCommandAndArgs(); // get command and its arguments
             } 
         catch (...) { continue; } // catch all exceptions e.g., empty input
-        string commandName = commandAndArgs[0]; // first element is the command name
+        // first element is the command name. not case sensitive - convert to lower case
+        string tolower(commandName = commandAndArgs[0]);
         if (commandAndArgs.size() <= 1) {
             continue; // invalid command entered, go back to start of loop
         }
@@ -67,6 +68,7 @@ int main() {
     commands["add"] = new AddCommand(dbHandler, compressors["RLE"]);
     commands["get"] = new GetCommand(dbHandler, compressors["RLE"]);
     commands["search"] = new SearchCommand(dbHandler, compressors["RLE"]);
+    commands["delete"] = new DeleteCommand(dbHandler);
 
     Ioutput* output = new CLIManager(commands);
     App app = App(dbHandler, output);
