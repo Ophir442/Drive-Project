@@ -64,5 +64,5 @@ int AddCommand::execute(string args) const // Execute the command
         return 500;      // 500 - internal server error
     }
 
-    return 200;          // 200 - OK
+    return 201;          // 201 - Created
 }
