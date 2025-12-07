@@ -6,7 +6,7 @@ DeleteCommand::DeleteCommand(IdataBaseHandler* dataBase)
     : dataBase(dataBase) 
     {}
 
-int DeleteCommand::execute(string args) {
+int DeleteCommand::execute(string args) const {
     string filename = args;
 
     if (!isValid(filename)) {
