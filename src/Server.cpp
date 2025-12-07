@@ -18,12 +18,12 @@ void Server::run() {
 
     if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
         close(serverSocket);
-        throw runtime_error("Failed to bind socket");
+        throw exception(); // Failed to bind socket
     }
 
     if (listen(serverSocket, SOMAXCONN) == -1) {
         close(serverSocket);
-        throw runtime_error("Failed to listen on socket");
+        throw exception(); // Failed to listen on socket
     }
 
     acceptClients(serverSocket);

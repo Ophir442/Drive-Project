@@ -76,13 +76,13 @@
                 string message = "";
                 
                 // Get command from CLI
-                vector<string> vectormessage = cliManager.getCommandAndArgs();
+                vector<string> vectorMessage = cliManager.getCommandAndArgs();
                 
                 // Build message from command parts
-                for (const string& part : vectormessage) {
+                for (const string& part : vectorMessage) {
                     message += part + " ";
                 }
-                
+
                 // Remove trailing space and add newline
                 if (!message.empty() && message.back() == ' ') {
                     message.pop_back();
