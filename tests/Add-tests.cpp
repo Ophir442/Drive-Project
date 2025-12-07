@@ -84,7 +84,15 @@ protected:
 
     // Helper functions to simplify test code
     void AddFileTests(const string& args, bool shouldSucceed = true) {
-        ASSERT_TRUE(args.size() > 0); // Safety check
+        // If no args were provided, treat as a bad request and assert expected behavior.
+        if (args.empty()) {
+            if (shouldSucceed) {
+                FAIL() << "Empty args but expected success";
+            } else {
+                EXPECT_EQ(addCmd->execute(args), 400); // 400 - Bad Request
+            }
+            return;
+        }
 
         // Parse filename and content by splitting on first space.
         size_t pos = args.find(' ');
@@ -155,7 +163,7 @@ TEST_F(AddCommandTest, EdgeCasesAdd) {
     AddFileTests(" No Filename", false); // Expect failure
     // a filename with only spaces
     AddFileTests("   Space Only", false); // Expect failure
-    
+
     // very long filename
     string longFileName(300, 'a'); // 300 'a's
     AddFileTests(longFileName + " Long Filename Test");
