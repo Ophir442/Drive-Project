@@ -155,11 +155,13 @@ TEST_F(AddCommandTest, EdgeCasesAdd) {
     AddFileTests(" No Filename", false); // Expect failure
     // a filename with only spaces
     AddFileTests("   Space Only", false); // Expect failure
+    
     // very long filename
     string longFileName(300, 'a'); // 300 'a's
     AddFileTests(longFileName + " Long Filename Test");
-    // filename with special characters
-    AddFileTests("wowowowo thereIs\0 In File"); // \0 in the file content
+
+    // build string that contains an embedded null inside the content portion
+    AddFileTests(string("wowowowo ") + string("thereIs\0", 8) + " In File");
     string fileNameWithNullChar("file\0name.txt", 14); // explicitly set length to include null char
     AddFileTests(fileNameWithNullChar + " now buulshit fileName", false); // \0 in the file name
 
