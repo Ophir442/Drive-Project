@@ -36,28 +36,14 @@ string CommandWrapper::executeCommand(ICommands* command, const string& args) {
         return formatOutput(STATUS_BAD_REQUEST, "");
     }
     
-    int statusCode;
     pair<string, int> capturedData;
     
-    try {
-        // Capture the output from the command's execute method
-        // NOTE: This assumes command->execute() returns an int status code
-        capturedData = captureOutput([&]() -> int {
-            return command->execute(args);
-        });
-        
-        // Determine status code from the command's return value
-        statusCode = capturedData.second;
-        
-    } catch (const runtime_error& e) {
-        // Logical error - file not found, etc. 
-        return formatOutput(STATUS_INTERNAL_SERVER_ERROR, "");
-    } catch (...) {
-        // Bad request - invalid command format
-        return formatOutput(STATUS_BAD_REQUEST, "");
-    }
+    // Commands return their own status codes, no exceptions expected
+    capturedData = captureOutput([&]() -> int {
+        return command->execute(args);
+    });
     
-    return formatOutput(statusCode, capturedData. first);
+    return formatOutput(capturedData. second, capturedData. first);
 }
 
 string CommandWrapper::formatOutput(int statusCode, const string& capturedData) {
