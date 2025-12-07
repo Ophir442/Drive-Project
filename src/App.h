@@ -34,6 +34,8 @@ private:
     // Data Base handler
     IdataBaseHandler* database;
 
+    // command wrapper to parse and execute commands
+    CommandWrapper* commandWrapper;
 
 public:
     // Constructor to initialize maps/listeners
