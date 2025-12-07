@@ -25,11 +25,13 @@ public:
         storedFiles[fileName] = content;
         return true;
     }
+    bool deleteFile(const string fileName) override {
+        return storedFiles.erase(fileName) > 0;
+    }
 
     // Empty implementations for functions not relevant to this specific test but required by the Interface.
     vector<string> getAllFileNames() override { return {}; }
     string getContent(const string fileName) override { return ""; }
-    bool deleteFile(const string fileName) override { return false; }
 };
 
 
