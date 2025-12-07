@@ -44,9 +44,9 @@ void App::run() {
         // try to find the command in the map and execute it
         if (commands.find(commandName) != commands.end()) {
             string output = commandWrapper.executeCommand(commands[commandName], args);
-            
         } else {
             // Command not found - send 404 not found
+            string output = commandWrapper.saveOutput(CommandWrapper::STATUS_NOT_FOUND);
             continue;
         }
     }

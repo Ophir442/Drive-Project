@@ -13,6 +13,7 @@
 #include "SearchCommand.h"
 #include "RLEcompressor.h"
 #include "FolderManager.h"
+#include "CommandWrapper.h"
 
 using namespace std;
 
