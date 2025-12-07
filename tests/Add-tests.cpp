@@ -84,14 +84,32 @@ protected:
 
     // Helper functions to simplify test code
     void AddFileTests(const string& args, bool shouldSucceed = true) {
-        if (shouldSucceed) {
-            // expected content is the args without the first word (which is the filename)
-            string expectedContent = args.substr(args.find(' ') + 1);
-            string expectedCompressedContent = "COMPRESSED_" + expectedContent;
-            string fileName = args.substr(0, args.find(' '));
+        ASSERT_TRUE(args.size() > 0); // Safety check
 
-            ASSERT_TRUE(args.size() > 0); // Safety check
-            // execute the command
+        // Parse filename and content by splitting on first space.
+        size_t pos = args.find(' ');
+        string fileName;
+        string expectedContent;
+
+        if (pos == string::npos) {
+            // no content provided
+            fileName = args;
+            expectedContent = "";
+        } else {
+            fileName = args.substr(0, pos);
+            expectedContent = args.substr(pos + 1);
+            // Trim leading spaces in expectedContent (handles cases like "only_filename.txt  ")
+            size_t firstNonSpace = expectedContent.find_first_not_of(' ');
+            if (firstNonSpace == string::npos) {
+                expectedContent = "";
+            } else if (firstNonSpace > 0) {
+                expectedContent = expectedContent.substr(firstNonSpace);
+            }
+        }
+
+        string expectedCompressedContent = "COMPRESSED_" + expectedContent;
+
+        if (shouldSucceed) {
             EXPECT_EQ(addCmd->execute(args), 201); // 201 - created
 
             // Verify the file "exists" in the Mock Database
@@ -99,12 +117,11 @@ protected:
 
             // Verify the stored content matches our Mock Compression logic
             EXPECT_EQ(mockDB->storedFiles[fileName], expectedCompressedContent);
-            }
-        else {
-            // We expect validation to fail and throw an exception
+        } else {
             EXPECT_EQ(addCmd->execute(args), 404);
         }
     }
+
     void AddBadRequestTests(const string& args) {
         ASSERT_TRUE(args.size() > 0); // Safety check
         // execute the command - we expect failure (400 - Bad Request)
@@ -140,11 +157,11 @@ TEST_F(AddCommandTest, EdgeCasesAdd) {
     AddFileTests("   Space Only", false); // Expect failure
     // very long filename
     string longFileName(300, 'a'); // 300 'a's
-    AddFileTests(longFileName + "Long Filename Test");
+    AddFileTests(longFileName + " Long Filename Test");
     // filename with special characters
     AddFileTests("wowowowo thereIs\0 In File"); // \0 in the file content
     string fileNameWithNullChar("file\0name.txt", 14); // explicitly set length to include null char
-    AddFileTests(fileNameWithNullChar + "now buulshit fileName", false); // \0 in the file name
+    AddFileTests(fileNameWithNullChar + " now buulshit fileName", false); // \0 in the file name
 
     // weird arguments
     AddFileTests("", false); // No arguments
