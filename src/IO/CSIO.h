@@ -7,7 +7,7 @@
 #include <iostream>
 using namespace std;
 
-class CSIO: public IIinput, public IIoutput {
+class CSIO: public IInput, public Ioutput {
 private:
     // socket of the client
     int clientSocket;
@@ -32,3 +32,4 @@ public:
     ~CSIO();
 };
 
+#endif // CSIO_H
