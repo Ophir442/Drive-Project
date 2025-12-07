@@ -37,7 +37,9 @@ void App::run() {
             } 
         catch (...) { continue; } // catch all exceptions e.g., empty input
         // first element is the command name. not case sensitive - convert to lower case
-        string commandName = tolower(commandAndArgs[0]);
+        string commandName = commandAndArgs[0];
+        transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return tolower(c); });
+        
         if (commandAndArgs.size() <= 1) {
             continue; // invalid command entered, go back to start of loop
         }

@@ -2,7 +2,9 @@
 #define APP_H
 
 #include <map>
-#include <string>
+#include <algorithm> // for std::transform
+#include <cctype>    // for std::tolower
+#include <string>    // for std::string
 #include <vector>
 #include <cstdlib> // for getenv
 
