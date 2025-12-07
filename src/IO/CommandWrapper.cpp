@@ -57,7 +57,7 @@ string CommandWrapper::executeCommand(ICommands* command, const string& args) {
         return formatOutput(STATUS_BAD_REQUEST, "");
     }
     
-    return formatOutput(statusCode, capturedData. first);
+    return formatOutput(statusCode, capturedData.first);
 }
 
 string CommandWrapper::formatOutput(int statusCode, const string& capturedData) {
