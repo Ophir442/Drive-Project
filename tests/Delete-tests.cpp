@@ -63,7 +63,7 @@ protected:
         }
         else {
             // We expect validation to fail and return 404 (Not Found)
-            EXPECT_NQ(deleteCmd->execute(fileName), 404);
+            EXPECT_EQ(deleteCmd->execute(fileName), 404);
         }
     }
 
