@@ -10,8 +10,10 @@
 #include "AddCommand.h"
 #include "GetCommand.h"
 #include "SearchCommand.h"
+#include "DeleteCommand.h"
 #include "RLEcompressor.h"
 #include "FolderManager.h"
+#include "CommandWrapper.h"
 #include "IRunnable.h"
 
 using namespace std;
