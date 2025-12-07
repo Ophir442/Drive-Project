@@ -32,6 +32,9 @@ public:
     
     string receive(int sock);
     
+    string receive(int sock, int length);
+
+
     void run();
     
 };

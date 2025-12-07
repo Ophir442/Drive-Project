@@ -22,8 +22,6 @@ private:
 public:
     
     Server(int serverPort, IdataBaseHandler* dataBaseHandler, ClientThreadExecutor* executor);
-
-    void start();
     
     void acceptClients(int serverSocket);
 
