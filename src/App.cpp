@@ -20,6 +20,9 @@ App::App(IdataBaseHandler* dbHandler, Ioutput* outputHandler) {
 
     // Initialize listeners vector
     listeners.push_back(new CLIManager(commands));
+
+    // Initialize command wrapper
+    commandWrapper = new CommandWrapper();
 }
 
 
@@ -37,15 +40,16 @@ void App::run() {
             } 
         catch (...) { continue; } // catch all exceptions e.g., empty input
         // first element is the command name. not case sensitive - convert to lower case
-        string tolower(commandName = commandAndArgs[0]);
+        string commandName = commandAndArgs[0];
+        std::transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return std::tolower(c); });
+        
         if (commandAndArgs.size() <= 1) {
             continue; // invalid command entered, go back to start of loop
         }
         string args = commandAndArgs[1];  // extract arguments
         // try to find the command in the map and execute it
         if (commands.find(commandName) != commands.end()) {
-            string output = commandWrapper.executeCommand(commands[commandName], args);
-            
+            string output = commandWrapper->executeCommand(commands[commandName], args);
         } else {
             // Command not found - send 404 not found
             continue;
