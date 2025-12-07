@@ -63,7 +63,7 @@ string CommandWrapper::executeCommand(ICommands* command, const string& args) {
 string CommandWrapper::formatOutput(int statusCode, const string& capturedData) {
     string output = statusMessages[statusCode];
     
-    // For GET and Search commands (200 Ok), append the data after two newlines
+    // For successful operations with output data (200 Ok), append the data after two newlines
     if (statusCode == STATUS_OK && !capturedData.empty()) {
         output += "\n\n" + capturedData;
     }
