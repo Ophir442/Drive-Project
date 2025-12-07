@@ -41,7 +41,7 @@ void App::run() {
         catch (...) { continue; } // catch all exceptions e.g., empty input
         // first element is the command name. not case sensitive - convert to lower case
         string commandName = commandAndArgs[0];
-        transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return tolower(c); });
+        std::transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return std::tolower(c); });
         
         if (commandAndArgs.size() <= 1) {
             continue; // invalid command entered, go back to start of loop
@@ -49,7 +49,7 @@ void App::run() {
         string args = commandAndArgs[1];  // extract arguments
         // try to find the command in the map and execute it
         if (commands.find(commandName) != commands.end()) {
-            string output = commandWrapper.executeCommand(commands[commandName], args);
+            string output = commandWrapper->executeCommand(commands[commandName], args);
         } else {
             // Command not found - send 404 not found
             continue;

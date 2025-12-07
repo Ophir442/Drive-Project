@@ -76,12 +76,10 @@ protected:
 // --- Tests ---
 // Deleting a valid existing file
 TEST_F(DeleteTests, SanityDelete) {
-    // Pre-insert a file into the Mock DB
     mockDB->insertFile("myFile.txt", "SomeContent", "./some/path/myFile.txt");
-
-    // The command simulates: "delete myFile.txt"
     DeleteGoodArgsTests("myFile.txt");
-    DeleteCommandTests("File with spaces.txt");
+
+    DeleteBadArgsTests("File with spaces.txt");
 }
 
 TEST_F(DeleteTests, EdgeCasesDelete) {
