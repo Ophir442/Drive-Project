@@ -3,7 +3,7 @@
 
 // Constructor
 SearchCommand::SearchCommand(IdataBaseHandler* dataBase, Icompressor* compressor)
-    : dataBase(dataBase), compressor(compressor)        // initialize members after ':' 
+    : dataBase(dataBase), compressor(compressor) // initialize members after ':' 
 {
 }
 
@@ -36,10 +36,18 @@ int SearchCommand::execute(string substr) const
         if (fileContent.find(substr) != string::npos) {
             matchingFiles.push_back(fileName);
         }
+        if (fileName.find(substr) != string::npos) {
+            matchingFiles.push_back(fileName);
+        }
     }
-    // Display matching file names
-    for (const string& fileName : matchingFiles) {
-        cout << fileName << endl;
+    if (!matchingFiles.empty()) {
+        cout << matchingFiles[0]; // print the first element without leading space
+        for (int i = 1; i < matchingFiles.size(); ++i) {
+            cout << " " << matchingFiles[i]; // print remaining elements with leading space
+        }
     }
+
+    cout << endl;
+
     return 200;              // 200 - OK
 }
