@@ -13,6 +13,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <cstring>
+#include <netdb.h>  // For gethostbyname
 using namespace std;
 class Client {
     

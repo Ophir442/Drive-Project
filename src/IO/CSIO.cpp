@@ -40,7 +40,7 @@ vector<string> CSIO::getCommandAndArgs() {
     return commandAndArgs;
 }
 
-// CSIO::~CSIO() {
-//     close(clientSocket);
-// }
+CSIO::~CSIO() {
+    close(clientSocket);
+}
 

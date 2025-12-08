@@ -11,6 +11,20 @@ services:
     stdin_open: true             # keep STDIN open for user input
     tty: true                    # allocate a pseudo-TTY for interactive input (for output i think)
 
+  server:
+    build: .
+    image: google-derive-project
+    volumes:
+      - realStorage:/usr/src/file_storage # to persist files in the host machine
+    command: ./server 80       # docker-compose up server will run the server
+    ports:
+      - "80:80"              # map port 8080 of the container to port 8080 on the host
+  
+  client:
+    build: .
+    image: google-derive-project
+    command: ./client server 80  # docker-compose up client will run the client connecting to the server
+
   # Tests
   tests:
     build: .

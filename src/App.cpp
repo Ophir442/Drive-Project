@@ -58,25 +58,25 @@ void App::run() {
     }
 }
 
-int main() {
-    // acces environment variables and pass them to FolderManager, AddCommand constructor
-    filesystem::path mainStorage = getenv("DRIVE_STORAGE");
-    filesystem::path folderForLogicalNames = getenv("DRIVE_FILE_NAMES");
+// int main() {
+//     // acces environment variables and pass them to FolderManager, AddCommand constructor
+//     filesystem::path mainStorage = getenv("DRIVE_STORAGE");
+//     filesystem::path folderForLogicalNames = getenv("DRIVE_FILE_NAMES");
 
-    // init database handler
-    IdataBaseHandler* dbHandler = new FolderManager(mainStorage, folderForLogicalNames);
-    // init compressors map
-    map<string, Icompressor*> compressors;
-    compressors["RLE"] = new RLEcompressor();
-    // Initialize commands map
-    map<string, ICommands*> commands;
-    commands["add"] = new AddCommand(dbHandler, compressors["RLE"]);
-    commands["get"] = new GetCommand(dbHandler, compressors["RLE"]);
-    commands["search"] = new SearchCommand(dbHandler, compressors["RLE"]);
-    commands["delete"] = new DeleteCommand(dbHandler);
+//     // init database handler
+//     IdataBaseHandler* dbHandler = new FolderManager(mainStorage, folderForLogicalNames);
+//     // init compressors map
+//     map<string, Icompressor*> compressors;
+//     compressors["RLE"] = new RLEcompressor();
+//     // Initialize commands map
+//     map<string, ICommands*> commands;
+//     commands["add"] = new AddCommand(dbHandler, compressors["RLE"]);
+//     commands["get"] = new GetCommand(dbHandler, compressors["RLE"]);
+//     commands["search"] = new SearchCommand(dbHandler, compressors["RLE"]);
+//     commands["delete"] = new DeleteCommand(dbHandler);
 
-    Ioutput* output = new CLIManager(commands);
-    App app = App(dbHandler, output);
-    app.run();
-    return 0;
-}
+//     Ioutput* output = new CLIManager(commands);
+//     App app = App(dbHandler, output);
+//     app.run();
+//     return 0;
+// }

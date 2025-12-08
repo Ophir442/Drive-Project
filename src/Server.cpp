@@ -10,13 +10,12 @@ void Server::run() {
         throw exception(); // Failed to create socket
     }
 
-    try{
         sockaddr_in serverAddr;
         memset(&serverAddr, 0, sizeof(serverAddr));
         serverAddr.sin_family = AF_INET;
         serverAddr.sin_addr.s_addr = INADDR_ANY;
         serverAddr.sin_port = htons(serverPort);
-
+    try{
         if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
             close(serverSocket);
             throw exception(); // Failed to bind socket
@@ -28,7 +27,7 @@ void Server::run() {
         }
     
         acceptClients(serverSocket);
-    } catch{
+    } catch (...) {
         close(serverSocket);
     }
 }
@@ -43,7 +42,8 @@ void Server::acceptClients(int serverSocket) {
         }
 
         // Create a new App instance for the connected client
-        CSIO* csio = new CSIO(clientSocket);
+        CommandWrapper* commandWrapper = new CommandWrapper();
+        CSIO* csio = new CSIO(clientSocket, commandWrapper);
         App* clientApp = new App(dataBaseHandler, csio);        
         // Use the executor to handle the client in a separate thread
         executor->execute(*clientApp);

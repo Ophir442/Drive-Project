@@ -48,30 +48,35 @@
         return receivedData;
     }
 
-    void Client::run() {
-
+    void Client::run() {  
         int sock = socket(AF_INET, SOCK_STREAM, 0);
         if (sock == -1) {
             throw exception(); // Failed to create socket
         }
-
+        cout << "the socker is created" << endl;
+        cout << "server port: " << serverPort << endl;
         sockaddr_in serverAddr;
         memset(&serverAddr, 0, sizeof(serverAddr));
         serverAddr.sin_family = AF_INET;
         serverAddr.sin_port = htons(serverPort);
-        
+        cout << "the port is set" << endl;
+        cout << "server ip: " << serverIP << endl;
         if (inet_pton(AF_INET, serverIP.c_str(), &serverAddr.sin_addr) <= 0) {
             close(sock);
             throw exception(); // Invalid server IP address
         }
+        cout << "the address is set" << endl;
 
         if (connect(sock, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
             close(sock);
             throw exception(); // Failed to connect to server
         }
+        cout << "connected to server" << endl;
 
         try {
+            int i = 0;
             while (true) {
+                cout << "Client loop iteration: " << i++ << endl;
                 // Clear message for each new command
                 string message = "";
                 
