@@ -2,14 +2,14 @@
 
 services:
   # Main application
-  app:
-    build: .
-    image: drive-app
-    volumes:
-      - realStorage:/usr/src/file_storage # to persist files in the host machine
-    command: ./mainApp           # docker-compose up app will run the main app
-    stdin_open: true             # keep STDIN open for user input
-    tty: true                    # allocate a pseudo-TTY for interactive input (for output i think)
+  # app:
+  #   build: .
+  #   image: drive-app
+  #   volumes:
+  #     - realStorage:/usr/src/file_storage # to persist files in the host machine
+  #   command: ./mainApp           # docker-compose up app will run the main app
+  #   stdin_open: true             # keep STDIN open for user input
+  #   tty: true                    # allocate a pseudo-TTY for interactive input (for output i think)
 
   server:
     build: .

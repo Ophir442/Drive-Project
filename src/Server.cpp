@@ -15,6 +15,7 @@ void Server::run() {
         serverAddr.sin_family = AF_INET;
         serverAddr.sin_addr.s_addr = INADDR_ANY;
         serverAddr.sin_port = htons(serverPort);
+
     try{
         if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
             close(serverSocket);
@@ -26,7 +27,7 @@ void Server::run() {
             throw exception(); // Failed to listen on socket
         }
     
-        acceptClients(serverSocket);
+        acceptClients(serverSocket); // Start accepting clients - this will run indefinitely
     } catch (...) {
         close(serverSocket);
     }
@@ -37,8 +38,7 @@ void Server::acceptClients(int serverSocket) {
         sockaddr_in clientAddr;
         socklen_t clientAddrLen = sizeof(clientAddr);
         int clientSocket = accept(serverSocket, (sockaddr*)&clientAddr, &clientAddrLen);
-
-        cout << "********new client********" << endl;
+        // new client connected
 
         if (clientSocket == -1) {
             continue; // continue accepting other clients
