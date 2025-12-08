@@ -40,7 +40,7 @@
             if (received == -1) {
                 throw exception(); // Failed to receive data from server
             } else if (received == 0) {
-                break; // connection closed
+                throw exception(); // connection closed
             }
             receivedData.append(buffer, received);
             totalReceived += received;
