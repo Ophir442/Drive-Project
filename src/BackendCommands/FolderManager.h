@@ -3,13 +3,10 @@
 
 #define LOGICAL_NAMES "logical_names.txt"
 
-
 #include "IdataBaseHandler.h"
-#include <openssl/sha.h>
 #include <filesystem>
-#include <vector>
-#include <string>
 #include <map>
+#include <fstream>
 
 using namespace std;
 
