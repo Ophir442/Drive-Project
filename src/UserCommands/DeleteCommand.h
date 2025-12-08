@@ -23,7 +23,7 @@ public:
     DeleteCommand(IdataBaseHandler* dataBase); // constructor
 
     // the actual execution of the command "add"
-    int execute(string args); 
+    int execute(string args) const override;
 };
 
 #endif // AddCommand_H

@@ -2,7 +2,9 @@
 #define APP_H
 
 #include <map>
-#include <string>
+#include <algorithm> // for std::transform
+#include <cctype>    // for std::tolower
+#include <string>    // for std::string
 #include <vector>
 #include <cstdlib> // for getenv
 
@@ -10,8 +12,10 @@
 #include "AddCommand.h"
 #include "GetCommand.h"
 #include "SearchCommand.h"
+#include "DeleteCommand.h"
 #include "RLEcompressor.h"
 #include "FolderManager.h"
+#include "CommandWrapper.h"
 #include "IRunnable.h"
 
 using namespace std;
@@ -30,6 +34,8 @@ private:
     // Data Base handler
     IdataBaseHandler* database;
 
+    // command wrapper to parse and execute commands
+    CommandWrapper* commandWrapper;
 
 public:
     // Constructor to initialize maps/listeners

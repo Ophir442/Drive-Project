@@ -6,7 +6,7 @@ DeleteCommand::DeleteCommand(IdataBaseHandler* dataBase)
     : dataBase(dataBase) 
     {}
 
-int DeleteCommand::execute(string args) {
+int DeleteCommand::execute(string args) const {
     string filename = args;
 
     if (!isValid(filename)) {
@@ -22,7 +22,7 @@ int DeleteCommand::execute(string args) {
         return 500; // 500 - Internal Server Error
     }
 
-    return 200; // 200 - OK
+    return 204; // 204 - OK
 }
 
 bool DeleteCommand::isValid(string fileName) const {
