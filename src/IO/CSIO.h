@@ -3,11 +3,15 @@
 #define CSIO_H
 #include "Iinput.h"
 #include "Ioutput.h"
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <unistd.h>
+#include <cstring>
 #include <string>
 #include <iostream>
 using namespace std;
 
-class CSIO: public IIinput, public IIoutput {
+class CSIO: public IInput, public Ioutput {
 private:
     // socket of the client
     int clientSocket;
@@ -23,12 +27,16 @@ public:
     }
 
     // display output to the client
-    virtual void displayOutput(string output) const override;
+    virtual void displayOutput(string output) const override
+    {
+        // empty implementation
+    }
 
     // read command and arguments from the client
     virtual vector<string> getCommandAndArgs() override;
 
     // Destructor  to close the socket
     ~CSIO();
-};
 
+};
+#endif // CSIO_H
