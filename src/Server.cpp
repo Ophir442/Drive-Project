@@ -7,27 +7,30 @@ Server::Server(int serverPort, IdataBaseHandler* dataBaseHandler, ClientThreadEx
 void Server::run() {
     int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
     if (serverSocket == -1) {
-        throw runtime_error("Failed to create socket");
+        throw exception(); // Failed to create socket
     }
 
-    sockaddr_in serverAddr;
-    memset(&serverAddr, 0, sizeof(serverAddr));
-    serverAddr.sin_family = AF_INET;
-    serverAddr.sin_addr.s_addr = INADDR_ANY;
-    serverAddr.sin_port = htons(serverPort);
+    try{
+        sockaddr_in serverAddr;
+        memset(&serverAddr, 0, sizeof(serverAddr));
+        serverAddr.sin_family = AF_INET;
+        serverAddr.sin_addr.s_addr = INADDR_ANY;
+        serverAddr.sin_port = htons(serverPort);
 
-    if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
+        if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
+            close(serverSocket);
+            throw exception(); // Failed to bind socket
+        }
+
+        if (listen(serverSocket, SOMAXCONN) == -1) {
+            close(serverSocket);
+            throw exception(); // Failed to listen on socket
+        }
+    
+        acceptClients(serverSocket);
+    } catch{
         close(serverSocket);
-        throw exception(); // Failed to bind socket
     }
-
-    if (listen(serverSocket, SOMAXCONN) == -1) {
-        close(serverSocket);
-        throw exception(); // Failed to listen on socket
-    }
-
-    acceptClients(serverSocket);
-    // close(serverSocket);
 }
 
 void Server::acceptClients(int serverSocket) {
