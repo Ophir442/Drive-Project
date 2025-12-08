@@ -40,6 +40,25 @@ vector<string> CSIO::getCommandAndArgs() {
     return commandAndArgs;
 }
 
+void CSIO::displayOutput(string output) const {
+    // send the output to the client. first the length of the output, then the output itself
+    string length = to_string(output.size());
+    while (length.length() < 8) {
+        length += " "; // pad with spaces to make it 8 bytes
+    }
+    // send length
+    int sentLen = ::send(clientSocket, length.c_str(), 8, 0);
+    if (sentLen == -1) throw exception();
+    
+    // send Actual Message
+    int totalSent = 0;
+    while (totalSent < output.length()) {
+        int sent = ::send(clientSocket, output.c_str() + totalSent, output.length() - totalSent, 0);
+        if (sent == -1) throw exception();
+        totalSent += sent;
+    }
+}
+
 CSIO::~CSIO() {
     close(clientSocket);
 }

@@ -50,13 +50,16 @@ void App::run() {
         }
         string args = commandAndArgs[1];  // extract arguments
         // try to find the command in the map and execute it
+        string response;
         if (commands.find(commandName) != commands.end()) {
-            string output = commandWrapper->executeCommand(commands[commandName], args);
+            response = commandWrapper->executeCommand(commands[commandName], args);
         } else {
             // Got a non-existing command. Bad request - 400
-            string output = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
+            response = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
             continue;
         }
+        // send the output to the client
+        output->displayOutput(response);
     }
 }
 
