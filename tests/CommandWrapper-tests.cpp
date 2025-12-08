@@ -97,6 +97,10 @@ TEST_F(CommandWrapperTest, FormatOutputNon200WithData) {
     string result = wrapper->formatOutput(CommandWrapper::STATUS_CREATED, "Some data");
     EXPECT_EQ(result, "201 Created\n");
 
+    // STATUS_NO_CONTENT with data - should not append
+    result = wrapper->formatOutput(CommandWrapper::STATUS_NO_CONTENT, "No content data");
+    EXPECT_EQ(result, "204 No Content\n");
+
     // STATUS_BAD_REQUEST with data - should not append
     result = wrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "Error data");
     EXPECT_EQ(result, "400 Bad Request\n");
@@ -104,6 +108,10 @@ TEST_F(CommandWrapperTest, FormatOutputNon200WithData) {
     // STATUS_NOT_FOUND with data - should not append
     result = wrapper->formatOutput(CommandWrapper::STATUS_NOT_FOUND, "Not found data");
     EXPECT_EQ(result, "404 Not Found\n");
+
+    // STATUS_INTERNAL_SERVER_ERROR with data - should not append
+    result = wrapper->formatOutput(CommandWrapper::STATUS_INTERNAL_SERVER_ERROR, "Server error data");
+    EXPECT_EQ(result, "500 Internal Server Error\n");
 }
 
 // Test output capture mechanism
