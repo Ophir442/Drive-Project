@@ -3,6 +3,7 @@
 #define CSIO_H
 #include "Iinput.h"
 #include "Ioutput.h"
+#include "CommandWrapper.h"
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
@@ -17,9 +18,12 @@ private:
     // socket of the client
     int clientSocket;
 
+    // command wrapper to format output
+    CommandWrapper* commandWrapper;
+
 public:
     // Constructor
-    CSIO(int clientSocket);
+    CSIO(int clientSocket, CommandWrapper* commandWrapper);
 
     // display commands menu - empty implementation
     virtual void displayCommands(map<string, ICommands*> commands) const override

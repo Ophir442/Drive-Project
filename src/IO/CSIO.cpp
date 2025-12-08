@@ -1,6 +1,7 @@
 #include "CSIO.h"
 
-CSIO::CSIO(int clientSocket) : clientSocket(clientSocket) {
+CSIO::CSIO(int clientSocket, CommandWrapper* commandWrapper) 
+: clientSocket(clientSocket), commandWrapper(commandWrapper) {
 }
 
 vector<string> CSIO::getCommandAndArgs() {
@@ -24,7 +25,12 @@ vector<string> CSIO::getCommandAndArgs() {
     vector<string> commandAndArgs;
     // check if there is a space to separate command and arguments
     if (receivedData.find(' ') == string::npos) {
-        throw exception(); // throw exception for invalid input
+        // bad request - no arguments provided
+        string respose = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
+
+        // send to client
+        ::send(clientSocket, respose.c_str(), respose.size(), 0);
+        throw exception(); // the app will catch it and continue
     }
     
     string command = receivedData.substr(0, receivedData.find(' ')); // first argument is the filename
