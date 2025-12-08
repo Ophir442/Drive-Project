@@ -1,7 +1,5 @@
 #include "CommandWrapper.h"
 
-// Initialize static map
-map<int, string> CommandWrapper::statusMessages = CommandWrapper::initStatusMessages();
 
 map<int, string> CommandWrapper::initStatusMessages() {
     map<int, string> messages;
@@ -15,6 +13,7 @@ map<int, string> CommandWrapper::initStatusMessages() {
 }
 
 CommandWrapper::CommandWrapper() {
+    statusMessages = CommandWrapper::initStatusMessages();
 }
 
 pair<string, int> CommandWrapper::captureOutput(function<int()> func) {
