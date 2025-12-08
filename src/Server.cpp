@@ -7,7 +7,7 @@ Server::Server(int serverPort, IdataBaseHandler* dataBaseHandler, ClientThreadEx
 void Server::run() {
     int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
     if (serverSocket == -1) {
-        throw runtime_error("Failed to create socket");
+        throw exception(); // Failed to create socket
     }
 
     sockaddr_in serverAddr;
