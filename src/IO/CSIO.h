@@ -1,0 +1,35 @@
+// Client-Server Input/Output handling
+#ifndef CSIO_H
+#define CSIO_H
+#include "Iinput.h"
+#include "Ioutput.h"
+#include <string>
+#include <iostream>
+using namespace std;
+
+class CSIO: public IInput, public Ioutput {
+private:
+    // socket of the client
+    int clientSocket;
+
+public:
+    // Constructor
+    CSIO(int clientSocket);
+
+    // display commands menu - empty implementation
+    virtual void displayCommands(map<string, ICommands*> commands) const override
+    {
+        // empty implementation
+    }
+
+    // display output to the client
+    virtual void displayOutput(string output) const override;
+
+    // read command and arguments from the client
+    virtual vector<string> getCommandAndArgs() override;
+
+    // Destructor  to close the socket
+    ~CSIO();
+};
+
+#endif // CSIO_H

@@ -48,6 +48,7 @@ int AddCommand::execute(string args) const // Execute the command
     }
     // Check if the file name already exists in the database
     if (dataBase->isExists(filename)) {
+        // (404 is for "not found", but we use it here for "already exists" because i think thats what Hemi wants)
         return 404;      // 404 - file already exists
     }
 
@@ -58,7 +59,10 @@ int AddCommand::execute(string args) const // Execute the command
     filesystem::path storagePath = getenv("DRIVE_STORAGE");
 
     // Add file to database
-    dataBase-> insertFile(filename, compressedContent, storagePath);
+    bool success = dataBase-> insertFile(filename, compressedContent, storagePath);
+    if (!success) {
+        return 500;      // 500 - internal server error
+    }
 
-    return 200;          // 200 - OK
+    return 201;          // 201 - Created
 }
