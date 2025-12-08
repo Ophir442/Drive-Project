@@ -1,21 +1,13 @@
 #include "FolderManager.h"
-#include <iomanip>
-#include <fstream>
-#include <sstream>
-#include <system_error>
 
-string sha256(const string& str) {
-    unsigned char hash[SHA256_DIGEST_LENGTH];
-    SHA256_CTX sha256;
-    SHA256_Init(&sha256);
-    SHA256_Update(&sha256, str.c_str(), str.length());
-    SHA256_Final(hash, &sha256);
-    stringstream ss;
-    for (int i = 0; i < SHA256_DIGEST_LENGTH; i++) {
-        ss << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
+string encodeFilename(const string& fileName) {
+    string result;
+    for (unsigned char c : fileName) {
+        result += to_string((int)c) + "_"; 
     }
-    return ss.str();
+    return result;
 }
+
 
 FolderManager::FolderManager(const filesystem::path& mainStorage, const filesystem::path& folderForLogicalNames)
  : mainStorage(mainStorage), folderForLogicalNames(folderForLogicalNames) {
@@ -32,7 +24,7 @@ FolderManager::FolderManager(const filesystem::path& mainStorage, const filesyst
         if (logicalName.empty()) {
             continue;
         }
-        string physicalName = sha256(logicalName);
+        string physicalName = encodeFilename(logicalName);
         logicToPhysicalName.insert({logicalName, physicalName});
     }
 }
@@ -45,7 +37,7 @@ bool FolderManager::insertFile(const string fileName, const string content, cons
     if (isExists(fileName)) {
         return false;
     }
-    string physicalName = sha256(fileName);
+    string physicalName = encodeFilename(fileName);
     logicToPhysicalName.insert({fileName, physicalName});
     filesystem::path fullFilePath = filePath / physicalName;
     ofstream out1(fullFilePath, ios::binary);
@@ -67,7 +59,27 @@ bool FolderManager::insertFile(const string fileName, const string content, cons
 }
 
 bool FolderManager::deleteFile(const string fileName) {
-    return false;
+    if (!isExists(fileName)) {
+        return false;
+    }
+    string physicalName = logicToPhysicalName[fileName];
+    filesystem::path fullPath = mainStorage / physicalName;
+    error_code ec;
+    filesystem::remove(fullPath, ec);
+    if (ec) {
+        printf("Error deleting file %s: %s\n", fullPath.c_str(), ec.message().c_str());
+        return false;
+    }
+    logicToPhysicalName.erase(fileName);
+    // Rewrite the logical names file
+    ofstream out(folderForLogicalNames / LOGICAL_NAMES);
+    if (!out.is_open()) {
+        return false;
+    }
+    for (const auto& entry : logicToPhysicalName) {
+        out << entry.first << '\n';
+    }
+    return true;
 }
 
 vector<string> FolderManager::getAllFileNames() {
