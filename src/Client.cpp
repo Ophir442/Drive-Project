@@ -87,18 +87,25 @@
                 for (const string& part : vectorMessage) {
                     message += part + " ";
                 }
+                cout << "Built message: " << message << endl;
 
                 // Remove trailing space and add newline
                 if (!message.empty() && message.back() == ' ') {
                     message.pop_back();
                 }
                 message += "\n";
+
+                cout << "Final message to send: " << message << endl;
                 
                 // Send command to server
                 send(sock, message);
+
+                cout << "Message sent to server, waiting for response..." << endl;
                 
                 // Receive response from server
                 string response = receive(sock);
+
+                cout << "Response received from server." << endl;
                 
                 // Display response to user
                 cliManager.displayOutput(response);

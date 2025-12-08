@@ -29,6 +29,7 @@ App::App(IdataBaseHandler* dbHandler, Ioutput* outputHandler) {
 void App::run() {
     // Implementation of the loop shown in the middle of the whiteboard UML
     while (true) {
+        cout << "App main loop iteration." << endl;
         // Display menu
         // output->displayCommands(commands);
 
@@ -37,8 +38,9 @@ void App::run() {
         vector<string> commandAndArgs;
         try {
             commandAndArgs = listeners[0]->getCommandAndArgs(); // get command and its arguments
-            } 
+            }
         catch (...) { continue; } // catch all exceptions e.g., empty input
+        cout << "Received command: " + commandAndArgs[0] + commandAndArgs[1] << endl;
         // first element is the command name. not case sensitive - convert to lower case
         string commandName = commandAndArgs[0];
         std::transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return std::tolower(c); });

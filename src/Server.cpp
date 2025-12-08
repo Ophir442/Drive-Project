@@ -37,6 +37,9 @@ void Server::acceptClients(int serverSocket) {
         sockaddr_in clientAddr;
         socklen_t clientAddrLen = sizeof(clientAddr);
         int clientSocket = accept(serverSocket, (sockaddr*)&clientAddr, &clientAddrLen);
+
+        cout << "Accepted a new client connection." << endl;
+
         if (clientSocket == -1) {
             continue; // continue accepting other clients
         }
@@ -46,6 +49,8 @@ void Server::acceptClients(int serverSocket) {
         CSIO* csio = new CSIO(clientSocket, commandWrapper);
         App* clientApp = new App(dataBaseHandler, csio);        
         // Use the executor to handle the client in a separate thread
+
+        cout << "Starting client handler thread." << endl;
         executor->execute(*clientApp);
     }
 }
