@@ -40,7 +40,7 @@ int SearchCommand::execute(string substr) const
     }
     if (!matchingFiles.empty()) {
         cout << matchingFiles[0]; // print the first element without leading space
-        for (int i = 1; i < matchingFiles.size(); ++i) {
+        for (int i = 1; i < matchingFiles.size(); i++) {
             cout << " " << matchingFiles[i]; // print remaining elements with leading space
         }
     }
