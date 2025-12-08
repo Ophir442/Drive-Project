@@ -83,26 +83,57 @@ protected:
     }
 
     // Helper functions to simplify test code
-    void AddFileTests(const vector<string>& args, bool shouldSucceed = true) {
-        if (shouldSucceed) {
-            vector<string> contentVec(args.begin() + 1, args.end());
-            string expectedContent = CLIManager::parseVecIntoString(contentVec);
-            string expectedCompressedContent = "COMPRESSED_" + expectedContent;
+    void AddFileTests(const string& args, bool shouldSucceed = true) {
+        // If no args were provided, treat as a bad request and assert expected behavior.
+        if (args.empty()) {
+            if (shouldSucceed) {
+                FAIL() << "Empty args but expected success";
+            } else {
+                EXPECT_EQ(addCmd->execute(args), 400); // 400 - Bad Request
+            }
+            return;
+        }
 
-            ASSERT_TRUE(args.size() > 0); // Safety check
-            // execute the command
-            EXPECT_NO_THROW(addCmd->execute(args));
+        // Parse filename and content by splitting on first space.
+        size_t pos = args.find(' ');
+        string fileName;
+        string expectedContent;
+
+        if (pos == string::npos) {
+            // no content provided
+            fileName = args;
+            expectedContent = "";
+        } else {
+            fileName = args.substr(0, pos);
+            expectedContent = args.substr(pos + 1);
+            // Trim leading spaces in expectedContent (handles cases like "only_filename.txt  ")
+            size_t firstNonSpace = expectedContent.find_first_not_of(' ');
+            if (firstNonSpace == string::npos) {
+                expectedContent = "";
+            } else if (firstNonSpace > 0) {
+                expectedContent = expectedContent.substr(firstNonSpace);
+            }
+        }
+
+        string expectedCompressedContent = "COMPRESSED_" + expectedContent;
+
+        if (shouldSucceed) {
+            EXPECT_EQ(addCmd->execute(args), 201); // 201 - created
 
             // Verify the file "exists" in the Mock Database
-            EXPECT_TRUE(mockDB->isExists(args[0]));
+            EXPECT_TRUE(mockDB->isExists(fileName));
 
             // Verify the stored content matches our Mock Compression logic
-            EXPECT_EQ(mockDB->storedFiles[args[0]], expectedCompressedContent);
-            }
-        else {
-            // We expect validation to fail and throw an exception
-            EXPECT_THROW(addCmd->execute(args), exception);
+            EXPECT_EQ(mockDB->storedFiles[fileName], expectedCompressedContent);
+        } else {
+            EXPECT_EQ(addCmd->execute(args), 404);
         }
+    }
+
+    void AddBadRequestTests(const string& args) {
+        ASSERT_TRUE(args.size() > 0); // Safety check
+        // execute the command - we expect failure (400 - Bad Request)
+        EXPECT_EQ(addCmd->execute(args), 400);
     }
 };
 
@@ -111,38 +142,40 @@ protected:
 // Adding a valid file
 TEST_F(AddCommandTest, SanityAdd) {
     // The command simulates: "add myFile.txt Hello World From Cpp"
-    AddFileTests({"myFile.txt", "Hello", "World", "From", "Cpp"});
-    AddFileTests({"repetition.txt", "AAAAA", "BBBBB", "CCCCC", "DDDDD"});
-    AddFileTests({"single_word.txt", "JustOneWord"});
-    AddFileTests({"numbers.txt", "1234567890", "0987654321"});
-    AddFileTests({"mixed_content.txt", "Line1", "Line2", "123", "!@#$%"});
+    AddFileTests("myFile.txt Hello World From Cpp");
+    AddFileTests("repetition.txt AAAAA BBBBB CCCCC DDDDD");
+    AddFileTests("single_word.txt JustOneWord"  );
+    AddFileTests("numbers.txt 1234567890 0987654321"  );
+    AddFileTests("mixed_content.txt Line1 Line2 123 !@#$%"  );
 }
 
 // Test: Attempting to add a file that already exists
 TEST_F(AddCommandTest, EdgeCasesAdd) {
-    AddFileTests({"long_content.txt", string(1000, 'A'), string(1000, 'B'), ""}); // 1000 'A's, a space, 1000 'B's
-    AddFileTests({"empty_content.txt", ""});
-    AddFileTests({"special_chars.txt", "!!!!@#$%^&****()_+-=[]{}|;':,.<>/?`~", "MoreSpecialChars!@#"});
-    AddFileTests({"unicode.txt", "こんにちは", "世界"});
+    AddFileTests("long_content.txt" + string(1000, 'A') + " " + string(1000, 'B') + ""); // 1000 'A's, a space, 1000 'B's
+    AddFileTests("empty_content.txt");
+    AddFileTests("special_chars.txt !!!!@#$%^&****()_+-=[]{}|;':,.<>/?`~ MoreSpecialChars!@#");
+    AddFileTests("unicode.txt こんにちは 世界");
     // Attempt to add a file that already exists
-    AddFileTests({"foo.txt", "This", "should", "succeed"});
-    AddFileTests({"foo.txt", "This", "should", "fail"}, false); // Expect failure
+    AddFileTests("foo.txt This should succeed");
+    AddFileTests("foo.txt  This should fail" , false); // Expect failure
     EXPECT_EQ(mockDB->storedFiles["foo.txt"], "COMPRESSED_This should succeed"); // Verify original content remains
     // an empty filename
-    AddFileTests({"", "No", "Filename"}, false); // Expect failure
+    AddFileTests(" No Filename", false); // Expect failure
     // a filename with only spaces
-    AddFileTests({" ", "Space", "Only"}, false); // Expect failure
+    AddFileTests("   Space Only", false); // Expect failure
+
     // very long filename
     string longFileName(300, 'a'); // 300 'a's
-    AddFileTests({longFileName, "Long", "Filename", "Test"});
-    // filename with special characters
-    AddFileTests({"wowowowo", "thereIs\0", "In", "File"}); // \0 in the file content
+    AddFileTests(longFileName + " Long Filename Test");
+
+    // build string that contains an embedded null inside the content portion
+    AddFileTests(string("wowowowo ") + string("thereIs\0", 8) + " In File");
     string fileNameWithNullChar("file\0name.txt", 14); // explicitly set length to include null char
-    AddFileTests({fileNameWithNullChar, "now", "buulshit","fileName"}, false); // \0 in the file name
+    AddFileTests(fileNameWithNullChar + " now buulshit fileName", false); // \0 in the file name
 
     // weird arguments
-    AddFileTests({}, false); // No arguments
-    AddFileTests({"only_filename.txt"}, false); // Only filename, no content
-    AddFileTests({"only_filename.txt", ""}, true); // Only filename, empty content
-    AddFileTests({"   "}, false); // Only spaces as filename
+    AddFileTests("", false); // No arguments
+    AddFileTests("only_filename.txt", false); // Only filename, no content
+    AddFileTests("only_filename.txt  "  , true); // Only filename, empty content
+    AddFileTests("   ", false); // Only spaces as filename
 }
