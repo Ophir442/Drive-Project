@@ -3,7 +3,13 @@
 #define CSIO_H
 #include "Iinput.h"
 #include "Ioutput.h"
+#include "CommandWrapper.h"
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <unistd.h>
+#include <cstring>
 #include <string>
+#include <vector>
 #include <iostream>
 using namespace std;
 
@@ -12,9 +18,12 @@ private:
     // socket of the client
     int clientSocket;
 
+    // command wrapper to format output
+    CommandWrapper* commandWrapper;
+
 public:
     // Constructor
-    CSIO(int clientSocket);
+    CSIO(int clientSocket, CommandWrapper* commandWrapper);
 
     // display commands menu - empty implementation
     virtual void displayCommands(map<string, ICommands*> commands) const override
@@ -23,13 +32,16 @@ public:
     }
 
     // display output to the client
-    virtual void displayOutput(string output) const override;
+    virtual void displayOutput(string output) const override
+    {
+        // empty implementation
+    }
 
     // read command and arguments from the client
     virtual vector<string> getCommandAndArgs() override;
 
     // Destructor  to close the socket
     ~CSIO();
-};
 
+};
 #endif // CSIO_H
