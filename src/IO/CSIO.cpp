@@ -21,14 +21,17 @@ vector<string> CSIO::getCommandAndArgs() {
         }
     }
     // Split the received data into command and arguments
-    vector<string> result;
-    int pos = 0;
-    while ((pos = receivedData.find(' ')) != string::npos) {
-        result.push_back(receivedData.substr(0, pos));
-        receivedData.erase(0, pos + 1);
+    vector<string> commandAndArgs;
+    // check if there is a space to separate command and arguments
+    if (receivedData.find(' ') == string::npos) {
+        throw exception(); // throw exception for invalid input
     }
-    result.push_back(receivedData); // Add the last part after the final space
-    return result;
+    
+    string command = receivedData.substr(0, receivedData.find(' ')); // first argument is the filename
+    commandAndArgs.push_back(command); // push the command to commandAndArgs
+    string arguments = receivedData.substr(receivedData.find(' ') + 1); // rest is the arguments
+    commandAndArgs.push_back(arguments); // push the arguments to commandAndArgs
+    return commandAndArgs;
 }
 
 // CSIO::~CSIO() {
