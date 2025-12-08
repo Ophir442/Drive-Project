@@ -1,25 +1,17 @@
 #include "App.h"
 
 
-App::App(IdataBaseHandler* dbHandler, Ioutput* outputHandler) {
-
-    // Initialize database handler
-    database = dbHandler;
-
-    // Initialize output handler
-    output = outputHandler;
-
+App::App(IdataBaseHandler* dbHandler, Ioutput* outputHandler, IInput* inputHandler)
+: database(dbHandler), output(outputHandler), input(inputHandler)
+{
     // Initialize compressors map
     compressors["RLE"] = new RLEcompressor();
 
     // Initialize commands map
-    commands["add"] = new AddCommand(database, compressors["RLE"]);
+    commands["post"] = new AddCommand(database, compressors["RLE"]);
     commands["get"] = new GetCommand(database, compressors["RLE"]);
     commands["search"] = new SearchCommand(database, compressors["RLE"]);
     commands["delete"] = new DeleteCommand(database);
-
-    // Initialize listeners vector
-    listeners.push_back(new CLIManager(commands));
 
     // Initialize command wrapper
     commandWrapper = new CommandWrapper();
@@ -28,8 +20,8 @@ App::App(IdataBaseHandler* dbHandler, Ioutput* outputHandler) {
 
 void App::run() {
     // Implementation of the loop shown in the middle of the whiteboard UML
+    int i = 0;
     while (true) {
-        cout << "App main loop iteration." << endl;
         // Display menu
         // output->displayCommands(commands);
 
@@ -37,15 +29,15 @@ void App::run() {
         // later we need to change it properly to support multiple listeners
         vector<string> commandAndArgs;
         try {
-            commandAndArgs = listeners[0]->getCommandAndArgs(); // get command and its arguments
+            commandAndArgs = input->getCommandAndArgs(); // get command and its arguments
             }
         catch (...) { continue; } // catch all exceptions e.g., empty input
-        cout << "Received command: " + commandAndArgs[0] + commandAndArgs[1] << endl;
         // first element is the command name. not case sensitive - convert to lower case
         string commandName = commandAndArgs[0];
         std::transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return std::tolower(c); });
         
         if (commandAndArgs.size() <= 1) {
+            output->displayOutput(commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, ""));
             continue; // invalid command entered, go back to start of loop
         }
         string args = commandAndArgs[1];  // extract arguments

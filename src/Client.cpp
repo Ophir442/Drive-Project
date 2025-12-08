@@ -53,33 +53,36 @@
         if (sock == -1) {
             throw exception(); // Failed to create socket
         }
-        cout << "the socker is created" << endl;
-        cout << "server port: " << serverPort << endl;
+
         sockaddr_in serverAddr;
         memset(&serverAddr, 0, sizeof(serverAddr));
         serverAddr.sin_family = AF_INET;
         serverAddr.sin_port = htons(serverPort);
-        cout << "the port is set" << endl;
-        cout << "server ip: " << serverIP << endl;
-        if (inet_pton(AF_INET, serverIP.c_str(), &serverAddr.sin_addr) <= 0) {
-            close(sock);
-            throw exception(); // Invalid server IP address
-        }
-        cout << "the address is set" << endl;
 
+        // if (inet_pton(AF_INET, serverIP.c_str(), &serverAddr.sin_addr) <= 0) {
+        //     close(sock);
+        //     throw exception(); // Invalid server IP address
+        // }
+        
+        // Resolve hostname (server) to IP address (of server container)
+        struct hostent* he = gethostbyname(serverIP.c_str());
+        if (he == nullptr) {
+            close(sock);
+            throw exception(); // Failed to resolve hostname
+        
+        }
+memcpy(&serverAddr.sin_addr, he->h_addr_list[0], he->h_length);
         if (connect(sock, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
             close(sock);
             throw exception(); // Failed to connect to server
         }
-        cout << "connected to server" << endl;
 
         try {
             int i = 0;
             while (true) {
-                cout << "Client loop iteration: " << i++ << endl;
                 // Clear message for each new command
                 string message = "";
-                
+
                 // Get command from CLI
                 vector<string> vectorMessage = cliManager.getCommandAndArgs();
                 
@@ -87,27 +90,20 @@
                 for (const string& part : vectorMessage) {
                     message += part + " ";
                 }
-                cout << "Built message: " << message << endl;
 
                 // Remove trailing space and add newline
                 if (!message.empty() && message.back() == ' ') {
                     message.pop_back();
                 }
                 message += "\n";
-
-                cout << "Final message to send: " << message << endl;
                 
                 // Send command to server
                 send(sock, message);
 
-                cout << "Message sent to server, waiting for response..." << endl;
-                
                 // Receive response from server
                 string response = receive(sock);
-
-                cout << "Response received from server." << endl;
                 
-                // Display response to user
+                // Display response to user (cliManager - display in terminal)
                 cliManager.displayOutput(response);
             }
         } catch (const exception& e) {

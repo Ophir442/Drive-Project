@@ -27,8 +27,8 @@ private:
 
     // a map of all compressors
     map<string, Icompressor*> compressors;
-    // a list of all listeners
-    vector<IInput*> listeners;
+    // input handler
+    IInput* input;
     // output handler
     Ioutput* output; 
     // Data Base handler
@@ -39,7 +39,7 @@ private:
 
 public:
     // Constructor to initialize maps/listeners
-    App(IdataBaseHandler* dbHandler, Ioutput* output);
+    App(IdataBaseHandler* dbHandler, Ioutput* output, IInput* inputHandler);
 
     /*
     * the run method will start the app loop. it will listen for input from the listeners,

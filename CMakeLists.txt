@@ -57,39 +57,39 @@ add_executable(client
   src/UserCommands/DeleteCommand.cpp
 )
 
-# --- Target 4: The Tests ---
+# --- Target 3: The Tests ---
 
-# add_executable(runTests
-#     # RLEcompressor unit tests - PASSED
-#     src/BackendCommands/RLEcompressor.cpp
-#     tests/tests-compressor.cpp
+add_executable(runTests
+    # RLEcompressor unit tests - PASSED
+    src/BackendCommands/RLEcompressor.cpp
+    tests/tests-compressor.cpp
 
-#     # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
+    # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
 
-#     # FileHandler unit tests - NEED TO IMPLEMENTED
-#     src/BackendCommands/FolderManager.cpp
-#     tests/tests-FolderManager.cpp
+    # FileHandler unit tests - NEED TO IMPLEMENTED
+    src/BackendCommands/FolderManager.cpp
+    #tests/tests-FolderManager.cpp
 
-#     # CLIManager unit tests - NEED TO IMPLEMENTED
-#     src/IO/CLIManager.cpp
-#     #tests/CLIManager-tests.cpp
+    # CLIManager unit tests - NEED TO IMPLEMENTED
+    src/IO/CLIManager.cpp
+    #tests/CLIManager-tests.cpp
 
-#     # AddCommand unit tests  - now is  IMPLEMENTing
-#     #src/UserCommands/AddCommand.cpp
-#     #tests/Add-tests.cpp
+    # AddCommand unit tests  - now is  IMPLEMENTing
+    #src/UserCommands/AddCommand.cpp
+    #tests/Add-tests.cpp
 
-#     # GetCommand unit tests  - NEED TO IMPLEMENTED
-#     src/UserCommands/GetCommand.cpp
-#     #tests/Get-tests.cpp
+    # GetCommand unit tests  - NEED TO IMPLEMENTED
+    src/UserCommands/GetCommand.cpp
+    #tests/Get-tests.cpp
 
-#     #SearchCommand unit tests - NEED TO IMPLEMENTED
-#     src/UserCommands/SearchCommand.cpp
-#     #tests/Search-tests.cpp
+    #SearchCommand unit tests - NEED TO IMPLEMENTED
+    src/UserCommands/SearchCommand.cpp
+    #tests/Search-tests.cpp
 
-#     #add integration tests
+    #add integration tests
 
-#     #end to end tests - NEED TO IMPLEMENT
-#     #tests/main_tests.cpp
-# )
+    #end to end tests - NEED TO IMPLEMENT
+    #tests/main_tests.cpp
+)
 
-# target_link_libraries(runTests gtest_main OpenSSL::SSL OpenSSL::Crypto)
+target_link_libraries(runTests gtest_main)
