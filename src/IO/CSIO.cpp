@@ -1,5 +1,4 @@
 #include "CSIO.h"
-#include <vector>
 
 CSIO::CSIO(int clientSocket) : clientSocket(clientSocket) {
 }
