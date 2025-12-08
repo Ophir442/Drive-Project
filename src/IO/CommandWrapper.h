@@ -7,7 +7,7 @@
 #include <iostream>
 #include <functional>
 #include <utility>
-#include "../UserCommands/ICommands.h"
+#include "../UserCommands/ICommand.h"
 
 using namespace std;
 
