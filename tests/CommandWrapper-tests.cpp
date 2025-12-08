@@ -114,37 +114,6 @@ TEST_F(CommandWrapperTest, FormatOutputNon200WithData) {
     EXPECT_EQ(result, "500 Internal Server Error\n");
 }
 
-// Test output capture mechanism
-TEST_F(CommandWrapperTest, OutputCaptureSuccess) {
-    MockCommand* cmd = new MockCommand(CommandWrapper::STATUS_OK, "Captured output");
-
-    string result = wrapper->executeCommand(cmd, "test args");
-    EXPECT_EQ(result, "200 Ok\n\nCaptured output\n");
-
-    delete cmd;
-}
-
-// Test output capture with different status codes
-TEST_F(CommandWrapperTest, OutputCaptureVariousStatusCodes) {
-    // Test STATUS_CREATED
-    MockCommand* cmd1 = new MockCommand(CommandWrapper::STATUS_CREATED, "Created output");
-    string result = wrapper->executeCommand(cmd1, "");
-    EXPECT_EQ(result, "201 Created\n");
-    delete cmd1;
-
-    // Test STATUS_NO_CONTENT
-    MockCommand* cmd2 = new MockCommand(CommandWrapper::STATUS_NO_CONTENT, "");
-    result = wrapper->executeCommand(cmd2, "");
-    EXPECT_EQ(result, "204 No Content\n");
-    delete cmd2;
-
-    // Test STATUS_NOT_FOUND
-    MockCommand* cmd3 = new MockCommand(CommandWrapper::STATUS_NOT_FOUND, "");
-    result = wrapper->executeCommand(cmd3, "");
-    EXPECT_EQ(result, "404 Not Found\n");
-    delete cmd3;
-}
-
 // Test error handling for null commands
 TEST_F(CommandWrapperTest, NullCommandHandling) {
     string result = wrapper->executeCommand(nullptr, "some args");
@@ -177,23 +146,41 @@ TEST_F(CommandWrapperTest, GenericExceptionHandling) {
 
 // Test integration with command execution
 TEST_F(CommandWrapperTest, IntegrationWithCommandExecution) {
-    // Test successful command execution with output
+    // Test successful command execution with output (200)
     MockCommand* successCmd = new MockCommand(CommandWrapper::STATUS_OK, "File content here");
     string result = wrapper->executeCommand(successCmd, "filename.txt");
     EXPECT_EQ(result, "200 Ok\n\nFile content here\n");
     delete successCmd;
 
-    // Test command with no output
+    // Test command with no output (201)
     MockCommand* noOutputCmd = new MockCommand(CommandWrapper::STATUS_CREATED, "");
     result = wrapper->executeCommand(noOutputCmd, "newfile.txt content");
     EXPECT_EQ(result, "201 Created\n");
     delete noOutputCmd;
 
-    // Test command returning error status
+    // Test successful deletion with no content (204)
+    MockCommand* deleteCmd = new MockCommand(CommandWrapper::STATUS_NO_CONTENT, "");
+    result = wrapper->executeCommand(deleteCmd, "file_to_delete.txt");
+    EXPECT_EQ(result, "204 No Content\n");
+    delete deleteCmd;
+
+    // Test bad request - invalid input (400)
+    MockCommand* badRequestCmd = new MockCommand(CommandWrapper::STATUS_BAD_REQUEST, "");
+    result = wrapper->executeCommand(badRequestCmd, "invalid input");
+    EXPECT_EQ(result, "400 Bad Request\n");
+    delete badRequestCmd;
+
+    // Test command returning not found error (404)
     MockCommand* errorCmd = new MockCommand(CommandWrapper::STATUS_NOT_FOUND, "");
     result = wrapper->executeCommand(errorCmd, "nonexistent.txt");
     EXPECT_EQ(result, "404 Not Found\n");
     delete errorCmd;
+
+    // Test internal server error (500)
+    MockCommand* serverErrorCmd = new MockCommand(CommandWrapper::STATUS_INTERNAL_SERVER_ERROR, "");
+    result = wrapper->executeCommand(serverErrorCmd, "problematic_file.txt");
+    EXPECT_EQ(result, "500 Internal Server Error\n");
+    delete serverErrorCmd;
 }
 
 // Test edge cases
@@ -211,18 +198,15 @@ TEST_F(CommandWrapperTest, EdgeCases) {
     EXPECT_EQ(result, "200 Ok\n\nSpecial: !@#$%^&*()\n");
     delete specialCmd;
 
-    // Test with empty args string
-    MockCommand* emptyArgsCmd = new MockCommand(CommandWrapper::STATUS_OK, "Output");
-    result = wrapper->executeCommand(emptyArgsCmd, "");
+    // Test with simple args
+    MockCommand* simpleCmd = new MockCommand(CommandWrapper::STATUS_OK, "Output");
+    result = wrapper->executeCommand(simpleCmd, "");
     EXPECT_EQ(result, "200 Ok\n\nOutput\n");
-    delete emptyArgsCmd;
-}
+    delete simpleCmd;
 
-// Test output already ending with newline
-TEST_F(CommandWrapperTest, OutputWithTrailingNewline) {
+    // Test output already ending with newline
     MockCommand* cmd = new MockCommand(CommandWrapper::STATUS_OK, "Output with newline\n");
     string result = wrapper->executeCommand(cmd, "");
-    // The formatOutput should not add another newline if output already ends with one
     EXPECT_EQ(result, "200 Ok\n\nOutput with newline\n");
     delete cmd;
 }

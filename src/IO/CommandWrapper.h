@@ -36,7 +36,7 @@ public:
     CommandWrapper();
     
     // Execute command and return formatted response with status code
-    string executeCommand(ICommands* command, const string& args);
+    string executeCommand(ICommand* command, const string& args);
     
     // Format the final output with status code and captured data
     string formatOutput(int statusCode, const string& capturedData);
