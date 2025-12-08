@@ -206,7 +206,7 @@ TEST_F(CommandWrapperTest, EdgeCases) {
 
     // Test output already ending with newline
     MockCommand* cmd = new MockCommand(CommandWrapper::STATUS_OK, "Output with newline\n");
-    string result = wrapper->executeCommand(cmd, "");
+    result = wrapper->executeCommand(cmd, "");
     EXPECT_EQ(result, "200 Ok\n\nOutput with newline\n");
     delete cmd;
 }
