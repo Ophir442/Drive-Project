@@ -51,7 +51,8 @@ void App::run() {
         if (commands.find(commandName) != commands.end()) {
             string output = commandWrapper->executeCommand(commands[commandName], args);
         } else {
-            // Command not found - send 404 not found
+            // Got a non-existing command. Bad request - 400
+            string output = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
             continue;
         }
     }
