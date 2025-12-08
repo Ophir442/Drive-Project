@@ -67,7 +67,7 @@ bool FolderManager::deleteFile(const string fileName) {
     error_code ec;
     filesystem::remove(fullPath, ec);
     if (ec) {
-        printf("Error deleting file %s: %s\n", fullPath.c_str(), ec.message().c_str());
+        // printf("Error deleting file %s: %s\n", fullPath.c_str(), ec.message().c_str());
         return false;
     }
     logicToPhysicalName.erase(fileName);
