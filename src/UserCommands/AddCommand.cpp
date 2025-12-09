@@ -35,7 +35,7 @@ int AddCommand::execute(string args) const // Execute the command
 {   
     // check if there is a space to separate filename and content
     if (args.find(' ') == string::npos) {
-        throw exception();
+        return 400;      // 400 - bad request
     }
 
     // Extract arguments

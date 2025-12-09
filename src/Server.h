@@ -4,6 +4,8 @@
 #include "ClientThreadExecutor.h"
 #include "App.h"
 #include "CSIO.h"
+#include "CommandWrapper.h"
+#include "ClientThreadExecutor.h"
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>

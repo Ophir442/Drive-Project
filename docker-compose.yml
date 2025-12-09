@@ -2,20 +2,49 @@
 
 services:
   # Main application
-  app:
+  # app:
+  #   build: .
+  #   image: drive-app
+  #   volumes:
+  #     - realStorage:/usr/src/file_storage # to persist files in the host machine
+  #   command: ./mainApp           # docker-compose up app will run the main app
+  #   stdin_open: true             # keep STDIN open for user input
+  #   tty: true                    # allocate a pseudo-TTY for interactive input (for output i think)
+
+  server:
     build: .
-    image: google-derive-project
+    image: drive-app
+    container_name: drive_server_container
+    ports:
+      - "8080:8080"
     volumes:
-      - realStorage:/usr/src/file_storage # to persist files in the host machine
-    command: ./mainApp           # docker-compose up app will run the main app
-    stdin_open: true             # keep STDIN open for user input
-    tty: true                    # allocate a pseudo-TTY for interactive input (for output i think)
+      - realStorage:/usr/src/file_storage
+    # Run "./server 8080" (from CMake) in the root folder (from Dockerfile)
+    command: ["./server", "8080"]
+
+  client:
+    build: .
+    image: drive-app
+    container_name: drive_client_container
+    depends_on:
+      - server
+    # Run "./client server 8080", when server will translate to IP address of server container
+    command: ["./client", "server", "8080"]
+    
+    stdin_open: true 
+    tty: true
+    
+    volumes:
+       - realStorage:/usr/src/file_storage
 
   # Tests
   tests:
     build: .
-    image: google-derive-project
-    command: ./runTests # docker-compose up tests will run the tests
+    image: drive-app
+    depends_on:
+      - server
+    # Run "./runTests" (from CMake)
+    command: ["./runTests"]
 
 volumes:
   realStorage:

@@ -10,13 +10,13 @@ void Server::run() {
         throw exception(); // Failed to create socket
     }
 
-    try{
         sockaddr_in serverAddr;
         memset(&serverAddr, 0, sizeof(serverAddr));
         serverAddr.sin_family = AF_INET;
         serverAddr.sin_addr.s_addr = INADDR_ANY;
         serverAddr.sin_port = htons(serverPort);
 
+    try{
         if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
             close(serverSocket);
             throw exception(); // Failed to bind socket
@@ -27,8 +27,8 @@ void Server::run() {
             throw exception(); // Failed to listen on socket
         }
     
-        acceptClients(serverSocket);
-    } catch{
+        acceptClients(serverSocket); // Start accepting clients - this will run indefinitely
+    } catch (...) {
         close(serverSocket);
     }
 }
@@ -38,13 +38,17 @@ void Server::acceptClients(int serverSocket) {
         sockaddr_in clientAddr;
         socklen_t clientAddrLen = sizeof(clientAddr);
         int clientSocket = accept(serverSocket, (sockaddr*)&clientAddr, &clientAddrLen);
+        // new client connected
+
         if (clientSocket == -1) {
             continue; // continue accepting other clients
         }
 
         // Create a new App instance for the connected client
-        CSIO* csio = new CSIO(clientSocket);
-        App* clientApp = new App(dataBaseHandler, csio);        
+        CommandWrapper* commandWrapper = new CommandWrapper();
+        CSIO* csio = new CSIO(clientSocket, commandWrapper);
+        App* clientApp = new App(dataBaseHandler, csio, csio);
+        
         // Use the executor to handle the client in a separate thread
         executor->execute(*clientApp);
     }
