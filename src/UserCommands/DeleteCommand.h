@@ -4,7 +4,7 @@
 #include "Icommand.h"
 #include "IdataBaseHandler.h"
 #include <string>
-#include <vector>
+#include <utility>
 #include <filesystem>
 
 using namespace std;
@@ -19,11 +19,12 @@ private:
     // Returns true if the given arguments are valid (used for error handling).
     bool isValid(string fileName) const;
 
-public:
+public: 
     DeleteCommand(IdataBaseHandler* dataBase); // constructor
 
-    // the actual execution of the command "add"
-    int execute(string args) const override; 
+    // the actual execution of the command "delete"
+    // Returns pair<statusCode, output>
+    pair<int, string> execute(const string& args) const override;
 };
 
-#endif // AddCommand_H
+#endif // DeleteCommand_H
