@@ -32,10 +32,7 @@ public:
     }
 
     // display output to the client
-    virtual void displayOutput(string output) const override
-    {
-        // empty implementation
-    }
+    virtual void displayOutput(string output) const override;
 
     // read command and arguments from the client
     virtual vector<string> getCommandAndArgs() override;

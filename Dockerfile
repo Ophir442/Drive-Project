@@ -1,7 +1,7 @@
 FROM gcc:latest
 
 # installing cmake
-RUN apt-get update && apt-get install -y cmake libssl-dev
+RUN apt-get update && apt-get install -y cmake
 # configure the working directory inside the container
 WORKDIR /usr/src
 

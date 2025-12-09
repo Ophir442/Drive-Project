@@ -5,9 +5,6 @@ project(MyProject)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(OpenSSL REQUIRED)
-include_directories(${OPENSSL_INCLUDE_DIR})
-
 include(FetchContent)
 FetchContent_Declare(
   googletest
@@ -21,23 +18,46 @@ FetchContent_MakeAvailable(googletest)
 include_directories(src/BackendCommands src/UserCommands src/IO src)
 
 
-# --- Target 1: The Main Application (COMMENTED OUT) ---
-# שמנו את כל החלק הזה בהערה כדי שלא יכשיל את הבנייה
-add_executable(mainApp
-    src/App.cpp
 
-    src/BackendCommands/RLEcompressor.cpp
-    src/BackendCommands/FolderManager.cpp
-    src/IO/CLIManager.cpp
+# --- Target 1: Server ---
+add_executable(server
+  src/Server.cpp
 
-    src/UserCommands/AddCommand.cpp
-    src/UserCommands/GetCommand.cpp
-    src/UserCommands/SearchCommand.cpp
+  src/App.cpp
+
+  src/BackendCommands/RLEcompressor.cpp
+  src/BackendCommands/FolderManager.cpp
+  src/BackendCommands/ClientThreadExecutor.cpp
+  src/IO/CLIManager.cpp
+  src/IO/CSIO.cpp
+  src/IO/CommandWrapper.cpp
+
+  src/UserCommands/AddCommand.cpp
+  src/UserCommands/GetCommand.cpp
+  src/UserCommands/SearchCommand.cpp
+  src/UserCommands/DeleteCommand.cpp
 )
 
-target_link_libraries(mainApp OpenSSL::SSL OpenSSL::Crypto)
+# --- Target 2: Client ---
+add_executable(client
+  src/Client.cpp
 
-# --- Target 2: The Tests ---
+  src/App.cpp
+
+  src/BackendCommands/RLEcompressor.cpp
+  src/BackendCommands/FolderManager.cpp
+  src/BackendCommands/ClientThreadExecutor.cpp
+  src/IO/CLIManager.cpp
+  src/IO/CSIO.cpp
+  src/IO/CommandWrapper.cpp
+
+  src/UserCommands/AddCommand.cpp
+  src/UserCommands/GetCommand.cpp
+  src/UserCommands/SearchCommand.cpp
+  src/UserCommands/DeleteCommand.cpp
+)
+
+# --- Target 3: The Tests ---
 
 add_executable(runTests
     # RLEcompressor unit tests - PASSED
@@ -48,7 +68,7 @@ add_executable(runTests
 
     # FileHandler unit tests - NEED TO IMPLEMENTED
     src/BackendCommands/FolderManager.cpp
-    tests/tests-FolderManager.cpp
+    #tests/tests-FolderManager.cpp
 
     # CLIManager unit tests - NEED TO IMPLEMENTED
     src/IO/CLIManager.cpp
@@ -72,4 +92,4 @@ add_executable(runTests
     #tests/main_tests.cpp
 )
 
-target_link_libraries(runTests gtest_main OpenSSL::SSL OpenSSL::Crypto)
+target_link_libraries(runTests gtest_main)

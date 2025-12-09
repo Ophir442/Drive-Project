@@ -26,11 +26,8 @@ vector<string> CSIO::getCommandAndArgs() {
     // check if there is a space to separate command and arguments
     if (receivedData.find(' ') == string::npos) {
         // bad request - no arguments provided
-        string respose = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
-
-        // send to client
-        ::send(clientSocket, respose.c_str(), respose.size(), 0);
-        throw exception(); // the app will catch it and continue
+        // Don't send response here - App::run() will handle it after catching the exception
+        throw exception();
     }
     
     string command = receivedData.substr(0, receivedData.find(' ')); // first argument is the filename
@@ -40,7 +37,25 @@ vector<string> CSIO::getCommandAndArgs() {
     return commandAndArgs;
 }
 
-// CSIO::~CSIO() {
-//     close(clientSocket);
-// }
+void CSIO::displayOutput(string output) const {
+    // send the output to the client. first the length of the output, then the output itself
+    string length = to_string(output.size());
+    while (length.length() < 8) {
+        length += " "; // pad with spaces to make it 8 bytes
+    }
+    // send length
+    int sentLen = ::send(clientSocket, length.c_str(), 8, 0);
+    if (sentLen == -1) throw exception();
+    
+    // send Actual Message
+    int totalSent = 0;
+    while (totalSent < output.length()) {
+        int sent = ::send(clientSocket, output.c_str() + totalSent, output.length() - totalSent, 0);
+        if (sent == -1) throw exception();
+        totalSent += sent;
+    }
+}
 
+CSIO::~CSIO() {
+    close(clientSocket);
+}
