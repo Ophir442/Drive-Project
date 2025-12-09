@@ -34,10 +34,10 @@ pair<int, string> DeleteCommand::execute(const string& fileName) const
         return {404, ""};      // 404 - file not found
     }
     
-    try {
-        dataBase->deleteFile(fileName);
-        return {204, ""};      // 204 - No Content (success, no output)
-    } catch (...) {
-        return {500, ""};      // 500 - Internal Server Error
+    bool success = dataBase->deleteFile(fileName);
+    if (!success) {
+        return {500, ""}; // 500 - Internal Server Error
     }
+
+    return {204, ""}; // 204 - No Content (success, no output)
 }
