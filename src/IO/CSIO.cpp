@@ -26,9 +26,8 @@ vector<string> CSIO::getCommandAndArgs() {
     // check if there is a space to separate command and arguments
     if (receivedData.find(' ') == string::npos) {
         // bad request - no arguments provided
-        string respose = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
-        displayOutput(respose);
-        throw exception(); // the app will catch it and continue
+        // Don't send response here - App::run() will handle it after catching the exception
+        throw exception();
     }
     
     string command = receivedData.substr(0, receivedData.find(' ')); // first argument is the filename
@@ -60,4 +59,3 @@ void CSIO::displayOutput(string output) const {
 CSIO::~CSIO() {
     close(clientSocket);
 }
-
