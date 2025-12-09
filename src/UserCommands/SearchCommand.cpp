@@ -1,12 +1,10 @@
 #include "SearchCommand.h"
-#include "../IO/CLIManager.h"
 
 // Constructor
 SearchCommand::SearchCommand(IdataBaseHandler* dataBase, Icompressor* compressor)
-    : dataBase(dataBase), compressor(compressor) // initialize members after ':' 
+    : dataBase(dataBase), compressor(compressor)
 {
 }
-
 
 // Validate arguments
 bool SearchCommand::isValid(string substr) const
@@ -20,32 +18,31 @@ bool SearchCommand::isValid(string substr) const
 }
 
 // Execute the command
-int SearchCommand::execute(string substr) const
+pair<int, string> SearchCommand::execute(const string& substr) const
 {
     // Validate file content
     if (!isValid(substr)) {
-        return 400;          // 400 - bad request
+        return {400, ""};          // 400 - bad request
     }
-    // Search for files containing the given content
-    vector<string> allFiles = dataBase->getAllFileNames();
-    vector<string> matchingFiles;
-    for (const string& fileName : allFiles) {
-        // printf("Searching in file: %s\n", fileName.c_str());
-        string fileContent = compressor->decompressFile(dataBase->getContent(fileName));
-        // Check if the file name or content contains the search string
-        if (fileContent.find(substr) != string::npos || fileName.find(substr) != string::npos) {
-            matchingFiles.push_back(fileName);
+    
+    try {
+        // Search for files containing the given content
+        vector<string> allFiles = dataBase->getAllFileNames();
+        string result = "";
+        
+        for (const string& fileName : allFiles) {
+            string fileContent = compressor->decompressFile(dataBase->getContent(fileName));
+            // Check if the file content or file name contains the search string
+            if (fileContent.find(substr) != string::npos || fileName.find(substr) != string::npos) {
+                if (!result.empty()) {
+                    result += "\n";
+                }
+                result += fileName;
+            }
         }
         
+        return {200, result};              // 200 - OK with matching file names
+    } catch (...) {
+        return {500, ""};              // 500 - Internal Server Error
     }
-    if (!matchingFiles.empty()) {
-        cout << matchingFiles[0]; // print the first element without leading space
-        for (int i = 1; i < matchingFiles.size(); i++) {
-            cout << " " << matchingFiles[i]; // print remaining elements with leading space
-        }
-    }
-
-    cout << endl;
-
-    return 200;              // 200 - OK
 }

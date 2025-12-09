@@ -3,14 +3,13 @@
 #include "IdataBaseHandler.h"
 #include "Icompressor.h"
 
-
 // Constructor
 AddCommand::AddCommand(IdataBaseHandler* dataBase, Icompressor* compressor) 
-    : dataBase(dataBase), compressor(compressor) // initialize members after ':' 
+    : dataBase(dataBase), compressor(compressor)
 {
 }
 
-bool AddCommand::isValid(string fileName, string content) const // Validate arguments
+bool AddCommand::isValid(string fileName, string content) const
 {
     // Check if the file name is not empty
     if (fileName.empty()) {
@@ -31,11 +30,11 @@ bool AddCommand::isValid(string fileName, string content) const // Validate argu
     return true;
 }
 
-int AddCommand::execute(string args) const // Execute the command
+pair<int, string> AddCommand::execute(const string& args) const
 {   
     // check if there is a space to separate filename and content
     if (args.find(' ') == string::npos) {
-        return 400;      // 400 - bad request
+        return {400, ""};      // 400 - bad request
     }
 
     // Extract arguments
@@ -44,12 +43,12 @@ int AddCommand::execute(string args) const // Execute the command
 
     // validate arguments
     if (!isValid(filename, content)) {
-        return 400;      // 400 - bad request
+        return {400, ""};      // 400 - bad request
     }
+    
     // Check if the file name already exists in the database
     if (dataBase->isExists(filename)) {
-        // (404 is for "not found", but we use it here for "already exists" because i think thats what Hemi wants)
-        return 404;      // 404 - file already exists
+        return {404, ""};      // 404 - file already exists
     }
 
     // Compress the content before adding to the database
@@ -59,10 +58,10 @@ int AddCommand::execute(string args) const // Execute the command
     filesystem::path storagePath = getenv("DRIVE_STORAGE");
 
     // Add file to database
-    bool success = dataBase-> insertFile(filename, compressedContent, storagePath);
+    bool success = dataBase->insertFile(filename, compressedContent, storagePath);
     if (!success) {
-        return 500;      // 500 - internal server error
+        return {500, ""};      // 500 - internal server error
     }
 
-    return 201;          // 201 - Created
+    return {201, ""};          // 201 - Created (no output)
 }
