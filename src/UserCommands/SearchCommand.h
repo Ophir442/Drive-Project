@@ -16,7 +16,7 @@ class Icompressor; // forward declaration
 
 class SearchCommand :  public ICommands
 {
-private: 
+private:
     IdataBaseHandler* dataBase; // pointer to data base handler
     Icompressor* compressor; // pointer to compression handler
 
