@@ -8,6 +8,7 @@
 #define ClientThreadExecutor_H
 
 #include "IExecutor.h"
+#include <thread>
 
 class ClientThreadExecutor : public IExecutor
 {
