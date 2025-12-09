@@ -1,7 +1,7 @@
 #include "CommandWrapper.h"
 
 // Define the static map
-map<int, string> CommandWrapper::statusMessages;
+map<int, string> statusMessages;
 
 // Define the static constants
 const int CommandWrapper::STATUS_OK;
