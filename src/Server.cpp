@@ -10,24 +10,27 @@ void Server::run() {
         throw exception(); // Failed to create socket
     }
 
-    sockaddr_in serverAddr;
-    memset(&serverAddr, 0, sizeof(serverAddr));
-    serverAddr.sin_family = AF_INET;
-    serverAddr.sin_addr.s_addr = INADDR_ANY;
-    serverAddr.sin_port = htons(serverPort);
+    try{
+        sockaddr_in serverAddr;
+        memset(&serverAddr, 0, sizeof(serverAddr));
+        serverAddr.sin_family = AF_INET;
+        serverAddr.sin_addr.s_addr = INADDR_ANY;
+        serverAddr.sin_port = htons(serverPort);
 
-    if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
+        if (bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
+            close(serverSocket);
+            throw exception(); // Failed to bind socket
+        }
+
+        if (listen(serverSocket, SOMAXCONN) == -1) {
+            close(serverSocket);
+            throw exception(); // Failed to listen on socket
+        }
+    
+        acceptClients(serverSocket);
+    } catch{
         close(serverSocket);
-        throw exception(); // Failed to bind socket
     }
-
-    if (listen(serverSocket, SOMAXCONN) == -1) {
-        close(serverSocket);
-        throw exception(); // Failed to listen on socket
-    }
-
-    acceptClients(serverSocket);
-    // close(serverSocket);
 }
 
 void Server::acceptClients(int serverSocket) {

@@ -7,7 +7,7 @@
 #include <iostream>
 #include <functional>
 #include <utility>
-#include "../UserCommands/ICommand.h"
+#include "Icommand.h"
 
 using namespace std;
 
@@ -23,23 +23,19 @@ public:
 
 private:
     // Map from status code to output message
-    static map<int, string> statusMessages;
+    map<int, string> statusMessages;
     
     // Initialize the status messages map
     static map<int, string> initStatusMessages();
-    
-    // Helper function to capture stdout from a function
-    // Returns pair of (captured output, status code)
-    pair<string, int> captureOutput(function<int()> func);
 
 public:
     CommandWrapper();
     
-    // Execute command and return formatted response with status code
+    // Execute command and return formatted response
     string executeCommand(ICommands* command, const string& args);
     
     // Format the final output with status code and captured data
-    string formatOutput(int statusCode, const string& capturedData);
+    string formatOutput(int statusCode, const string& commandOutput);
 };
 
 #endif // COMMAND_WRAPPER_H

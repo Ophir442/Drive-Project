@@ -2,7 +2,7 @@
 
 // Constructor
 GetCommand::GetCommand(IdataBaseHandler* dataBase, Icompressor* compressor) 
-    : dataBase(dataBase), compressor(compressor) // initialize members after ':' 
+    : dataBase(dataBase), compressor(compressor)
 {
 }
 
@@ -20,27 +20,27 @@ bool GetCommand::isValid(string fileName) const
     // else, all checks passed
     return true;
 }
+
 // Execute the command
-int GetCommand::execute(string fileName) const
+pair<int, string> GetCommand::execute(const string& fileName) const
 {
     // Validate arguments
     if (!isValid(fileName)) {
-        return 400;      // 400 - bad request
+        return {400, ""};      // 400 - bad request
     }
+    
     // Check if file exists in database
     if (!dataBase->isExists(fileName)) {
-        return 404;      // 404 - file not found
+        return {404, ""};      // 404 - file not found
     }
+    
     try {
         // Retrieve file content from database
         string fileContent = dataBase->getContent(fileName);
         // Decompress file content before returning it
         string decompressedContent = compressor->decompressFile(fileContent);
-        // Display file content
-        cout << decompressedContent << endl;
+        return {200, decompressedContent};      // 200 - OK with content
     } catch (...) {
-        // If any exception occurs, rethrow as a generic exception
-        throw exception();
+        return {500, ""};      // 500 - Internal Server Error
     }
-    return 200;          // 200 - OK
 }

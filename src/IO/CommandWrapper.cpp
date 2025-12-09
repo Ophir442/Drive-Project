@@ -1,6 +1,5 @@
 #include "CommandWrapper.h"
 
-
 map<int, string> CommandWrapper::initStatusMessages() {
     map<int, string> messages;
     messages[STATUS_OK] = "200 Ok";
@@ -16,41 +15,23 @@ CommandWrapper::CommandWrapper() {
     statusMessages = CommandWrapper::initStatusMessages();
 }
 
-pair<string, int> CommandWrapper::captureOutput(function<int()> func) {
-    stringstream buffer;
-    streambuf* old = cout.rdbuf(buffer.rdbuf()); // Redirect cout to buffer
-    int status;
-    try {
-        status = func();
-    } catch (...) {
-        cout.rdbuf(old); // Restore cout in case of exception
-        throw;
-    }
-    cout.rdbuf(old); // Restore cout
-    return {buffer.str(), status};
-}
-
 string CommandWrapper::executeCommand(ICommands* command, const string& args) {
     if (command == nullptr) {
         return formatOutput(STATUS_BAD_REQUEST, "");
     }
     
-    pair<string, int> capturedData;
+    // Execute command - returns pair<statusCode, output>
+    pair<int, string> result = command->execute(args);
     
-    // Commands return their own status codes, no exceptions expected
-    capturedData = captureOutput([&]() -> int {
-        return command->execute(args);
-    });
-    
-    return formatOutput(capturedData. second, capturedData. first);
+    return formatOutput(result. first, result. second);
 }
 
-string CommandWrapper::formatOutput(int statusCode, const string& capturedData) {
+string CommandWrapper::formatOutput(int statusCode, const string& commandOutput) {
     string output = statusMessages[statusCode];
     
     // For successful operations with output data (200 Ok), append the data after two newlines
-    if (statusCode == STATUS_OK && !capturedData.empty()) {
-        output += "\n\n" + capturedData;
+    if (statusCode == STATUS_OK && ! commandOutput.empty()) {
+        output += "\n\n" + commandOutput;
     }
     
     // Add newline at the end (as per requirement - all output ends with newline)
