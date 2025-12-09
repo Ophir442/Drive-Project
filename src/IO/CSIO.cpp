@@ -28,8 +28,7 @@ vector<string> CSIO::getCommandAndArgs() {
         // bad request - no arguments provided
         string respose = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
 
-        // send to client
-        ::send(clientSocket, respose.c_str(), respose.size(), 0);
+        displayOutput(respose);
         throw exception(); // the app will catch it and continue
     }
     
