@@ -32,8 +32,8 @@ pair<int, string> SearchCommand::execute(const string& substr) const
         
         for (const string& fileName : allFiles) {
             string fileContent = compressor->decompressFile(dataBase->getContent(fileName));
-            // Check if the file content contains the search string
-            if (fileContent.find(substr) != string::npos) {
+            // Check if the file content or file name contains the search string
+            if (fileContent.find(substr) != string::npos || fileName.find(substr) != string::npos) {
                 if (! result.empty()) {
                     result += "\n";
                 }
