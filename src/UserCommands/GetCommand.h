@@ -22,7 +22,7 @@ private:
     // Returns true if the given arguments are valid (used for error handling).
     bool isValid(string fileName) const;
 
-public: 
+public:
     GetCommand(IdataBaseHandler* dataBase, Icompressor* compressor); // constructor
 
     // the actual execution of the command "get"

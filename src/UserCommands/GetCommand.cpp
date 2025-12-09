@@ -30,7 +30,7 @@ pair<int, string> GetCommand::execute(const string& fileName) const
     }
     
     // Check if file exists in database
-    if (! dataBase->isExists(fileName)) {
+    if (!dataBase->isExists(fileName)) {
         return {404, ""};      // 404 - file not found
     }
     

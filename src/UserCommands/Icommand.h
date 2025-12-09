@@ -8,7 +8,7 @@ using namespace std;
 
 // Interface declaration
 class ICommands {
-public: 
+public:
     // no need for constructor in Interfaces. 
     // virtual destructor (every Interface should have a virtual destructor)
     virtual ~ICommands() = default;
