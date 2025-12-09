@@ -19,17 +19,14 @@ public:
     MockCommand(int code, const string& out = "", bool throwRuntime = false, bool throwGeneric = false) 
         : statusCode(code), output(out), shouldThrowRuntime(throwRuntime), shouldThrowGeneric(throwGeneric) {}
 
-    int execute(string args) const override {
+    pair<int, string> execute(const string& args) const override {
         if (shouldThrowRuntime) {
             throw runtime_error("Runtime error occurred");
         }
         if (shouldThrowGeneric) {
             throw exception();
         }
-        if (!output.empty()) {
-            cout << output;
-        }
-        return statusCode;
+        return {statusCode, output};
     }
 };
 
