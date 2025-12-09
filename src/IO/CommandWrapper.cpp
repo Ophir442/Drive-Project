@@ -49,11 +49,16 @@ string CommandWrapper::executeCommand(ICommands* command, const string& args) {
     pair<string, int> capturedData;
     
     // Commands return their own status codes, no exceptions expected
-    capturedData = captureOutput([&]() -> int {
-        return command->execute(args);
-    });
+    try {
+        capturedData = captureOutput([&]() -> int {
+            return command->execute(args);
+        });
+    } catch (...) {
+        // In case of unexpected exceptions, return internal server error
+        return formatOutput(STATUS_INTERNAL_SERVER_ERROR, "");
+    }
     
-    return formatOutput(capturedData. second, capturedData. first);
+    return formatOutput(capturedData.second, capturedData.first);
 }
 
 string CommandWrapper::formatOutput(int statusCode, const string& capturedData) {

@@ -27,7 +27,6 @@ vector<string> CSIO::getCommandAndArgs() {
     if (receivedData.find(' ') == string::npos) {
         // bad request - no arguments provided
         string respose = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
-
         displayOutput(respose);
         throw exception(); // the app will catch it and continue
     }

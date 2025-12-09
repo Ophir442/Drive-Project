@@ -31,7 +31,10 @@ void App::run() {
         try {
             commandAndArgs = input->getCommandAndArgs(); // get command and its arguments
             }
-        catch (...) { continue; } // catch all exceptions e.g., empty input
+        catch (...) { // catch all exceptions e.g., empty input
+            output->displayOutput(commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, ""));
+            continue;
+            } 
         // first element is the command name. not case sensitive - convert to lower case
         string commandName = commandAndArgs[0];
         std::transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return std::tolower(c); });
@@ -48,7 +51,6 @@ void App::run() {
         } else {
             // Got a non-existing command. Bad request - 400
             response = commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
-            continue;
         }
         // send the output to the client
         output->displayOutput(response);
