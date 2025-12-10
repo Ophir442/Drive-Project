@@ -42,7 +42,7 @@ string CommandWrapper::formatOutput(int statusCode, const string& commandOutput)
     string output = statusMessages[statusCode];
     
     // For successful operations with output data (200 Ok), append the data after two newlines
-    if (statusCode == STATUS_OK && ! commandOutput.empty()) {
+    if (statusCode == STATUS_OK) {
         output += "\n\n" + commandOutput;
     }
     

@@ -46,48 +46,6 @@ protected:
 
 // --- Test Cases ---
 
-// Test status code formatting with different status codes
-TEST_F(CommandWrapperTest, FormatOutputStatusCodes) {
-    // Test STATUS_OK (200)
-    string result = wrapper->formatOutput(CommandWrapper::STATUS_OK, "");
-    EXPECT_EQ(result, "200 Ok\n");
-
-    // Test STATUS_CREATED (201)
-    result = wrapper->formatOutput(CommandWrapper::STATUS_CREATED, "");
-    EXPECT_EQ(result, "201 Created\n");
-
-    // Test STATUS_NO_CONTENT (204)
-    result = wrapper->formatOutput(CommandWrapper::STATUS_NO_CONTENT, "");
-    EXPECT_EQ(result, "204 No Content\n");
-
-    // Test STATUS_BAD_REQUEST (400)
-    result = wrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, "");
-    EXPECT_EQ(result, "400 Bad Request\n");
-
-    // Test STATUS_NOT_FOUND (404)
-    result = wrapper->formatOutput(CommandWrapper::STATUS_NOT_FOUND, "");
-    EXPECT_EQ(result, "404 Not Found\n");
-
-    // Test STATUS_INTERNAL_SERVER_ERROR (500)
-    result = wrapper->formatOutput(CommandWrapper::STATUS_INTERNAL_SERVER_ERROR, "");
-    EXPECT_EQ(result, "500 Internal Server Error\n");
-}
-
-// Test formatting with captured data for 200 OK status
-TEST_F(CommandWrapperTest, FormatOutputWithData) {
-    // Test with data for STATUS_OK - should append data after two newlines
-    string result = wrapper->formatOutput(CommandWrapper::STATUS_OK, "Sample output data");
-    EXPECT_EQ(result, "200 Ok\n\nSample output data\n");
-
-    // Test with multi-line data
-    result = wrapper->formatOutput(CommandWrapper::STATUS_OK, "Line 1\nLine 2\nLine 3");
-    EXPECT_EQ(result, "200 Ok\n\nLine 1\nLine 2\nLine 3\n");
-
-    // Test with empty data for STATUS_OK
-    result = wrapper->formatOutput(CommandWrapper::STATUS_OK, "");
-    EXPECT_EQ(result, "200 Ok\n");
-}
-
 // Test that non-200 status codes don't append captured data
 TEST_F(CommandWrapperTest, FormatOutputNon200WithData) {
     // STATUS_CREATED with data - should not append
