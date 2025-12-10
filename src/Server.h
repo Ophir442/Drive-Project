@@ -4,6 +4,8 @@
 #include "ClientThreadExecutor.h"
 #include "App.h"
 #include "CSIO.h"
+#include "CommandWrapper.h"
+#include "ClientThreadExecutor.h"
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
@@ -13,18 +15,24 @@ class Server {
 
 private:
 
+    // port number for the server to listen on
     int serverPort;
 
+    // database handler
     IdataBaseHandler* dataBaseHandler;
 
+    // executor to handle client connections
     ClientThreadExecutor* executor;
 
 public:
     
+    // Constructor
     Server(int serverPort, IdataBaseHandler* dataBaseHandler, ClientThreadExecutor* executor);
     
+    // method to accept clients indefinitely
     void acceptClients(int serverSocket);
 
+    // run method to start the server
     void run();
 
 };

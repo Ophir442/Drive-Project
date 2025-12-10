@@ -1,5 +1,17 @@
 #include "CommandWrapper.h"
 
+// Define the static map
+map<int, string> statusMessages;
+
+// Define the static constants
+const int CommandWrapper::STATUS_OK;
+const int CommandWrapper::STATUS_CREATED;
+const int CommandWrapper::STATUS_NO_CONTENT;
+const int CommandWrapper::STATUS_BAD_REQUEST;
+const int CommandWrapper::STATUS_NOT_FOUND;
+const int CommandWrapper::STATUS_INTERNAL_SERVER_ERROR;
+
+
 map<int, string> CommandWrapper::initStatusMessages() {
     map<int, string> messages;
     messages[STATUS_OK] = "200 Ok";
