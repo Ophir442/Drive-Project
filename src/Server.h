@@ -15,18 +15,24 @@ class Server {
 
 private:
 
+    // port number for the server to listen on
     int serverPort;
 
+    // database handler
     IdataBaseHandler* dataBaseHandler;
 
+    // executor to handle client connections
     ClientThreadExecutor* executor;
 
 public:
     
+    // Constructor
     Server(int serverPort, IdataBaseHandler* dataBaseHandler, ClientThreadExecutor* executor);
     
+    // method to accept clients indefinitely
     void acceptClients(int serverSocket);
 
+    // run method to start the server
     void run();
 
 };

@@ -20,7 +20,6 @@ App::App(IdataBaseHandler* dbHandler, Ioutput* outputHandler, IInput* inputHandl
 
 void App::run() {
     // Implementation of the loop shown in the middle of the whiteboard UML
-    int i = 0;
     while (true) {
         // Display menu
         // output->displayCommands(commands);
@@ -55,6 +54,19 @@ void App::run() {
         // send the output to the client
         output->displayOutput(response);
     }
+}
+
+App::~App() {
+    // Clean up dynamically allocated commands
+    for (auto& pair : commands) {
+        delete pair.second;
+    }
+    // Clean up dynamically allocated compressors
+    for (auto& pair : compressors) {
+        delete pair.second;
+    }
+    // Clean up command wrapper
+    delete commandWrapper;
 }
 
 // int main() {

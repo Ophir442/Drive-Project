@@ -13,6 +13,7 @@
 class ClientThreadExecutor : public IExecutor
 {
 public:
+    // Constructor
     ClientThreadExecutor();
 
     /*

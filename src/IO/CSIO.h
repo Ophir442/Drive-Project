@@ -39,6 +39,12 @@ public:
 
     // Destructor  to close the socket
     ~CSIO();
+    
+    // because of the rule of 5
+    CSIO(const CSIO&) = delete;
+    CSIO& operator=(const CSIO&) = delete;
+    CSIO(CSIO&&) = delete;
+    CSIO& operator=(CSIO&&) = delete;
 
 };
 #endif // CSIO_H

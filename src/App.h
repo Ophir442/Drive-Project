@@ -40,7 +40,13 @@ private:
 public:
     // Constructor to initialize maps/listeners
     App(IdataBaseHandler* dbHandler, Ioutput* output, IInput* inputHandler);
-
+    // Destructor
+    ~App();
+    // because of the rule of 5
+    App(const App&) = delete;
+    App& operator=(const App&) = delete;
+    App(App&&) = delete;
+    App& operator=(App&&) = delete;
     /*
     * the run method will start the app loop. it will listen for input from the listeners,
     * execute the corresponding command, and send the output to the output handler.
