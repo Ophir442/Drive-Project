@@ -91,5 +91,41 @@ Here is how our design from Exercise 1 supported the changes required for Exerci
 ### 1. Run the Clients and Server
 ```bash
 docker-compose up --build
-docker-compose up --rm client.cpp
-docker-compose up --rm src/Client.py
+docker-compose run --rm client-cpp
+docker-compose run --rm client-py
+
+
+### A run exampale to show how it should look like:
+
+``` 
+here is an example of parallel clients working together with the server:
+
+![](parallel-clients-example.jpeg)
+
+And here is an example of one client working with the server:
+
+docker-compose run --rm client-cpp
+
+search non existing content
+200 Ok
+
+get wohoooo!
+404 Not Found
+get go
+404 Not Found
+post go 
+201 Created
+get go
+200 Ok
+
+delete go
+204 No Content
+get go
+404 Not Found
+poST go asdfdsg asdfsadfasfasdf
+201 Created
+search g
+200 Ok
+
+123 bvdfgffg fff fileennn g gg go my some testingthe
+```
