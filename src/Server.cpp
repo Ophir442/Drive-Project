@@ -51,6 +51,9 @@ void Server::acceptClients(int serverSocket) {
         
         // Use the executor to handle the client in a separate thread
         executor->execute(*clientApp);
+        
+        // delete clientApp will be handled inside the executor after the thread is done
+        // also csio and commandWrapper will be deleted inside clientApp destructor
     }
 }
 
