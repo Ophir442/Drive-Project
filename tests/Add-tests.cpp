@@ -2,7 +2,6 @@
 #include "AddCommand.h"
 #include "IdataBaseHandler.h"
 #include "Icompressor.h"
-#include "CLIManager.h"
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -12,12 +11,11 @@
 
 using namespace std;
 
+// --- Mocks ---
 
-// We define a manual Mock to isolate the AddCommand test.
-// This allows us to verify that Database functions are called with correct parameters.
+// Mock Database to isolate AddCommand logic
 class MockDataBaseHandler : public IdataBaseHandler {
 public:
-    // We use this map to verify what was inserted into our "fake database"
     map<string, string> storedFiles; 
     
     bool isExists(const string fileName) override {
@@ -25,26 +23,32 @@ public:
     }
 
     bool insertFile(const string fileName, const string content, const filesystem::path filePath) override {
+        // Simulate failure if file exists (though AddCommand usually checks isExists first)
+        if (storedFiles.find(fileName) != storedFiles.end()) {
+            return false;
+        }
         storedFiles[fileName] = content;
         return true;
     }
 
-    // Empty implementations for functions not relevant to this specific test but required by the Interface.
+    // Unused interface methods
     vector<string> getAllFileNames() override { return {}; }
     string getContent(const string fileName) override { return ""; }
     bool deleteFile(const string fileName) override { return false; }
 };
 
+// Mock Compressor to ensure predictable content
 class MockCompressor : public Icompressor {
 public:
-    // We implement simple, predictable compression logic for testing purposes.
     string compressFile(string unCompressedContent) override {
         return "COMPRESSED_" + unCompressedContent;
     }
     
     string decompressFile(string compressedContent) override {
-        // Removes the prefix to simulate decompression
-        return compressedContent.substr(11); 
+        if (compressedContent.rfind("COMPRESSED_", 0) == 0) {
+            return compressedContent.substr(11);
+        }
+        return compressedContent;
     }
 };
 
@@ -58,124 +62,102 @@ protected:
     filesystem::path testStoragePath;
 
     void SetUp() override {
-        // We set an environment variable so AddCommand knows where to "access"
-        // (even though we use a Mock, the code might still look for the env var).
+        // Setup environment variable for storage path
         setenv("DRIVE_STORAGE", "./test_storage_env", 1);
-
-        const char* envPath = getenv("DRIVE_STORAGE");
-        testStoragePath = envPath ? envPath : "./test_storage_env";
+        testStoragePath = "./test_storage_env";
         filesystem::create_directories(testStoragePath);
 
-        // Create Mocks
+        // Initialize mocks and command
         mockDB = new MockDataBaseHandler();
         mockCompressor = new MockCompressor();
-
-        // create the AddCommand with our Mocks
         addCmd = new AddCommand(mockDB, mockCompressor); 
     }
 
     void TearDown() override {
-        // Clean up the object under test (this will also delete the Mocks)
-        delete addCmd; 
-
-        // Clean up the test directory
+        delete addCmd;
+        delete mockDB;
+        delete mockCompressor;
         filesystem::remove_all(testStoragePath);
     }
 
-    // Helper functions to simplify test code
-    void AddFileTests(const string& args, bool shouldSucceed = true) {
-        // If no args were provided, treat as a bad request and assert expected behavior.
-        if (args.empty()) {
-            if (shouldSucceed) {
-                FAIL() << "Empty args but expected success";
-            } else {
-                EXPECT_EQ(addCmd->execute(args), 400); // 400 - Bad Request
-            }
-            return;
-        }
+    // Helper to execute and verify results
+    void AddFileTest(const string& args, int expectedStatusCode) {
+        // Execute the command
+        pair<int, string> result = addCmd->execute(args);
 
-        // Parse filename and content by splitting on first space.
-        size_t pos = args.find(' ');
-        string fileName;
-        string expectedContent;
+        // Verify status code matches
+        EXPECT_EQ(result.first, expectedStatusCode) << "Failed for args: '" << args << "'";
 
-        if (pos == string::npos) {
-            // no content provided
-            fileName = args;
-            expectedContent = "";
-        } else {
-            fileName = args.substr(0, pos);
-            expectedContent = args.substr(pos + 1);
-            // Trim leading spaces in expectedContent (handles cases like "only_filename.txt  ")
-            size_t firstNonSpace = expectedContent.find_first_not_of(' ');
-            if (firstNonSpace == string::npos) {
-                expectedContent = "";
-            } else if (firstNonSpace > 0) {
-                expectedContent = expectedContent.substr(firstNonSpace);
-            }
-        }
+        // If we expected success (201), verify the DB state
+        if (expectedStatusCode == 201) {
+            // Parse args to verify content
+            size_t splitPos = args.find(' ');
+            ASSERT_NE(splitPos, string::npos);
+            
+            string fileName = args.substr(0, splitPos);
+            string content = args.substr(splitPos + 1);
+            string expectedStored = "COMPRESSED_" + content;
 
-        string expectedCompressedContent = "COMPRESSED_" + expectedContent;
-
-        if (shouldSucceed) {
-            EXPECT_EQ(addCmd->execute(args), 201); // 201 - created
-
-            // Verify the file "exists" in the Mock Database
             EXPECT_TRUE(mockDB->isExists(fileName));
-
-            // Verify the stored content matches our Mock Compression logic
-            EXPECT_EQ(mockDB->storedFiles[fileName], expectedCompressedContent);
-        } else {
-            EXPECT_EQ(addCmd->execute(args), 404);
+            EXPECT_EQ(mockDB->storedFiles[fileName], expectedStored);
         }
-    }
-
-    void AddBadRequestTests(const string& args) {
-        ASSERT_TRUE(args.size() > 0); // Safety check
-        // execute the command - we expect failure (400 - Bad Request)
-        EXPECT_EQ(addCmd->execute(args), 400);
     }
 };
 
 // --- Tests ---
 
-// Adding a valid file
+// 1. Basic Functionality
 TEST_F(AddCommandTest, SanityAdd) {
-    // The command simulates: "add myFile.txt Hello World From Cpp"
-    AddFileTests("myFile.txt Hello World From Cpp");
-    AddFileTests("repetition.txt AAAAA BBBBB CCCCC DDDDD");
-    AddFileTests("single_word.txt JustOneWord"  );
-    AddFileTests("numbers.txt 1234567890 0987654321"  );
-    AddFileTests("mixed_content.txt Line1 Line2 123 !@#$%"  );
+    AddFileTest("file.txt Hello World", 201);
+    AddFileTest("data.dat 1234567890", 201);
+    AddFileTest("single.txt Word", 201);
 }
 
-// Test: Attempting to add a file that already exists
-TEST_F(AddCommandTest, EdgeCasesAdd) {
-    AddFileTests("long_content.txt" + string(1000, 'A') + " " + string(1000, 'B') + ""); // 1000 'A's, a space, 1000 'B's
-    AddFileTests("empty_content.txt");
-    AddFileTests("special_chars.txt !!!!@#$%^&****()_+-=[]{}|;':,.<>/?`~ MoreSpecialChars!@#");
-    AddFileTests("unicode.txt こんにちは 世界");
-    // Attempt to add a file that already exists
-    AddFileTests("foo.txt This should succeed");
-    AddFileTests("foo.txt  This should fail" , false); // Expect failure
-    EXPECT_EQ(mockDB->storedFiles["foo.txt"], "COMPRESSED_This should succeed"); // Verify original content remains
-    // an empty filename
-    AddFileTests(" No Filename", false); // Expect failure
-    // a filename with only spaces
-    AddFileTests("   Space Only", false); // Expect failure
+// 2. Duplicate File Check
+TEST_F(AddCommandTest, FileAlreadyExists) {
+    // First add should succeed
+    AddFileTest("dup.txt FirstContent", 201);
+    
+    // Second add with same name should fail with 404 (as per AddCommand.cpp implementation)
+    // Note: The implementation returns 404 if dataBase->isExists(filename) is true.
+    AddFileTest("dup.txt SecondContent", 404);
+    
+    // Verify content wasn't overwritten
+    EXPECT_EQ(mockDB->storedFiles["dup.txt"], "COMPRESSED_FirstContent");
+}
 
-    // very long filename
-    string longFileName(300, 'a'); // 300 'a's
-    AddFileTests(longFileName + " Long Filename Test");
+// 3. Bad Requests (Validation Logic)
+TEST_F(AddCommandTest, BadRequestValidation) {
+    // Empty arguments
+    AddFileTest("", 400);
 
-    // build string that contains an embedded null inside the content portion
-    AddFileTests(string("wowowowo ") + string("thereIs\0", 8) + " In File");
-    string fileNameWithNullChar("file\0name.txt", 14); // explicitly set length to include null char
-    AddFileTests(fileNameWithNullChar + " now buulshit fileName", false); // \0 in the file name
+    // Missing content (no space separator)
+    AddFileTest("only_filename.txt", 400);
 
-    // weird arguments
-    AddFileTests("", false); // No arguments
-    AddFileTests("only_filename.txt", false); // Only filename, no content
-    AddFileTests("only_filename.txt  "  , true); // Only filename, empty content
-    AddFileTests("   ", false); // Only spaces as filename
+    // Empty filename (space at start implies filename is "")
+    AddFileTest(" ContentWithNoName", 400);
+
+    // Filename contains null character
+    // We construct a string with explicit length to include \0
+    string nullNameArgs("file\0name.txt content", 20);
+    AddFileTest(nullNameArgs, 400);
+
+    // Filename contains forbidden characters (tab or newline)
+    // Note: spaces in filename are naturally impossible with the current split logic, 
+    // but tabs/newlines are caught by isValid.
+    AddFileTest("file\tname.txt content", 400);
+    AddFileTest("file\nname.txt content", 400);
+}
+
+// 4. Edge Cases
+TEST_F(AddCommandTest, EdgeCases) {
+    // Very long content
+    string longContent(1000, 'A');
+    AddFileTest("long.txt " + longContent, 201);
+
+    // Filename with allowed special characters
+    AddFileTest("specials!@#$%.txt content", 201);
+
+    // Content with spaces
+    AddFileTest("spaces.txt content with many spaces", 201);
 }

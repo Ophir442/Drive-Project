@@ -7,6 +7,7 @@
 #include <string>    // for std::string
 #include <vector>
 #include <cstdlib> // for getenv
+#include <iostream>
 
 #include "CLIManager.h"
 #include "AddCommand.h"

@@ -30,10 +30,17 @@ void App::run() {
         try {
             commandAndArgs = input->getCommandAndArgs(); // get command and its arguments
             }
-        catch (...) { // catch all exceptions e.g., empty input
-            output->displayOutput(commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, ""));
+        catch (...) { 
+            // Catching exception from input (e.g. connection closed or bad input)
+            try {
+                // Try to send error message
+                output->displayOutput(commandWrapper->formatOutput(CommandWrapper::STATUS_BAD_REQUEST, ""));
+            } catch (...) {
+                // If sending fails, the connection is likely closed. Stop the loop.
+                break;
+            }
             continue;
-            } 
+        }
         // first element is the command name. not case sensitive - convert to lower case
         string commandName = commandAndArgs[0];
         std::transform(commandName.begin(), commandName.end(), commandName.begin(), [](unsigned char c){ return std::tolower(c); });
