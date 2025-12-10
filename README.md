@@ -103,6 +103,7 @@ here is an example of parallel clients working together with the server:
 
 And here is an example of one client working with the server:
 
+```
 docker-compose run --rm client-cpp
 
 search non existing content
@@ -127,3 +128,4 @@ search g
 200 Ok
 
 123 bvdfgffg fff fileennn g gg go my some testingthe
+```
