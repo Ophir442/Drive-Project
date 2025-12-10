@@ -34,5 +34,5 @@ void CLIManager::displayCommands(map<string, ICommands*> commands) const {
     // }
 }
 void CLIManager::displayOutput(string output) const {
-    cout << output << endl; // Display the output message
+    cout << output ; // Display the output message
 }
