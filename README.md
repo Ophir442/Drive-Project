@@ -93,11 +93,10 @@ Here is how our design from Exercise 1 supported the changes required for Exerci
 docker-compose up --build
 docker-compose run --rm client-cpp
 docker-compose run --rm client-py
-
+``` 
 
 ### A run exampale to show how it should look like:
 
-``` 
 here is an example of parallel clients working together with the server:
 
 ![](parallel-clients-example.jpeg)
