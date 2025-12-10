@@ -49,3 +49,47 @@ hello2
 get  hello1
 
 ```
+
+
+# Advanced System Programming - Updated to Ex2
+
+## Description
+This project implements a **Multi-threaded TCP File Storage Server** supporting concurrent connections from both **C++** and **Python** clients.
+
+* **Server (C++)**: Handles business logic, file management, and compression (RLE). Supports multiple clients via threads.
+* **Clients**: Connect via TCP to use (`POST`, `GET`, `DELETE`, `SEARCH`) commands to upload, retrieve, delete, and search for files.
+
+We kept stricting to **SOLID principles** and **Loose Coupling** as we tried to do in (Ex1), ensuring a smooth transition from a local CLI (Ex1) to a networked server (Ex2).
+
+## Project Structure
+* `src/`:
+    * `Server.cpp` / `Client.cpp` / `Client.py`: Network implementation.
+    * `UserCommands/`: Logic for `POST`, `GET`, `DELETE`, `SEARCH` (Command Pattern).
+    * `BackendCommands/`: File handling and RLE compression.
+    * `IO/`: Input/Output abstraction (`Iinput`, `Ioutput`), Socket and wrappers.
+* `tests/`: Unit tests.
+* `realStorage/`: Persistent storage directory.
+
+## Design Principles
+
+Here is how our design from Exercise 1 supported the changes required for Exercise 2 without modifying "closed" code (Open/Closed Principle):
+
+**1. Did changing command names (e.g., `add` -> `POST`) require touching "closed" code?**
+* **No.** We utilized the **Command Pattern** with a registry map. We only needed to update the string key in the registration phase. The core execution logic (the **Invoker**) remained unchanged.
+
+**2. Did adding new commands (`DELETE`) require touching "closed" code?**
+* **No.** We simply created a new `DeleteCommand` class that implements our `Icommand` interface and registered it. The existing system logic treats it just like any other command.
+
+**3. Did changing the output format (e.g., status codes) require touching "closed" code?**
+* **No.** We only modified the specific **Concrete Command** classes (e.g., `AddCommand`) to update their return strings. The **Invoker/Server** code, which is intended to be "closed," remained untouched because it blindly transmits whatever the command returns without parsing it.
+
+**4. Did switching from Console I/O to Socket I/O require touching "closed" code?**
+* **No.** We relied on `Iinput` and `Ioutput` interfaces in Ex1. For Ex2, we implemented a Socket-based IO class (`CSIO`) and injected it into the commands. The commands interact with the interface, unaware of the underlying change from console to network.
+
+## How to Build and Run
+
+### 1. Run the Clients and Server
+```bash
+docker-compose up --build
+docker-compose up --rm client.cpp
+docker-compose up --rm src/Client.py
