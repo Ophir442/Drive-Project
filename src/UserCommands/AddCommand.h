@@ -4,10 +4,9 @@
 #include "Icommand.h"
 #include "IdataBaseHandler.h"
 #include "Icompressor.h"
-#include "CLIManager.h"
 #include <string>
-#include <vector>
-#include <cstdlib> // for getenv
+#include <utility>
+#include <cstdlib>
 #include <filesystem>
 
 using namespace std;
@@ -28,7 +27,8 @@ public:
     AddCommand(IdataBaseHandler* dataBase, Icompressor* compressor); // constructor
 
     // the actual execution of the command "add"
-    int execute(string args) const; // throw exception for invalid input or file operation errors.
+    // Returns pair<statusCode, output>
+    pair<int, string> execute(const string& args) const override;
 };
 
 #endif // AddCommand_H
