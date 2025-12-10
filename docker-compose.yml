@@ -22,14 +22,29 @@ services:
     # Run "./server 8080" (from CMake) in the root folder (from Dockerfile)
     command: ["./server", "8080"]
 
-  client:
+  client-cpp:
     build: .
     image: drive-app
-    container_name: drive_client_container
+    container_name: drive_client_cpp_container
     depends_on:
       - server
     # Run "./client server 8080", when server will translate to IP address of server container
-    command: ["./client", "server", "8080"]
+    command: ["./client_cpp", "server", "8080"]
+    
+    stdin_open: true 
+    tty: true
+    
+    volumes:
+       - realStorage:/usr/src/file_storage
+       
+  client-py:
+    build: .
+    image: drive-app
+    container_name: drive_client_py_container
+    depends_on:
+      - server
+    # Override the command to run Python instead of the C++ binary
+    command: ["python3", "src/Client.py", "server", "8080"]
     
     stdin_open: true 
     tty: true

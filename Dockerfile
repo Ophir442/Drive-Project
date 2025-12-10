@@ -1,7 +1,7 @@
 FROM gcc:latest
 
-# installing cmake
-RUN apt-get update && apt-get install -y cmake
+# installing cmake and python3
+RUN apt-get update && apt-get install -y cmake && apt-get install -y python3
 # configure the working directory inside the container
 WORKDIR /usr/src
 

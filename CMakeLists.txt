@@ -38,24 +38,13 @@ add_executable(server
   src/UserCommands/DeleteCommand.cpp
 )
 
-# --- Target 2: Client ---
-add_executable(client
+# --- Target 2: Client cpp ---
+add_executable(client_cpp
   src/Client.cpp
-
-  src/App.cpp
-
-  src/BackendCommands/RLEcompressor.cpp
-  src/BackendCommands/FolderManager.cpp
-  src/BackendCommands/ClientThreadExecutor.cpp
   src/IO/CLIManager.cpp
-  src/IO/CSIO.cpp
-  src/IO/CommandWrapper.cpp
-
-  src/UserCommands/AddCommand.cpp
-  src/UserCommands/GetCommand.cpp
-  src/UserCommands/SearchCommand.cpp
-  src/UserCommands/DeleteCommand.cpp
 )
+
+#client python is already compiled, no need to add here
 
 # --- Target 3: The Tests ---
 

@@ -1,14 +1,6 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 #include "CLIManager.h"
-#include "Icommand.h"
-#include "AddCommand.h"
-#include "GetCommand.h"
-#include "SearchCommand.h"
-#include "DeleteCommand.h"
-#include "RLEcompressor.h"
-#include "IdataBaseHandler.h"
-#include "FolderManager.h"
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <unistd.h>

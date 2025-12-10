@@ -31,10 +31,13 @@ class CLIManager:
             Exception: If input doesn't contain a space (invalid format)
         """
         string_cli_input = input()  # Read a full line of input from the user
+        # check if input is empty
+        if not string_cli_input:
+            raise Exception() #Invalid input
         
         # Check if there is a space to separate command and arguments
         if ' ' not in string_cli_input:
-            raise Exception("Invalid input format")
+            return string_cli_input # No arguments, return the whole input as command
         
         # Split at first space
         space_index = string_cli_input.find(' ')
@@ -51,7 +54,7 @@ class CLIManager:
         Args:
             output: The output string to display
         """
-        print(output)
+        print(output, end = '')  # Print without adding extra newline
 
 
 class Client:
@@ -178,7 +181,8 @@ class Client:
                 try:
                     vector_message = self.cli_manager.get_command_and_args()
                 except Exception:
-                    continue  # Invalid input, continue to next iteration
+                    self.cli_manager.display_output("400 Bad Request\n")
+                    continue  # Empty input, prompt again
                 
                 # Build message from command parts
                 for part in vector_message:
