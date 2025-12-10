@@ -32,16 +32,19 @@ public:
     }
 
     // display output to the client
-    virtual void displayOutput(string output) const override
-    {
-        // empty implementation
-    }
+    virtual void displayOutput(string output) const override;
 
     // read command and arguments from the client
     virtual vector<string> getCommandAndArgs() override;
 
     // Destructor  to close the socket
     ~CSIO();
+    
+    // because of the rule of 5
+    CSIO(const CSIO&) = delete;
+    CSIO& operator=(const CSIO&) = delete;
+    CSIO(CSIO&&) = delete;
+    CSIO& operator=(CSIO&&) = delete;
 
 };
 #endif // CSIO_H

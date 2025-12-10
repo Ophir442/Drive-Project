@@ -35,7 +35,7 @@ pair<int, string> SearchCommand::execute(const string& substr) const
             // Check if the file content or file name contains the search string
             if (fileContent.find(substr) != string::npos || fileName.find(substr) != string::npos) {
                 if (!result.empty()) {
-                    result += "\n";
+                    result += " ";
                 }
                 result += fileName;
             }
