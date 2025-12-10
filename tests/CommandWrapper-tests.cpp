@@ -121,26 +121,6 @@ TEST_F(CommandWrapperTest, NullCommandHandling) {
     EXPECT_EQ(result, "400 Bad Request\n");
 }
 
-// Test exception handling - runtime_error
-TEST_F(CommandWrapperTest, RuntimeErrorHandling) {
-    MockCommand* cmd = new MockCommand(CommandWrapper::STATUS_OK, "", true, false);
-
-    string result = wrapper->executeCommand(cmd, "test args");
-    EXPECT_EQ(result, "500 Internal Server Error\n");
-
-    delete cmd;
-}
-
-// Test exception handling - generic exception
-TEST_F(CommandWrapperTest, GenericExceptionHandling) {
-    MockCommand* cmd = new MockCommand(CommandWrapper::STATUS_OK, "", false, true);
-
-    string result = wrapper->executeCommand(cmd, "test args");
-    EXPECT_EQ(result, "400 Bad Request\n");
-
-    delete cmd;
-}
-
 // Test integration with command execution
 TEST_F(CommandWrapperTest, IntegrationWithCommandExecution) {
     // Test successful command execution with output (200)

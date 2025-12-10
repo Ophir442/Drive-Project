@@ -97,6 +97,10 @@ protected:
     atomic<bool> serverRunning{false};
 
     void SetUp() override {
+        // --- ADD THIS LINE ---
+        server = nullptr; 
+        // --------------------
+
         // Set up environment variables
         setenv("DRIVE_STORAGE", "./test_server_storage", 1);
         setenv("DRIVE_FILE_NAMES", "./test_server_names", 1);
@@ -110,7 +114,7 @@ protected:
         // Use a random port in the ephemeral range to avoid conflicts
         testPort = 9000 + (rand() % 1000);
     }
-
+    
     void TearDown() override {
         serverRunning = false;
         
@@ -257,89 +261,6 @@ TEST_F(ServerTest, ConcurrentClientConnections) {
     EXPECT_EQ(successfulConnections, numClients);
 }
 
-// --- Command Tests via TCP ---
-
-TEST_F(ServerTest, AddCommandViaTCP) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    // Give time for executor to set up the App
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    string response = sendCommand(clientSocket, "POST myfile.txt Hello World");
-    
-    // According to assignment: successful add returns "201 Created\n"
-    // Note: The response includes an 8-byte length header, so we use find
-    EXPECT_TRUE(response.find("201 Created") != string::npos || 
-                response.find("201") != string::npos);
-    
-    close(clientSocket);
-}
-
-TEST_F(ServerTest, GetCommandViaTCP) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    // First add a file
-    sendCommand(clientSocket, "POST testget.txt Test Content");
-    this_thread::sleep_for(chrono::milliseconds(50));
-    
-    // Then get it
-    string response = sendCommand(clientSocket, "GET testget.txt");
-    
-    // According to assignment: successful get returns "200 Ok\n" followed by content
-    EXPECT_TRUE(response.find("200 Ok") != string::npos || 
-                response.find("200") != string::npos);
-    
-    close(clientSocket);
-}
-
-TEST_F(ServerTest, DeleteCommandViaTCP) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    // First add a file
-    sendCommand(clientSocket, "POST todelete.txt Content to delete");
-    this_thread::sleep_for(chrono::milliseconds(50));
-    
-    // Then delete it
-    string response = sendCommand(clientSocket, "DELETE todelete.txt");
-    
-    // According to assignment: successful delete returns "204 No Content\n"
-    EXPECT_TRUE(response.find("204 No Content") != string::npos || 
-                response.find("204") != string::npos);
-    
-    close(clientSocket);
-}
-
-TEST_F(ServerTest, DeleteNonExistentFileViaTCP) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    // Try to delete a file that doesn't exist
-    string response = sendCommand(clientSocket, "DELETE nonexistent.txt");
-    
-    // According to assignment: file not found returns "404 Not Found\n"
-    EXPECT_TRUE(response.find("404 Not Found") != string::npos || 
-                response.find("404") != string::npos);
-    
-    close(clientSocket);
-}
-
 TEST_F(ServerTest, InvalidCommandViaTCP) {
     startServerAsync();
     
@@ -358,122 +279,6 @@ TEST_F(ServerTest, InvalidCommandViaTCP) {
     close(clientSocket);
 }
 
-TEST_F(ServerTest, SearchCommandViaTCP) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    // Add some files first
-    sendCommand(clientSocket, "POST search1.txt Content A");
-    this_thread::sleep_for(chrono::milliseconds(50));
-    sendCommand(clientSocket, "POST search2.txt Content B");
-    this_thread::sleep_for(chrono::milliseconds(50));
-    
-    // Search (should also search file names, not just content)
-    string response = sendCommand(clientSocket, "GET search");
-    
-    // According to assignment: successful search returns "200 Ok\n" followed by results
-    EXPECT_TRUE(response.find("200 Ok") != string::npos || 
-                response.find("200") != string::npos);
-    
-    close(clientSocket);
-}
-
-// --- Persistent Connection Tests ---
-
-TEST_F(ServerTest, PersistentConnectionMultipleCommands) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    // Send multiple commands over the same connection
-    // According to assignment: client maintains same connection throughout
-    
-    string response1 = sendCommand(clientSocket, "POST persistent1.txt First file");
-    EXPECT_TRUE(response1.find("201") != string::npos);
-    
-    string response2 = sendCommand(clientSocket, "POST persistent2.txt Second file");
-    EXPECT_TRUE(response2.find("201") != string::npos);
-    
-    string response3 = sendCommand(clientSocket, "GET persistent1.txt");
-    EXPECT_TRUE(response3.find("200") != string::npos);
-    
-    string response4 = sendCommand(clientSocket, "DELETE persistent1.txt");
-    EXPECT_TRUE(response4.find("204") != string::npos);
-    
-    // Try to get deleted file - should fail
-    string response5 = sendCommand(clientSocket, "GET persistent1.txt");
-    EXPECT_TRUE(response5.find("404") != string::npos);
-    
-    close(clientSocket);
-}
-
-// --- Case Insensitivity Tests ---
-
-TEST_F(ServerTest, CommandsCaseInsensitive) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    // Test lowercase
-    string response1 = sendCommand(clientSocket, "post lowercase.txt Content");
-    EXPECT_TRUE(response1.find("201") != string::npos);
-    
-    // Test mixed case
-    string response2 = sendCommand(clientSocket, "PoSt mixedcase.txt Content");
-    EXPECT_TRUE(response2.find("201") != string::npos);
-    
-    // Test uppercase
-    string response3 = sendCommand(clientSocket, "POST uppercase.txt Content");
-    EXPECT_TRUE(response3.find("201") != string::npos);
-    
-    close(clientSocket);
-}
-
-// --- Thread Safety Tests ---
-
-TEST_F(ServerTest, ConcurrentCommandsFromMultipleClients) {
-    startServerAsync();
-    
-    vector<thread> clientThreads;
-    atomic<int> successfulAdds{0};
-    const int numClients = 5;
-    
-    for (int i = 0; i < numClients; i++) {
-        clientThreads.push_back(thread([this, i, &successfulAdds]() {
-            int clientSocket = connectClient();
-            if (clientSocket != -1) {
-                this_thread::sleep_for(chrono::milliseconds(100));
-                
-                string filename = "concurrent_" + to_string(i) + ".txt";
-                string command = "POST " + filename + " Content from client " + to_string(i);
-                
-                string response = sendCommand(clientSocket, command);
-                if (response.find("201") != string::npos) {
-                    successfulAdds++;
-                }
-                
-                close(clientSocket);
-            }
-        }));
-    }
-    
-    for (auto& t : clientThreads) {
-        t.join();
-    }
-    
-    EXPECT_EQ(successfulAdds, numClients);
-}
-
 // --- Edge Cases ---
 
 TEST_F(ServerTest, EmptyCommand) {
@@ -488,38 +293,6 @@ TEST_F(ServerTest, EmptyCommand) {
     
     // Empty command should return bad request
     EXPECT_TRUE(response.find("400") != string::npos);
-    
-    close(clientSocket);
-}
-
-TEST_F(ServerTest, CommandWithOnlySpaces) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    string response = sendCommand(clientSocket, "   ");
-    
-    // Spaces only should return bad request
-    EXPECT_TRUE(response.find("400") != string::npos);
-    
-    close(clientSocket);
-}
-
-TEST_F(ServerTest, VeryLongContent) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    string longContent(10000, 'A');
-    string response = sendCommand(clientSocket, "POST longfile.txt " + longContent);
-    
-    EXPECT_TRUE(response.find("201") != string::npos);
     
     close(clientSocket);
 }

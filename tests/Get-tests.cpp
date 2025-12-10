@@ -2,29 +2,20 @@
 #include "GetCommand.h"
 #include "IdataBaseHandler.h"
 #include "Icompressor.h"
-#include "CLIManager.h"
-#include <filesystem>
 #include <string>
 #include <vector>
-#include <fstream>
 #include <map>
-#include <sstream> // for capturing output
 
 using namespace std;
-// We define a manual Mock to isolate the GetCommand test.
-// This allows us to verify that Database functions are called with correct parameters.
-class MockDataBaseHandler : public IdataBaseHandler {
+
+// --- Mocks ---
+
+class MockDataBaseHandlerGet : public IdataBaseHandler {
 public:
-    // We use this map to simulate our "fake database"
     map<string, string> storedFiles; 
     
     bool isExists(const string fileName) override {
         return storedFiles.find(fileName) != storedFiles.end();
-    }
-
-    bool insertFile(const string fileName, const string content, const filesystem::path filePath) override {
-        storedFiles[fileName] = content;
-        return true;
     }
 
     string getContent(const string fileName) override {
@@ -34,131 +25,71 @@ public:
         throw runtime_error("File not found");
     }
 
-    // Empty implementations for functions not relevant to this specific test but required by the Interface.
+    // Unused
+    bool insertFile(const string, const string, const filesystem::path) override { return true; }
     vector<string> getAllFileNames() override { return {}; }
-    bool deleteFile(const string fileName) override { return false; }
+    bool deleteFile(const string) override { return false; }
 };
 
-class MockCompressor : public Icompressor {
+class MockCompressorGet : public Icompressor {
     public:
-        // We implement simple, predictable compression logic for testing purposes.
-        string compressFile(string unCompressedContent) override {
-            return "COMPRESSED_" + unCompressedContent;
-        }
+        // Simulate decompression by removing a prefix
         string decompressFile(string compressedContent) override {
-            // Removes the prefix to simulate decompression
-            return compressedContent.substr(11); 
+            if (compressedContent.find("COMPRESSED_") == 0) {
+                 return compressedContent.substr(11); 
+            }
+            return compressedContent;
         }
+        
+        // Unused
+        string compressFile(string) override { return ""; }
 };
 
-// Helper function to capture and save output from a function
-string saveOutput(function<void()> func) {
-    stringstream buffer;
-    streambuf* old = cout.rdbuf(buffer.rdbuf()); // Redirect cout to buffer
-    try {
-        func();
-    } catch (...) {
-        cout.rdbuf(old); // Restore cout in case of exception
-        throw;
-    }
-    cout.rdbuf(old); // Restore cout
-    return buffer.str();
-}
+// --- Fixture ---
 
-// --- Fixture Class ---
 class GetCommandTest : public ::testing::Test {
 protected:
-    MockDataBaseHandler* mockDB;
-    MockCompressor* mockCompressor;
+    MockDataBaseHandlerGet* mockDB;
+    MockCompressorGet* mockCompressor;
     GetCommand* getCmd;
-    filesystem::path testStoragePath;
 
     void SetUp() override {
-        // Create Mocks
-        mockDB = new MockDataBaseHandler();
-        mockCompressor = new MockCompressor();
-
-        // create the GetCommand with our Mocks
+        mockDB = new MockDataBaseHandlerGet();
+        mockCompressor = new MockCompressorGet();
         getCmd = new GetCommand(mockDB, mockCompressor); 
     }
 
     void TearDown() override {
-        // Clean up the object under test (this will also delete the Mocks)
-        delete getCmd; 
-
-        // Clean up the test directory
-        filesystem::remove_all(testStoragePath);
+        delete getCmd;
+        delete mockDB;
+        delete mockCompressor;
     }
 
-    // Helper functions to simplify test code
-    void GetFileTests(const vector<string>& args, const string& expectedContent, bool shouldSucceed = true) {
-        if (shouldSucceed) {
-            // Execute the command
-            string content;
-            EXPECT_NO_THROW(content = saveOutput([&]() {getCmd->execute(args);}));
-
-            // Verify the content matches our expectation
-            EXPECT_EQ(content, expectedContent + "\n"); // because endl adds a newline
+    void ExecuteAndVerify(const string& args, int expectedCode, const string& expectedOutput = "") {
+        pair<int, string> result = getCmd->execute(args);
+        EXPECT_EQ(result.first, expectedCode) << "Status code mismatch for args: " << args;
+        if (expectedCode == 200) {
+            EXPECT_EQ(result.second, expectedOutput) << "Content mismatch";
         }
-        else {
-            // We expect validation to fail and throw an exception
-            EXPECT_THROW(saveOutput([&]() {getCmd->execute(args);}), exception);
-        }
-    }
-
-    // Helper to create a file in the mock DB and then get it
-    void createAndGetFile(const string& fileName, const string& content) {
-        // First, insert the file into the mock database
-        string compressedContent = mockCompressor->compressFile(content);
-        mockDB->insertFile(fileName, compressedContent, testStoragePath / fileName);
-
-        // Now, attempt to get the file using GetCommand
-        vector<string> args = {fileName};
-
-        EXPECT_EQ(saveOutput([&]() {getCmd->execute(args);}), content + "\n"); // because endl adds a newline
     }
 };
 
-// --- Test Cases ---
+// --- Tests ---
 
-TEST_F(GetCommandTest, sanityCheck) {
-    createAndGetFile("testFile.txt", "This is a test file content.");
-    createAndGetFile("abcd", "this is a file without .txt in the end");
-    createAndGetFile("file123", "1234567890");
+TEST_F(GetCommandTest, SanityCheck) {
+    // Setup DB
+    mockDB->storedFiles["test.txt"] = "COMPRESSED_Hello World";
+    mockDB->storedFiles["data"] = "COMPRESSED_123456";
+
+    ExecuteAndVerify("test.txt", 200, "Hello World");
+    ExecuteAndVerify("data", 200, "123456");
 }
 
-TEST_F(GetCommandTest, edgeCases) {
-    createAndGetFile("emptyfile.txt", "");
-    createAndGetFile("special_chars_!@#.txt!", "!@#$%^& *()_+");
-    createAndGetFile("longfilename_" + string(100, 'a') + ".txtttt", "Long filename content.");
+TEST_F(GetCommandTest, FileNotFound) {
+    ExecuteAndVerify("ghost.txt", 404);
 }
 
-TEST_F(GetCommandTest, onlyGet) {
-    createAndGetFile("special_chars_!@#.txt!", "!@#$%^& *()_+");
-    vector<string> arg = {"special_chars_!@#.txt!"};
-    GetFileTests(arg, "!@#$%^& *()_+", true);
-}
-
-TEST_F(GetCommandTest, invalidFileName) {
-    // Empty file name
-    vector<string> args1 = {""};
-    GetFileTests(args1, "", false);
-
-    // File does not exist
-    vector<string> args2 = {"nonExistentFile.txt"};
-    GetFileTests(args2, "", false);
-
-    //no aeguments
-    vector<string> args3 = {};
-    GetFileTests(args3, "", false);
-}
-
-TEST_F(GetCommandTest, invalidArguments) {
-    // No arguments
-    vector<string> args1 = {};
-    GetFileTests(args1, "", false);
-
-    // More than one argument
-    vector<string> args2 = {"file1.txt", "file2.txt"};
-    GetFileTests(args2, "", false);
+TEST_F(GetCommandTest, InvalidArguments) {
+    ExecuteAndVerify("", 400);           // Empty
+    ExecuteAndVerify("file with spaces", 400); // Spaces not allowed
 }

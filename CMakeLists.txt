@@ -21,6 +21,7 @@ include_directories(src/BackendCommands src/UserCommands src/IO src)
 
 # --- Target 1: Server ---
 add_executable(server
+  src/ServerMain.cpp
   src/Server.cpp
 
   src/App.cpp
@@ -49,36 +50,50 @@ add_executable(client_cpp
 # --- Target 3: The Tests ---
 
 add_executable(runTests
-    # RLEcompressor unit tests - PASSED
+    # RLEcompressor tests
     src/BackendCommands/RLEcompressor.cpp
     tests/tests-compressor.cpp
 
-    # when other tests are implemented, remove the "#" before the lines below (only lower 2 lines of each 3 lines)
-
-    # FileHandler unit tests - NEED TO IMPLEMENTED
+    # FileHandler tests 
     src/BackendCommands/FolderManager.cpp
-    #tests/tests-FolderManager.cpp
+    tests/tests-FolderManager.cpp
 
-    # CLIManager unit tests - NEED TO IMPLEMENTED
+    # CLIManager tests
     src/IO/CLIManager.cpp
-    #tests/CLIManager-tests.cpp
+    tests/tests-CLIManager.cpp
 
-    # AddCommand unit tests  - now is  IMPLEMENTing
-    #src/UserCommands/AddCommand.cpp
-    #tests/Add-tests.cpp
+    # CSIO tests
+    src/IO/CSIO.cpp
+    tests/tests-CSIO.cpp
 
-    # GetCommand unit tests  - NEED TO IMPLEMENTED
+    # AddCommand tests
+    src/UserCommands/AddCommand.cpp
+    tests/Add-tests.cpp
+
+    # GetCommand tests
     src/UserCommands/GetCommand.cpp
-    #tests/Get-tests.cpp
+    tests/Get-tests.cpp
 
-    #SearchCommand unit tests - NEED TO IMPLEMENTED
+    #SearchCommand tests
     src/UserCommands/SearchCommand.cpp
-    #tests/Search-tests.cpp
+    tests/Search-tests.cpp
 
-    #add integration tests
+    # DeleteCommand tests
+    src/UserCommands/DeleteCommand.cpp
+    tests/Delete-tests.cpp
 
-    #end to end tests - NEED TO IMPLEMENT
-    #tests/main_tests.cpp
+    # server tests
+    src/Server.cpp
+    tests/Server-tests.cpp
+
+    # command wrapper tests
+    src/IO/CommandWrapper.cpp
+    tests/CommandWrapper-tests.cpp
+
+    # extra files needed for testing
+    src/IO/CSIO.cpp
+    src/App.cpp
+    src/BackendCommands/ClientThreadExecutor.cpp
 )
 
 target_link_libraries(runTests gtest_main)

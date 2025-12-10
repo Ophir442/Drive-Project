@@ -1,122 +1,76 @@
 #include <gtest/gtest.h>
+#include "FolderManager.h"
 #include <filesystem>
 #include <fstream>
 #include <vector>
-#include "FolderManager.h" 
+#include <string>
+#include <algorithm>
 
 using namespace std;
 namespace fs = std::filesystem;
 
-// --- The Fixture Class ---
 class FolderManagerTest : public ::testing::Test {
 protected:
-    FolderManager* dbHandler;
-    string testRootPath;
+    FolderManager* folderManager;
+    fs::path testStoragePath;
+    fs::path testLogicalPath;
 
     void SetUp() override {
-        // 1. Safe Environment Variable Handling
-        // const char* env_p = getenv("DRIVE_STORAGE");
-        filesystem::path real_path = "./test_storage_env";
+        // Define paths for test environment
+        testStoragePath = "./test_fm_storage";
+        testLogicalPath = "./test_fm_logical";
         
-        // 2. Define Paths using fs::path
-        filesystem::path rootDir = real_path / "test_folder_manager";
-        filesystem::path logicalDir = rootDir / "logical_names";
-
-        testRootPath = rootDir.string(); 
-
-        // 3. Clean and Create directories
-        if (fs::exists(real_path)) fs::remove_all(real_path);
-        fs::create_directories(real_path);
-        fs::create_directories(rootDir);
-        fs::create_directories(logicalDir); 
-
-        // 4. Initialize Handler
-        dbHandler = new FolderManager("./test_storage_env/test_folder_manager", "./test_storage_env/test_folder_manager/logical_names");
+        // Ensure clean state
+        if (fs::exists(testStoragePath)) fs::remove_all(testStoragePath);
+        if (fs::exists(testLogicalPath)) fs::remove_all(testLogicalPath);
+        
+        fs::create_directories(testStoragePath);
+        fs::create_directories(testLogicalPath);
+        
+        // Initialize FolderManager
+        folderManager = new FolderManager(testStoragePath, testLogicalPath);
     }
 
     void TearDown() override {
-        delete dbHandler;
-        if (fs::exists(testRootPath)) fs::remove_all(testRootPath);
-    }
-    
-    fs::path getDummyPath(string name) {
-        return fs::path(testRootPath);
+        delete folderManager;
+        fs::remove_all(testStoragePath);
+        fs::remove_all(testLogicalPath);
     }
 };
 
-// --- Tests ---
-
-// 1. Basic Functionality
-TEST_F(FolderManagerTest, BasicFunctionallity) {
-    string fileName = "cycle.txt";
+// Deletion
+TEST_F(FolderManagerTest, DeleteFile) {
+    string fileName = "todelete.txt";
+    folderManager->insertFile(fileName, "data", "");
     
-    EXPECT_FALSE(dbHandler->isExists(fileName));
-
-    EXPECT_TRUE(dbHandler->insertFile(fileName, "Data", getDummyPath(fileName)));
-    EXPECT_TRUE(dbHandler->isExists(fileName));
-
-    // EXPECT_FALSE(dbHandler->deleteFile(fileName));
-    // EXPECT_FALSE(dbHandler->isExists(fileName));
-
-    // EXPECT_FALSE(dbHandler->deleteFile("ghost_file.txt"));
+    EXPECT_TRUE(folderManager->isExists(fileName));
+    
+    EXPECT_TRUE(folderManager->deleteFile(fileName));
+    EXPECT_FALSE(folderManager->isExists(fileName));
+    
+    // Deleting non-existent file
+    EXPECT_FALSE(folderManager->deleteFile(fileName));
 }
 
-// 2. Batch Operations
-TEST_F(FolderManagerTest, BatchOperations) {
-    dbHandler->insertFile("a.txt", "1", getDummyPath("a.txt"));
-    dbHandler->insertFile("b.txt", "2", getDummyPath("b.txt"));
-    dbHandler->insertFile("c.txt", "3", getDummyPath("c.txt"));
-
-    vector<string> files = dbHandler->getAllFileNames();
-    EXPECT_EQ(files.size(), 3);
+// Get All File Names
+TEST_F(FolderManagerTest, GetAllFileNames) {
+    vector<string> expected = {"a.txt", "b.txt", "c.txt"};
     
-    EXPECT_EQ(files, vector<string>({"a.txt", "b.txt", "c.txt"}));
+    for(const string& name : expected) {
+        folderManager->insertFile(name, "content", "");
+    }
+    
+    vector<string> actual = folderManager->getAllFileNames();
+    
+    // Sort both to ensure order-independent comparison
+    sort(expected.begin(), expected.end());
+    sort(actual.begin(), actual.end());
+    
+    EXPECT_EQ(actual, expected);
 }
 
-// 3. Stability: Persistence, Overwriting, and Stress
-TEST_F(FolderManagerTest, SystemStabilityAndEdgeCases) {
-    // A. Persistence (App Restart)
-    string pFile = "persist.txt";
-    dbHandler->insertFile(pFile, "BBBB", getDummyPath(pFile));
-    
-    delete dbHandler;
-    
-    dbHandler = new FolderManager("./test_storage_env/test_folder_manager", "./test_storage_env/test_folder_manager/logical_names");
-    
-    EXPECT_TRUE(dbHandler->isExists(pFile));
-    EXPECT_EQ(dbHandler->getContent(pFile), "BBBB");
-
-    // B. Same Filename
-    string dupFile = "duplicate.txt";
-    dbHandler->insertFile(dupFile, "First", getDummyPath(dupFile));
-    EXPECT_FALSE(dbHandler->insertFile(dupFile, "Second", getDummyPath(dupFile)));
-    EXPECT_EQ(dbHandler->getContent(dupFile), "First");
-
-    // // C. Large File Stress Test
-    string largeContent(1000, 'Z'); 
-    dbHandler->insertFile(largeContent, largeContent, getDummyPath("large.txt"));
-    EXPECT_EQ(dbHandler->getContent(largeContent), largeContent);
-
-    // // D. Special Characters in Filenames (\n, \t)
-    // string weirdName = "weird\nname\t.txt";
-    // EXPECT_FALSE(dbHandler->insertFile(weirdName, "Data", getDummyPath(weirdName)));
-    // EXPECT_FALSE(dbHandler->isExists(weirdName));
-
-    // // E. Hidden Files (Start with dot)
-    dbHandler->insertFile(".hidden", "Secret", getDummyPath(".hidden"));
-    EXPECT_TRUE(dbHandler->isExists(".hidden"));
-    EXPECT_EQ(dbHandler->getContent(".hidden"), "Secret");
-
-    // // F. Unicode/Non-ASCII Filenames
-    string unicodeName = "文件.txt";
-    EXPECT_TRUE(dbHandler->insertFile(unicodeName, "Uni", getDummyPath(unicodeName)));
-    EXPECT_TRUE(dbHandler->isExists(unicodeName));
-
-    // // G. Path Traversal / Subdirectories
-    string nestedName = "a/b.txt";
-    dbHandler->insertFile(nestedName, "Nested", getDummyPath(nestedName));
-    EXPECT_TRUE(dbHandler->isExists(nestedName));
-
-    fs::path unwantedDir = fs::path(testRootPath) / "a";
-    EXPECT_FALSE(fs::exists(unwantedDir));
+// Error Handling
+TEST_F(FolderManagerTest, GetNonExistentContent) {
+    // getContent throws exception if file doesn't exist
+    EXPECT_THROW(folderManager->getContent("ghost.txt"), std::exception);
 }

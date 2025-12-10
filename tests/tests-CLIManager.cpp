@@ -1,114 +1,89 @@
 #include <gtest/gtest.h>
+#include "CLIManager.h"
+#include "Icommand.h"
 #include <sstream>
 #include <iostream>
-#include "CLIManager.h"
-#include "Iinput.h"
-#include "Ioutput.h"
+#include <vector>
+#include <map>
 
-// --- Mocks & Stubs ---
-class StubInput : public IInput {
-public:
-    vector<string> getCommandAndArgs() override { return {}; }
-};
+using namespace std;
 
-class StubOutput : public Ioutput {
-public:
-    void displayCommands(vector<string> commands) const override {}
-    void displayOutput(string output) const override {}
-};
-
-class ICommands {}; 
-
-// --- The Fixture ---
 class CLIManagerTest : public ::testing::Test {
 protected:
-    CLIManager* cliManager;       
-    StubInput* stubInput;
-    StubOutput* stubOutput;
-    map<string, ICommands*> emptyCommands;
-
-    // Stream Capture Variables
-    std::stringstream bufferIn;
-    std::stringstream bufferOut;
-    std::streambuf* cinBackup;
-    std::streambuf* coutBackup;
+    CLIManager* cliManager;
+    stringstream testInput;
+    stringstream testOutput;
+    streambuf* origCin;
+    streambuf* origCout;
+    map<string, ICommands*> mockCommands; // CLIManager constructor needs this
 
     void SetUp() override {
-        // Initialize dependencies
-        stubInput = new StubInput();
-        stubOutput = new StubOutput();
+        // Redirect std::cin and std::cout to our stringstreams
+        origCin = cin.rdbuf(testInput.rdbuf());
+        origCout = cout.rdbuf(testOutput.rdbuf());
         
-        // Instantiate System Under Test
-        cliManager = new CLIManager(stubInput, stubOutput, emptyCommands);
-
-        // Redirect Standard Streams
-        cinBackup = std::cin.rdbuf(); 
-        coutBackup = std::cout.rdbuf();
+        // CRITICAL: Clear cin's error state (EOF/Fail) from any previous usage
+        cin.clear();
         
-        // Redirect to our stringstreams
-        std::cin.rdbuf(bufferIn.rdbuf());
-        std::cout.rdbuf(bufferOut.rdbuf());
+        cliManager = new CLIManager(mockCommands);
     }
 
     void TearDown() override {
-        // Restore Standard Streams
-        std::cin.rdbuf(cinBackup);
-        std::cout.rdbuf(coutBackup);
-
+        // Restore standard streams
+        cin.rdbuf(origCin);
+        cout.rdbuf(origCout);
         delete cliManager;
-        delete stubInput;
-        delete stubOutput;
     }
-
-    // Simulates user typing
-    void simulateInput(string input) {
-        bufferIn.str(input);
-    }
-
-    // Gets what the program printed
-    string getCapturedOutput() {
-        return bufferOut.str();
+    
+    // Helper to reset streams for next test case within same test
+    void ResetStreams() {
+        testInput.str("");
+        testInput.clear(); // Clear stringstream state
+        
+        testOutput.str("");
+        testOutput.clear();
+        
+        // CRITICAL: Clear std::cin's state. 
+        // Since cin is tied to testInput's buffer, if testInput hit EOF, cin sets eofbit.
+        // We must clear this bit to read again.
+        cin.clear();
     }
 };
 
-// --- Tests ---
-
-// 1. Reading User Input
-TEST_F(CLIManagerTest, InputOperations) {
-    // A. Standard Command
-    simulateInput("load myFile.txt\n");
+// 1. Test getCommandAndArgs Parsing
+TEST_F(CLIManagerTest, ParseCommandAndArgs) {
+    // Case A: Command with arguments
+    // We add \n to simulate user pressing enter, though getline handles EOF too.
+    testInput.str("add myFile.txt content\n");
     vector<string> result = cliManager->getCommandAndArgs();
     
     ASSERT_EQ(result.size(), 2);
-    EXPECT_EQ(result[0], "load");
-    EXPECT_EQ(result[1], "myFile.txt");
+    EXPECT_EQ(result[0], "add");
+    EXPECT_EQ(result[1], "myFile.txt content");
 
-    // B. Multiple Spaces
-    simulateInput("save    huge     file\n");
+    // Case B: Command without arguments
+    ResetStreams(); // This now correctly clears cin.clear()
+    testInput.str("search\n");
     result = cliManager->getCommandAndArgs();
     
-    ASSERT_EQ(result.size(), 3);
-    EXPECT_EQ(result[0], "save");
-    EXPECT_EQ(result[1], "huge");
-    EXPECT_EQ(result[2], "file");
-
-    // C. Empty Input
-    simulateInput("\n");
-    result = cliManager->getCommandAndArgs();
-    EXPECT_TRUE(result.empty());
+    ASSERT_EQ(result.size(), 1);
+    EXPECT_EQ(result[0], "search");
 }
 
-// 2. Displaying to Console
-TEST_F(CLIManagerTest, OutputOperations) {
-    // A. Display Normal Output
-    string msg = "Operation Successful";
-    cliManager->displayOutput(msg);
+// 2. Test Empty Input Exception
+TEST_F(CLIManagerTest, EmptyInputThrows) {
+    // Simulate empty line (user just hits enter)
+    testInput.str("\n"); 
     
-    // Check stdout capture
-    EXPECT_EQ(getCapturedOutput(), msg + "\n");
+    // Depending on implementation, CLIManager might throw exception for empty input
+    // The provided CLIManager.cpp throws exception() if stringCLIInput.empty()
+    EXPECT_THROW(cliManager->getCommandAndArgs(), std::exception);
+}
 
-    // B. Clear Buffer and Test Empty Output
-    bufferOut.str("");
-    cliManager->displayOutput("");
-    EXPECT_EQ(getCapturedOutput(), "\n");
+// 3. Test Display Output
+TEST_F(CLIManagerTest, DisplayOutput) {
+    string expectedOutput = "200 Ok\n\nContent";
+    cliManager->displayOutput(expectedOutput);
+    
+    EXPECT_EQ(testOutput.str(), expectedOutput);
 }
