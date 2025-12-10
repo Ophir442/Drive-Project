@@ -7,12 +7,14 @@
 #include <filesystem>
 #include <map>
 #include <fstream>
+#include <shared_mutex> // for reader-writer lock
 
 using namespace std;
 
 class FolderManager: public IdataBaseHandler {
 
 private:
+    mutable std::shared_mutex dbMutex; // mutex to protect access
         
     map<string, string> logicToPhysicalName; 
     
