@@ -10,6 +10,8 @@ const searchController = require('../controllers/search');
 
 // use authorizater to check if the user is authorized to access the routes
 router.use(authorizer);
+// if we got here, we are authorized to do the specific action we want
+
 
 // --- Users Routes ---
 // register
