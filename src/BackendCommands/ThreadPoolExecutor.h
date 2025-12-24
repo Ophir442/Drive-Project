@@ -15,6 +15,7 @@ public:
     // add the task to the thread pool (by pointer)
     void execute(IRunnable& task) override;
     
+    // here we do need a shutdown method because we have a pool
     void shutdown();
 };
 
