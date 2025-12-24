@@ -43,7 +43,7 @@ const usersController = {
 
     /**
      * Expects: { gmail, password } (from the REQUEST BODY)
-     * Return: JSON: { token }
+     * Return: JSON: { gmail }
      */
     login: (req, res) => {
         const { gmail, password } = req.body;
@@ -52,13 +52,13 @@ const usersController = {
             return res.status(400).json({ error: "400 Bad Request" });
         }
 
-        const user = User.findBygmail(gmail);
+        const user = User.findByGmail(gmail);
 
         if (!user || !user.verifyPassword(password)) {
             return res.status(404).json({ error: "404 Not Found" });
         }
 
-        res.status(200).json({ token: user.gmail });
+        res.status(200).json({ gmail: user.gmail });
     }
 };
 
