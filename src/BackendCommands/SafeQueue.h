@@ -4,29 +4,29 @@
 #include <queue>
 #include <mutex>
 #include <condition_variable>
-#include "../BackendCommands/IRunnable.h" // שים לב לנתיב, עדכן בהתאם למיקום הקובץ אצלך
+#include "IRunnable.h"
 
 class SafeQueue {
 private:
-    std::queue<IRunnable*> m_queue;
-    std::mutex m_mutex;
-    std::condition_variable m_cond;
-    bool m_running;
+    std::queue<IRunnable*> m_queue; // queue of IRunnable pointers
+    std::mutex m_mutex;             // only one thread can access the queue at a time
+    std::condition_variable m_cond; // to notify worker threads of new tasks - saves CPU cycles
+    bool m_running;                 // indicates if the queue is still running  
 
 public:
     SafeQueue();
     ~SafeQueue();
 
-    // הוספת משימה (מצביע ל-Runnable)
+    // adding a task to the queue(pointer to IRunnable)
     void enqueue(IRunnable* item);
 
-    // שליפת משימה. מחזיר מצביע ל-Runnable או nullptr אם התור נסגר.
+    // retrieving a task from the queue
     IRunnable* dequeue();
 
-    // בדיקה אם התור ריק
+    // test if the queue is empty. ONLY FOR OUTSIDE USE! OTHERWISE, USE m_queue.empty() TO NOT GET A DEADLOCK!!!
     bool isEmpty();
 
-    // סגירת התור
+    // shutting down the queue
     void shutdown();
 };
 
