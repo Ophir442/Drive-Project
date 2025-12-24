@@ -1,10 +1,11 @@
+const db = require('DataBase');
 class User {
-    static users = [];
+    #password;
 
-    constructor(name, uid, password, image) {
+    constructor(name, gmail, password, image) {
         this.name = name;
-        this.uid = uid;
-        this.password = password;
+        this.gmail = gmail;
+        this.#password = password;
         this.image = image;
     }
 
@@ -13,7 +14,7 @@ class User {
      * @returns {boolean}
      */
     verifyPassword(inputPassword) {
-        return this.password === inputPassword;
+        return this.#password === inputPassword;
     }
 
     /**
@@ -23,21 +24,21 @@ class User {
     static create(userData) {
         const newUser = new User(
             userData.name,
-            userData.id,
+            userData.gmail,
             userData.password,
             userData.image
         );
         
-        User.users.push(newUser);
+        db.users.push(newUser);
         return newUser;
     }
 
     static getAllUsers() {
-        return User.users;
+        return db.users;
     }
 
-    static findById(id) {
-        return User.users.find(u => u.uid === id);
+    static findByGmail(gmail) {
+        return db.users.find(u => u.gmail === gmail);
     }
 }
 
