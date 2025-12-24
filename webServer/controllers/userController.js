@@ -3,33 +3,32 @@ const User = require('../models/User');
 const usersController = {
 
     /**
-     * Expects: { name, id, password, image } (from the REQUEST BODY)
-     * Return: JSON: { id, message }
+     * Expects: { name, gmail, password, image } (from the REQUEST BODY)
+     * Return: JSON: { message }
      */
     register: (req, res) => {
-        const { name, id, password, image } = req.body;
+        const { name, gmail, password, image } = req.body;
 
-        if (!name || !id || !password) {
+        if (!name || !gmail || !password) {
             return res.status(400).json({ error: "400 Bad Request" });
         }
 
-        if (User.findById(id)) {
+        if (User.findByGmail(gmail)) {
             return res.status(404).json({ error: "404 Not Found" });
         }
 
-        User.create({ name, id, password, image });
-
-        res.status(201).json({ id: id, message: "201 Created" });
+        User.create({ name, gmail, password, image });
+        res.status(201).json({ message: "201 Created" });
     },
 
     /**
-     * Expects: param: id (from the URL PARAMETERS)
-     * Return: JSON: name, id, image
+     * Expects: param: gmail (from the URL PARAMETERS)
+     * Return: JSON: name, gmail, image
      */
     getUserInfo: (req, res) => {
-        const userId = req.params.id;
+        const userGmail = req.params.gmail;
         
-        const user = User.findById(userId);
+        const user = User.findByGmail(userGmail);
 
         if (!user) {
             return res.status(404).json({ error: "404 Not Found" });
@@ -37,29 +36,29 @@ const usersController = {
 
         res.status(200).json({
             name: user.name,
-            id: user.uid,
+            gmail: user.gmail,
             image: user.image
         });
     },
 
     /**
-     * Expects: { id, password } (from the REQUEST BODY)
+     * Expects: { gmail, password } (from the REQUEST BODY)
      * Return: JSON: { token }
      */
     login: (req, res) => {
-        const { id, password } = req.body;
+        const { gmail, password } = req.body;
 
-        if (!id || !password) {
+        if (!gmail || !password) {
             return res.status(400).json({ error: "400 Bad Request" });
         }
 
-        const user = User.findById(id);
+        const user = User.findBygmail(gmail);
 
         if (!user || !user.verifyPassword(password)) {
             return res.status(404).json({ error: "404 Not Found" });
         }
 
-        res.status(200).json({ token: user.uid });
+        res.status(200).json({ token: user.gmail });
     }
 };
 
