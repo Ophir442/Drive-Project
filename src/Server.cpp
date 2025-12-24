@@ -1,6 +1,6 @@
 #include "Server.h"
 
-Server::Server(int serverPort, IdataBaseHandler* dataBaseHandler, ClientThreadExecutor* executor)
+Server::Server(int serverPort, IdataBaseHandler* dataBaseHandler, IExecutor* executor)
     : serverPort(serverPort), dataBaseHandler(dataBaseHandler), executor(executor) {
 }
 

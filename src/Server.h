@@ -2,6 +2,7 @@
 #define SERVER_H
 #include "IdataBaseHandler.h"
 #include "ClientThreadExecutor.h"
+#include "ThreadPoolExecutor.h"
 #include "App.h"
 #include "CSIO.h"
 #include "CommandWrapper.h"
@@ -22,12 +23,12 @@ private:
     IdataBaseHandler* dataBaseHandler;
 
     // executor to handle client connections
-    ClientThreadExecutor* executor;
+    IExecutor* executor;
 
 public:
     
     // Constructor
-    Server(int serverPort, IdataBaseHandler* dataBaseHandler, ClientThreadExecutor* executor);
+    Server(int serverPort, IdataBaseHandler* dataBaseHandler, IExecutor* executor);
     
     // method to accept clients indefinitely
     void acceptClients(int serverSocket);
