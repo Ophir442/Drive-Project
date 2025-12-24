@@ -24,7 +24,7 @@ const authorizer = (req, res, next) => {
         //return res.status(401).json({ error: "Unauthorized: Missing User ID" });
     }
 
-    // שומרים את ה-User ID באובייקט הבקשה לשימוש ב-Controller
+    // save user id to request object for further use in controllers
     req.userId = userId;
     next();
 };
