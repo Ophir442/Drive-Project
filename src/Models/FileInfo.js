@@ -18,14 +18,15 @@ class FileInfo {
         return newFileInfo;
     }
     
-    // static update(fileID, newNameOfFile) {
-    //     const updatedFile = dataBase.findInFiles(fileID);
-    //     if (updatedFile) {
-    //         updatedFile.name = newNameOfFile;
-    //         return updatedFile;
-    //     }
-    //     return null;
-    // }
+    static update(fileID, newNameOfFile) {
+        const updateFile = dataBase.findInFiles(fileID);
+        if (!updateFile) {
+            return null;
+        }
+        updateFile.name = newNameOfFile;
+        dataBase.saveInFiles(fileID, updateFile);
+        return updateFile;
+    }
     
     static delete(fileID) {
         return dataBase.deleteFromFiles(fileID);
