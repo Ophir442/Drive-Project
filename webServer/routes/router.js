@@ -37,7 +37,7 @@ router.route('/files/:id')
 // permissions management
 router.route('/files/:id/permissions')
     .get(permissionsController.getPermissions)
-    .post(permissionsController.addPermission);
+    .post(permissionsController.createPermission);
 
 // actions on specific permission by pid
 router.route('/files/:id/permissions/:pid')
