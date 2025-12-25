@@ -28,7 +28,9 @@ exports.updatePermission = (req, res) => {
     if (!dataBase.findInFiles(fileID)) {
         return res.status(404).json({ message: 'Not Found' });
     }
-
+    if (role !== 'view' && role !== 'edit') {
+        return res.status(400).json({ message: 'Bad Request' });
+    }
     const updatedPerm = permissionModel.update(fileID, pid, role);
     if (updatedPerm) {
         res.status(200).json(updatedPerm);
@@ -46,11 +48,11 @@ exports.createPermission = (req, res) => {
     if (!dataBase.findInFiles(fileID)) {
         return res.status(404).json({ message: 'Not Found' });
     }
+    if (role !== 'view' && role !== 'edit') {
+        return res.status(400).json({ message: 'Bad Request' });
+    }
     try {
         const newPermission = permissionModel.create(fileID, userID, role);
-        if (!newPermission) {
-            return res.status(400).json({ message: 'Bad Request' });
-        }
         res.status(201).json(newPermission);
     } catch (error) {
         res.status(500).json({ message: 'Internal Server Error' });

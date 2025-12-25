@@ -9,9 +9,6 @@ class Permission {
     }
 
     static create(fileID, userID, role) {
-        if (role !== 'view' && role !== 'edit') {
-            return null;
-        }
         // Check if permissions map for the file exists
         let filePerms = dataBase.findInPermissions(fileID);
         if (!filePerms) {
@@ -67,9 +64,6 @@ class Permission {
      * Updates the role of an existing permission by permission ID
      */
     static update(fileID, pid, newRole) {
-        if (newRole !== 'view' && newRole !== 'edit') {
-            return null;
-        }
         const filePerms = dataBase.findInPermissions(fileID);
         if (!filePerms || !filePerms.has(pid)) {
             return null;
