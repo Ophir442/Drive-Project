@@ -16,14 +16,14 @@ int main(int argc, char* argv[]) {
     filesystem::path mainStorage = getenv("DRIVE_STORAGE");
     filesystem::path folderForLogicalNames = getenv("DRIVE_FILE_NAMES");
 
-    // read thread pool size from environment (default to 5 if not set)
+    // read thread pool size from environment variable
     const char* poolSizeEnv = getenv("THREAD_POOL_SIZE");
-    int poolSize = 5; 
+    int poolSize = std::thread::hardware_concurrency(); // default to number of hardware threads
     if (poolSizeEnv != nullptr) {
         try {
             poolSize = stoi(poolSizeEnv);
         } catch (...) {
-            poolSize = 5; // in case of error, use default value
+            poolSize = std::thread::hardware_concurrency(); // incase of an error
         }
     }
 

@@ -15,7 +15,7 @@ private:
     void workerRoutine();               // routine for each worker thread. private for internal use only
 
 public:
-    ThreadPool(size_t numThreads = 5); // default to 5 threads
+    ThreadPool(size_t numThreads = std::thread::hardware_concurrency()); // default to num of hardware threads
     ~ThreadPool();
 
     void addTask(IRunnable* task);

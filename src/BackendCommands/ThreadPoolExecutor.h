@@ -9,7 +9,8 @@ private:
     ThreadPool m_pool;
 
 public:
-    ThreadPoolExecutor(size_t numThreads = 5); // default to 5 threads in the pool
+    // default to number of hardware threads
+    ThreadPoolExecutor(size_t numThreads = std::thread::hardware_concurrency());
     virtual ~ThreadPoolExecutor();
 
     // add the task to the thread pool (by pointer)
