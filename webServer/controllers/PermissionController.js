@@ -13,27 +13,6 @@ exports.getPermissions = (req, res) => {
     }
 }
 
-// Adds a new permission to a specific file
-exports.addPermission = (req, res) => {
-    const fileID = parseInt(req.params.id);
-    const { userID, role } = req.body;
-
-    if (!userID || !role) {
-        return res.status(400).json({ message: 'Bad Request' });
-    }
-
-    if (!dataBase.findInFiles(fileID)) {
-        return res.status(404).json({ message: 'Not Found' });
-    }
-
-    try {
-        const newPermission = permissionModel.create(fileID, userID, role);
-        res.status(201).json(newPermission);
-    } catch (error) {
-        res.status(500).json({ message: 'Internal Server Error' });
-    }
-}
-
 // Updates the role of an existing permission
 exports.updatePermission = (req, res) => { 
     const fileID = parseInt(req.params.id);
