@@ -39,6 +39,23 @@ class Permission {
     }
 
     /**
+    * Returns the permission of a user for a specific file
+     */
+    static getUserPermission(fileID, userID) {
+        const filePerms = dataBase.findInPermissions(fileID);
+        if (!filePerms) {
+            return null;
+        }
+
+        for (const perm of filePerms.values()) {
+            if (perm.userID === userID) {
+                return perm;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Updates the role of an existing permission by permission ID
      */
     static update(fileID, pid, newRole) {

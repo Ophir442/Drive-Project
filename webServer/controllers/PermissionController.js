@@ -13,6 +13,23 @@ exports.getPermissions = (req, res) => {
     }
 }
 
+// Checks if a user has access to a specific file
+exports.checkUserAccess = (req, res) => {
+    const fileID = parseInt(req.params.id);
+    // Can be passed as query param (GET) or in body (POST)
+    const userID = req.query.userID || req.body.userID;
+
+    if (!userID) {
+        return res.status(400).json({ message: 'Bad Request' });
+    }
+
+    if (!dataBase.findInFiles(fileID)) {
+        return res.status(404).json({ message: 'Not Found' });
+    }
+
+    return permissionModel.getUserPermission(fileID, userID);
+}
+
 // Adds a new permission to a specific file
 exports.addPermission = (req, res) => {
     const fileID = parseInt(req.params.id);
