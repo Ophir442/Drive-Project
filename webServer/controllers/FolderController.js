@@ -2,7 +2,6 @@ const fileInfo = require('../models/FileInfo');
 const dataBase = require('../models/DataBase');
 const WebClient = require('../models/webClient');
 const permissionObject = require('../models/Permission');
-const permissionController = require('/PermissionController');
 
 exports.getPermissionsByFileID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
@@ -14,14 +13,14 @@ exports.getPermissionsByFileID = (req, res) => {
     }
 }
 
-exports.getUserFiles = (req, res) => {
-    const userID = req.userID;
-    const userFiles = fileInfo.fileByOwnerID(userID);
-    if (!userFiles) {
-        return res.status(404).json({ message: 'User not found or has no files' });
-    }
-    res.status(200).json(userFiles);
-}
+// exports.getUserFiles = (req, res) => {
+//     const userID = req.userID;
+//     const userFiles = fileInfo.fileByOwnerID(userID);
+//     if (!userFiles) {
+//         return res.status(404).json({ message: 'User not found or has no files' });
+//     }
+//     res.status(200).json(userFiles);
+// }
 
 exports.createFile = (req, res) => {
     const { nameOfFile, isDir, content, parentID } = req.body;
@@ -109,6 +108,12 @@ exports.getFileContentByID = (req, res) => {
 }
 
 exports.getAllFiles = (req, res) => {
+    userID = req.userID;
     const allFiles = dataBase.getAllFiles();
+    // only return files that the user has permission to view
+    const permittedFiles = allFiles.filter(file => {
+        const userPermission = permissionObject.getUserPermission(userID, file.FID);
+        return userPermission !== null; // either view or edit permission
+    });
     res.status(200).json(allFiles);
 }

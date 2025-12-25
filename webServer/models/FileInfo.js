@@ -24,7 +24,7 @@ class FileInfo {
             return null;
         }
         updateFile.name = newNameOfFile;
-        dataBase.saveInFiles(fileID, updateFile);
+        dataBase.saveInFiles(fileID, updateFile); // overwrite with updated info
         return updateFile;
     }
     
@@ -32,15 +32,15 @@ class FileInfo {
         return dataBase.deleteFromFiles(fileID);
     }
     
-    static fileByOwnerID(ownerID) {
-        const files = [];
-        for (const file of dataBase.getAllFiles()) {
-            if (file.ownerID === ownerID) {
-                files.push(file);
-            }
-        }
-        return files;
-    }
+    // static fileByOwnerID(ownerID) {
+    //     const files = [];
+    //     for (const file of dataBase.getAllFiles()) {
+    //         if (file.ownerID === ownerID) {
+    //             files.push(file);
+    //         }
+    //     }
+    //     return files;
+    // }
 }
 
 module.exports = FileInfo;
