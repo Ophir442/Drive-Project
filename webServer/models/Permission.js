@@ -14,12 +14,7 @@ class Permission {
         if (!filePerms) {
             filePerms = new Map();
         }
-        // Check for Permission duplication
-        for (const perm of filePerms.values()) {
-            if (perm.userID === userID) {
-                return null;
-            }
-        }
+
         // Create a unique PID
         const pid = dataBase.generatePID();
         
@@ -64,12 +59,6 @@ class Permission {
      * Updates the role of an existing permission by permission ID
      */
     static update(fileID, pid, newRole) {
-        const filePerms = dataBase.findInPermissions(fileID);
-        if (!filePerms || !filePerms.has(pid)) {
-            return null;
-        }
-    
-
         const permToUpdate = filePerms.get(pid);
         permToUpdate.role = newRole;
         
