@@ -136,6 +136,13 @@ search g
 ## Description
 In this exercise, we upgraded our project from a TCP server to a complete **Full-Stack System**. We built a **RESTful Web Server** using **Node.js** that acts as the frontend API, while keeping our robust **C++ Server** (from Ex2) as the storage backend.
 
+### Version Control & Branching Strategy
+To ensure stability and keep our previous work (Ex2) safe, we followed standard version control practices:
+
+* **Dedicated Branch (`main-Part-3`)**: Instead of overwriting the working code from the previous assignment, we created a new branch named `main-Part-3` for the Web Server implementation.
+* **Safety**: This allowed us to develop the Node.js layer and experiment with the MVC architecture without the risk of breaking the stable C++ TCP Server.
+* **Isolation**: By separating the new `webServer` folder from the existing `src` folder, we ensured that the core C++ logic remained untouched and functional, effectively applying the *Open/Closed Principle* at the repository level.
+
 * **Web Server (Node.js & Express)**: Handles HTTP requests, manages Users/Permissions, and communicates with the C++ server.
 * **Storage Server (C++)**: Handles the actual file persistence and compression (RLE) using threads.
 * **Architecture**: We implemented an **MVC** (Model-View-Controller) architecture to separate the HTTP handling, business logic, and data management.
