@@ -45,6 +45,6 @@ router.route('/files/:id/permissions/:pid')
     .delete(permissionsController.deletePermission);
 
 // --- Search Routes ---
-router.get('/search/:query', searchController.searchFiles);
+router.get('/search/:query', searchController.search);
 
 module.exports = router;

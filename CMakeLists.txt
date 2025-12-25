@@ -29,6 +29,9 @@ add_executable(server
   src/BackendCommands/RLEcompressor.cpp
   src/BackendCommands/FolderManager.cpp
   src/BackendCommands/ClientThreadExecutor.cpp
+  src/BackendCommands/ThreadPoolExecutor.cpp
+  src/BackendCommands/ThreadPool.cpp
+  src/BackendCommands/SafeQueue.cpp
   src/IO/CLIManager.cpp
   src/IO/CSIO.cpp
   src/IO/CommandWrapper.cpp

@@ -19,6 +19,8 @@ services:
       - "8080:8080"
     volumes:
       - realStorage:/usr/src/file_storage
+    environment:
+      - THREAD_POOL_SIZE=10
     # Run "./server 8080" (from CMake) in the root folder (from Dockerfile)
     command: ["./server", "8080"]
 
