@@ -1,12 +1,13 @@
-const fileInfoModel = require('../models/FileInfo');
+const fileInfo = require('../models/FileInfo');
 const dataBase = require('../models/DataBase');
 const WebClient = require('../models/webClient');
 const permissionModel = require('../models/Permission');
+const permissionController = require('/PermissionController');
 
 exports.getPermissionsByFileID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
     if (dataBase.findInFiles(fileID)) {
-        const permissionsOfFile = permissionModel.getPermissionsByFileID(fileID);
+        const permissionsOfFile = permissionController.getPermissionsByFileID(fileID);
         res.status(200).json(permissionsOfFile);
     } else {
         res.status(404).json({ message: 'File not found' });
@@ -14,8 +15,8 @@ exports.getPermissionsByFileID = (req, res) => {
 }
 
 exports.getUserFiles = (req, res) => {
-    const userID = req.headers['userID'];
-    const userFiles = fileInfoModel.fileByOwnerID(userID);
+    const userID = req.userID;
+    const userFiles = fileInfo.fileByOwnerID(userID);
     if (!userFiles) {
         return res.status(404).json({ message: 'User not found or has no files' });
     }
@@ -30,9 +31,9 @@ exports.createFile = (req, res) => {
     }
     const storageNameOfFile = `${ownerOfFileID}_${Date.now()}_${nameOfFile}`;
     const sendResponse = WebClient.send('POST', storageNameOfFile, content || '');
-    if (sendResponse.includes("201")) {
-        const newFile = fileInfoModel.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID);
-        permissionModel.create(newFile.FID, ownerOfFileID, 'admin');
+    if (sendResponse.includes('201')) {
+        const newFile = fileInfo.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID);
+        permissionController.create(newFile.FID, ownerOfFileID, 'edit');
         res.status(201).json(newFile);
     } else {
         res.status(500).json({ message: 'Error storing file in WebClient' });
@@ -41,6 +42,11 @@ exports.createFile = (req, res) => {
 
 exports.updateFile = (req, res) => {
     const fileID = parseInt(req.params.fileID);
+    const userID = req.userID;
+    const userPermission = permissionController.getPermissionByUserAndFileID(userID, fileID);
+    if (!userPermission || userPermission.permissionType !== 'edit') {
+        return res.status(403).json({ message: 'Forbidden: You do not have permission to edit this file' });
+    }
     const { newNameOfFile } = req.body;
     if (!newNameOfFile) {
         return res.status(400).json({ message: 'Missing new file name' });
@@ -49,7 +55,7 @@ exports.updateFile = (req, res) => {
     if (!fileToUpdate) {
         return res.status(404).json({ message: 'File not found' });
     }
-    const updatedFile = fileInfoModel.update(fileID, newNameOfFile);
+    const updatedFile = fileInfo.update(fileID, newNameOfFile);
     if (updatedFile) {
         res.status(200).json(updatedFile);
     } else {
@@ -59,16 +65,21 @@ exports.updateFile = (req, res) => {
 
 exports.deleteFile = (req, res) => {
     const fileID = parseInt(req.params.fileID);
+    const userID = req.userID;
     const fileToDelete = dataBase.findInFiles(fileID);
     if (!fileToDelete) {
         return res.status(404).json({ message: 'File not found' });
     }
-    const deleteResponse = WebClient.send('DELETE', fileToDelete.storageNameOfFile);
-    if (deleteResponse.includes("200")) {
-        const deletionSuccess = fileInfoModel.delete(fileID);
-        permissionModel.deleteByFileID(fileID);
+    const userPermission = permissionController.getPermissionByUserAndFileID(userID, fileID);
+    if (!userPermission || userPermission.permissionType !== 'edit') {
+        return res.status(403).json({ message: 'Forbidden: You do not have permission to delete this file' });
+    }
+    const deleteResponse = WebClient.send('DELETE ' + fileToDelete.storageNameOfFile);
+    if (deleteResponse.includes('204')) {
+        permissionController.deleteByFileID(fileID);
+        const deletionSuccess = fileInfo.delete(fileID);
         if (deletionSuccess) {
-            res.status(200).json({ message: 'File deleted successfully' });
+            res.status(204).json({ message: 'File deleted successfully' });
         } else {
             res.status(500).json({ message: 'Error deleting file from database' });
         }
