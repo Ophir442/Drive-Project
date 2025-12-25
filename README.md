@@ -129,3 +129,57 @@ search g
 
 123 bvdfgffg fff fileennn g gg go my some testingthe
 ```
+
+
+# Advanced System Programming - Updated to Ex3
+
+## Description
+In this exercise, we upgraded our project from a TCP server to a complete **Full-Stack System**. We built a **RESTful Web Server** using **Node.js** that acts as the frontend API, while keeping our robust **C++ Server** (from Ex2) as the storage backend.
+
+* **Web Server (Node.js & Express)**: Handles HTTP requests, manages Users/Permissions, and communicates with the C++ server.
+* **Storage Server (C++)**: Handles the actual file persistence and compression (RLE) using threads.
+* **Architecture**: We implemented an **MVC** (Model-View-Controller) architecture to separate the HTTP handling, business logic, and data management.
+
+## Project Structure
+The project is divided into two main components:
+
+* `webServer/`: The Node.js application.
+    * `controllers/`: Handles the request logic.
+    * `models/`: Data logic and database management.
+    * `routes/`: API endpoint definitions and middleware.
+    * `app.js`: The entry point for the Express server.
+* `src/`: The C++ Server implementation.
+    * `Server.cpp` / `Server.h`: Main server loop and connection handling.
+    * `UserCommands/`: Logic for commands like `POST`, `GET`, `DELETE`.
+    * `BackendCommands/`: File management and Compression.
+    * `IO/`: Socket communication wrapper.
+* `realStorage/`: Persistent storage directory.
+
+## Key Design Choices & Architecture
+
+### 1. The Architecture Flow (Microservices Style)
+We built a layered system where each part has a specific job:
+1.  **Client**: Sends HTTP requests to our Web Server.
+2.  **Node.js (API Gateway)**: Acts as the "Manager". It authenticates users and verifies permissions via the `PermissionController` and `authorizer` middleware.
+3.  **The Bridge (WebClient)**: If the request is valid, Node.js opens a TCP socket to the C++ server using the `WebClient` model, treating the C++ server as a microservice.
+4.  **C++ Server**: The "Worker". It receives simple text commands and handles the I/O operations (writing/reading files).
+
+### 2. Permissions & Security
+We added a security layer entirely within the Node.js application:
+* **Logic**: Before any operation (like deleting a file), the `PermissionController` checks if the requesting user (identified by `userID` header) has the required role (`View` or `Edit`).
+* **Efficiency**: This check happens in memory (Node.js). If a user lacks permission, the request is rejected immediately, without ever bothering the C++ server.
+
+## How to Build and Run
+
+### 1. Build via Docker
+To build and run the entire system (Web Server + C++ Server):
+```bash
+docker-compose up --build
+docker-compose run --rm webClient-js
+
+```
+שמש תעדכן פה אני לא בטוח איך זה רץ
+
+### A run exampale to show how it should look like:
+
+פה תוסיפו הרצות
