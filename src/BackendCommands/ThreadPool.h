@@ -4,7 +4,7 @@
 #include <vector>
 #include <thread>
 #include "SafeQueue.h"
-#include "../BackendCommands/IRunnable.h"
+#include "IRunnable.h"
 
 class ThreadPool {
 private:
