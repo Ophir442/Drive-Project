@@ -2,8 +2,8 @@ const net = require('net');
 
 class WebClient {
     constructor() {
-        this.serverHost = 'server'; 
-        this.serverPort = 8080;
+        this.serverHost = 'server';  // Docker service name for C++ server
+        this.serverPort = 8080;      // Port where C++ server listens
         
         this.client = new net.Socket();
         this.isConnected = false;
@@ -49,13 +49,13 @@ class WebClient {
             const onData = (chunk) => {
                 buffer = Buffer.concat([buffer, chunk]);
 
-                // 1. Parse Header: First 8 bytes indicate the total message length.
+                // Parse Header: First 8 bytes indicate the total message length.
                 if (expectedLength === 0 && buffer.length >= 8) {
                     const header = buffer.toString('utf8', 0, 8);
                     expectedLength = parseInt(header.trim());
                 }
 
-                // 2. Full Message Received: If buffer contains header + content, we are done.
+                // Full Message Received: If buffer contains header + content, we are done.
                 if (expectedLength !== 0 && buffer.length >= 8 + expectedLength) {
                     const response = buffer.toString('utf8', 8, 8 + expectedLength);
                     
