@@ -59,7 +59,7 @@ exports.updatePermission = (req, res) => {
     const { role } = req.body;
 
     if (!role) {
-        return res.status(400).json({ message: 'Missing new role' });
+        return res.status(400).json({ message: 'Bad Request' });
     }
 
     // Check if file exists
