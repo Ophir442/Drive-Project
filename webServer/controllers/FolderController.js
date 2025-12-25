@@ -90,6 +90,11 @@ exports.deleteFile = (req, res) => {
 
 exports.getFileContentByID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
+    const userID = req.userID;
+    const userPermission = permissionController.getPermissionByUserAndFileID(userID, fileID);
+    if (!userPermission) {
+        return res.status(403).json({ message: 'Forbidden: You do not have permission to view this file' });
+    }
     const file = dataBase.findInFiles(fileID);
     if (!file) {
         return res.status(404).json({ message: 'File not found' });
