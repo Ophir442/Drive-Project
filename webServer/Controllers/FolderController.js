@@ -1,7 +1,7 @@
-const fileInfoModel = require('../Models/FileInfo');
-const dataBase = require('../Models/DataBase');
-const WebClient = require('../models/WebClient');
-const permissionModel = require('../Models/Permission');
+const fileInfoModel = require('../models/FileInfo');
+const dataBase = require('../models/DataBase');
+const WebClient = require('../models/webClient');
+const permissionModel = require('../models/Permission');
 
 exports.getPermissionsByFileID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
