@@ -3,7 +3,7 @@ const permissionModel = require('../models/Permission');
 
 // Rerturns all permissions for a specific file
 exports.getPermissions = (req, res) => {
-    const fileID = parseInt(req.params.id);
+    const fileID = parseInt(req.params.id); // File ID from URL parameter
 
     if (dataBase.findInFiles(fileID)) {
         const permissionsOfFile = permissionModel.getPermissionsByFileID(fileID);
@@ -11,23 +11,6 @@ exports.getPermissions = (req, res) => {
     } else {
         res.status(404).json({ message: 'Not Found' });
     }
-}
-
-// Checks if a user has access to a specific file
-exports.checkUserAccess = (req, res) => {
-    const fileID = parseInt(req.params.id);
-    // Can be passed as query param (GET) or in body (POST)
-    const userID = req.query.userID || req.body.userID;
-
-    if (!userID) {
-        return res.status(400).json({ message: 'Bad Request' });
-    }
-
-    if (!dataBase.findInFiles(fileID)) {
-        return res.status(404).json({ message: 'Not Found' });
-    }
-
-    return permissionModel.getUserPermission(fileID, userID);
 }
 
 // Adds a new permission to a specific file
@@ -72,6 +55,26 @@ exports.updatePermission = (req, res) => {
         res.status(200).json(updatedPerm);
     } else {
         res.status(404).json({ message: 'Not Found' });
+    }
+}
+
+exports.createPermission = (req, res) => {
+    const fileID = parseInt(req.params.id);
+    const { userID, role } = req.body;
+    if (!userID || !role) {
+        return res.status(400).json({ message: 'Bad Request' });
+    }
+    if (!dataBase.findInFiles(fileID)) {
+        return res.status(404).json({ message: 'Not Found' });
+    }
+    try {
+        const newPermission = permissionModel.create(fileID, userID, role);
+        if (!newPermission) {
+            return res.status(400).json({ message: 'Bad Request' });
+        }
+        res.status(201).json(newPermission);
+    } catch (error) {
+        res.status(500).json({ message: 'Internal Server Error' });
     }
 }
 

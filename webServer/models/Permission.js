@@ -5,19 +5,27 @@ class Permission {
         this.pid = pid;
         this.fileID = fileID;
         this.userID = userID;
-        this.role = role; // 'viewer', 'editor'
+        this.role = role; // 'view', 'edit'
     }
 
     static create(fileID, userID, role) {
+        if (role !== 'view' && role !== 'edit') {
+            return null;
+        }
         // Check if permissions map for the file exists
         let filePerms = dataBase.findInPermissions(fileID);
         if (!filePerms) {
             filePerms = new Map();
         }
-
+        // Check for Permission duplication
+        for (const perm of filePerms.values()) {
+            if (perm.userID === userID) {
+                return null;
+            }
+        }
         // Create a unique PID
         const pid = dataBase.generatePID();
-
+        
         const newPerm = new Permission(pid, fileID, userID, role);
 
         // Save in DB
@@ -59,10 +67,14 @@ class Permission {
      * Updates the role of an existing permission by permission ID
      */
     static update(fileID, pid, newRole) {
+        if (newRole !== 'view' && newRole !== 'edit') {
+            return null;
+        }
         const filePerms = dataBase.findInPermissions(fileID);
         if (!filePerms || !filePerms.has(pid)) {
             return null;
         }
+    
 
         const permToUpdate = filePerms.get(pid);
         permToUpdate.role = newRole;
