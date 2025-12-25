@@ -1,33 +1,23 @@
 class DataBase {
   constructor() {
     this.FID_counter = 0;
-    this.UID_counter = 0;
     this.PID_counter = 0;
-    this.users = new Map();
-    this.files = new Map();
-    this.permissions = new Map();
-    this.filePermissionsMap = new Map();
+    this.users = [];
+    this.files = new Map(); // Map of fileID to fileInfo object
+    this.permissions = new Map(); // Map of permissionID to permission object
+    this.filePermissionsMap = new Map(); // Map of fileID to another map, which maps permissionID to permission object
   }
   generateFID() {
     return ++this.FID_counter;
   }
-  // generateUID() {
-  //   return ++this.UID_counter;
-  // }
   // generatePID() {
   //   return ++this.PID_counter;
   // }
   findInPermissions(fileID) {
-    if (this.permissions.has(fileID)) {
-      return this.permissions.get(fileID);
-    }
-    return null;
+    return this.filePermissionsMap.get(fileID) || null;
   }
   findInFiles(fileID) {
-    if (this.files.has(fileID)) {
-      return this.files.get(fileID);
-    }
-    return null;
+    return this.files.get(fileID) || null;
   }
   saveInFiles(fileID, fileInfo) {
     this.files.set(fileID, fileInfo);
@@ -39,8 +29,8 @@ class DataBase {
     }
     return false;
   }
-  saveInPermissions(fileID, permission) {
-    this.filePermissionsMap.set(fileID, permission);
+  saveInPermissions(fileID, permissionsMap) {  
+    this.filePermissionsMap.set(fileID, permissionsMap);
   }
   deleteFromPermissions(fileID) {
     if (this.filePermissionsMap.has(fileID)) {
@@ -51,6 +41,5 @@ class DataBase {
   }
   getAllFiles() {
     return Array.from(this.files.values());
-  }
-  
+  } 
 }
