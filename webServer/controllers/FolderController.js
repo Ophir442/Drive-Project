@@ -1,13 +1,13 @@
 const fileInfo = require('../models/FileInfo');
 const dataBase = require('../models/DataBase');
 const WebClient = require('../models/webClient');
-const permissionModel = require('../models/Permission');
+const permissionObject = require('../models/Permission');
 const permissionController = require('/PermissionController');
 
 exports.getPermissionsByFileID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
     if (dataBase.findInFiles(fileID)) {
-        const permissionsOfFile = permissionController.getPermissionsByFileID(fileID);
+        const permissionsOfFile = permissionObject.getPermissionsByFileID(fileID);
         res.status(200).json(permissionsOfFile);
     } else {
         res.status(404).json({ message: 'File not found' });
@@ -33,7 +33,7 @@ exports.createFile = (req, res) => {
     const sendResponse = WebClient.send('POST ' + storageNameOfFile + ' ' + (content || ''));
     if (sendResponse.includes('201')) {
         const newFile = fileInfo.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID);
-        permissionController.create(newFile.FID, ownerOfFileID, 'edit');
+        permissionObject.create(newFile.FID, ownerOfFileID, 'edit');
         res.status(201).json(newFile);
     } else {
         res.status(500).json({ message: 'Error storing file in WebClient' });
@@ -43,7 +43,7 @@ exports.createFile = (req, res) => {
 exports.updateFile = (req, res) => {
     const fileID = parseInt(req.params.fileID);
     const userID = req.userID;
-    const userPermission = permissionController.getPermissionByUserAndFileID(userID, fileID);
+    const userPermission = permissionModel.getUserPermission(userID, fileID);
     if (!userPermission || userPermission.permissionType !== 'edit') {
         return res.status(403).json({ message: 'Forbidden: You do not have permission to edit this file' });
     }
@@ -70,13 +70,13 @@ exports.deleteFile = (req, res) => {
     if (!fileToDelete) {
         return res.status(404).json({ message: 'File not found' });
     }
-    const userPermission = permissionController.getPermissionByUserAndFileID(userID, fileID);
+    const userPermission = permissionModel.getUserPermission(userID, fileID);
     if (!userPermission || userPermission.permissionType !== 'edit') {
         return res.status(403).json({ message: 'Forbidden: You do not have permission to delete this file' });
     }
     const deleteResponse = WebClient.send('DELETE ' + fileToDelete.storageNameOfFile);
     if (deleteResponse.includes('204')) {
-        permissionController.deleteByFileID(fileID);
+        permissionObject.delete(fileID);
         const deletionSuccess = fileInfo.delete(fileID);
         if (deletionSuccess) {
             res.status(204).json({ message: 'File deleted successfully' });
@@ -91,7 +91,7 @@ exports.deleteFile = (req, res) => {
 exports.getFileContentByID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
     const userID = req.userID;
-    const userPermission = permissionController.getPermissionByUserAndFileID(userID, fileID);
+    const userPermission = permissionModel.getUserPermission(userID, fileID);
     if (!userPermission) {
         return res.status(403).json({ message: 'Forbidden: You do not have permission to view this file' });
     }
