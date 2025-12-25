@@ -49,7 +49,12 @@ exports.updateFile = (req, res) => {
     if (!fileToUpdate) {
         return res.status(404).json({ message: 'File not found' });
     }
-    // now what?
+    const updatedFile = fileInfoModel.update(fileID, newNameOfFile);
+    if (updatedFile) {
+        res.status(200).json(updatedFile);
+    } else {
+        res.status(500).json({ message: 'Error updating file' });
+    }
 }
 
 exports.deleteFile = (req, res) => {
