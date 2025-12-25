@@ -1,0 +1,78 @@
+const dataBase = require('./DataBase');
+
+class Permission {
+    constructor(pid, fileID, userID, role) {
+        this.pid = pid;
+        this.fileID = fileID;
+        this.userID = userID;
+        this.role = role; // 'viewer', 'editor'
+    }
+
+    static create(fileID, userID, role) {
+        // Check if permissions map for the file exists
+        let filePerms = dataBase.findInPermissions(fileID);
+        if (!filePerms) {
+            filePerms = new Map();
+        }
+
+        // Create a unique PID
+        const pid = dataBase.generatePID();
+
+        const newPerm = new Permission(pid, fileID, userID, role);
+
+        // Save in DB
+        filePerms.set(pid, newPerm);
+        dataBase.saveInPermissions(fileID, filePerms);
+
+        return newPerm;
+    }
+
+    /**
+     * Returns all permissions for a specific file as an array
+     */
+    static getPermissionsByFileID(fileID) {
+        const filePerms = dataBase.findInPermissions(fileID);
+        if (!filePerms) {
+            return [];
+        }
+        return Array.from(filePerms.values());
+    }
+
+    /**
+     * Updates the role of an existing permission by permission ID
+     */
+    static update(fileID, pid, newRole) {
+        const filePerms = dataBase.findInPermissions(fileID);
+        if (!filePerms || !filePerms.has(pid)) {
+            return null;
+        }
+
+        const permToUpdate = filePerms.get(pid);
+        permToUpdate.role = newRole;
+        
+        dataBase.saveInPermissions(fileID, filePerms); 
+        
+        return permToUpdate;
+    }
+
+    /**
+     * deletes a specific permission
+     */
+    static delete(fileID, pid) {
+        const filePerms = dataBase.findInPermissions(fileID);
+        if (filePerms && filePerms.has(pid)) {
+            filePerms.delete(pid);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * deletes all permissions
+     */
+    static deleteByFileID(fileID) {
+        return dataBase.deleteFromPermissions(fileID);
+    }
+}
+
+module.exports = Permission;
