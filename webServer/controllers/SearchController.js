@@ -1,6 +1,6 @@
-const WebClient = require('../models/WebClient');
-const fileInfo = require('../../src/Models/FileInfo');
-const dataBase = require('../../src/Models/DataBase');
+const WebClient = require('../models/webClient');
+const fileInfo = require('../models/FileInfo');
+const dataBase = require('../models/DataBase');
 searchFiles = (req, res) => {
     const query = req.query.q;
     if (!query) {

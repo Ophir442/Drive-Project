@@ -1,5 +1,5 @@
-const dataBase = require('../DataBase');
-const permission = require('../Models/Permission');
+const dataBase = require('../models/DataBase');
+const permission = require('../models/Permission');
 
 exports.getPermissionsByFileID = (req, res) => {
     const fileID = parseInt(req.params.fileID);

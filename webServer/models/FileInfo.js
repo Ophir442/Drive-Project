@@ -1,4 +1,4 @@
-const dataBase = require('../DataBase')
+const dataBase = require('DataBase')
 
 class FileInfo {
 
