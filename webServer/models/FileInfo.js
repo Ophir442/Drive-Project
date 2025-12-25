@@ -2,8 +2,8 @@ const dataBase = require('DataBase')
 
 class FileInfo {
 
-    constructor(FID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/') {
-        this.FID = FID;
+    constructor(fileID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/') {
+        this.FID = fileID;
         this.name = nameOfFile;
         this.ownerID = ownerOfFileID;
         this.isDir = isDir;
