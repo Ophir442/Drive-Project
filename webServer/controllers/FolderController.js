@@ -78,14 +78,14 @@ exports.updateFile = (req, res) => {
     }
 
     // Update file content if provided
-    if (newContent !== null) {
+    if (newContent) {
         // delete the old file, and create a new one with the same everything except content
         WebClient.send('DELETE ' + updatedFile.storageNameOfFile)
         .then((deleteResponse) => {
             if (deleteResponse && deleteResponse.includes('204')) {
                 return WebClient.send('POST ' + updatedFile.storageNameOfFile + ' ' + newContent);
             } else {
-                throw new Error('Error deleting old file content in WebClient');
+                res.status(500).json({ message: 'Internal Server Error' });
             }
         })
         .then((postResponse) => {
@@ -97,7 +97,7 @@ exports.updateFile = (req, res) => {
                     ownerID: updatedFile.ownerID,
                 });
             } else {
-                throw new Error('Error updating file content in WebClient');
+                res.status(500).json({ message: 'Internal Server Error' });
             }
         })
         .catch((error) => {
@@ -105,7 +105,7 @@ exports.updateFile = (req, res) => {
             res.status(500).json({ message: 'Internal Server Error' });
         });
     } else {
-        // No content update, just respond with updated metadata
+        // No content update, just respond with updated fileInfo
         res.status(200).json({
             FID: updatedFile.FID,
             name: updatedFile.name,
