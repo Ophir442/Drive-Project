@@ -65,27 +65,53 @@ exports.updateFile = (req, res) => {
         return res.status(403).json({ message: 'Forbidden: You do not have permission to edit this file' });
     }
 
-    const { newNameOfFile } = req.body;
-    if (!newNameOfFile) {
-        return res.status(400).json({ message: 'Missing new file name' });
-    }
-
+    const { newNameOfFile, newContent, newParentID } = req.body;
     const fileToUpdate = dataBase.findInFiles(fileID);
     if (!fileToUpdate) {
         return res.status(404).json({ message: 'File not found' });
     }
 
-    const updatedFile = fileInfo.update(fileID, newNameOfFile);
-    if (updatedFile) {
-        // return the relevant updated file info: name, FID, isDir, ownerID
-        res.status(200).json(updatedFileInfo={
+    // Update fileInfo
+    const updatedFile = fileInfo.update(fileID, newNameOfFile, newParentID);
+    if (!updatedFile) {
+        return res.status(500).json({ message: 'Internal Server Error' });
+    }
+
+    // Update file content if provided
+    if (newContent !== null) {
+        // delete the old file, and create a new one with the same everything except content
+        WebClient.send('DELETE ' + updatedFile.storageNameOfFile)
+        .then((deleteResponse) => {
+            if (deleteResponse && deleteResponse.includes('204')) {
+                return WebClient.send('POST ' + updatedFile.storageNameOfFile + ' ' + newContent);
+            } else {
+                throw new Error('Error deleting old file content in WebClient');
+            }
+        })
+        .then((postResponse) => {
+            if (postResponse && postResponse.includes('201')) {
+                res.status(200).json({
+                    FID: updatedFile.FID,
+                    name: updatedFile.name,
+                    isDir: updatedFile.isDir,
+                    ownerID: updatedFile.ownerID,
+                });
+            } else {
+                throw new Error('Error updating file content in WebClient');
+            }
+        })
+        .catch((error) => {
+            console.error("WebClient Error:", error);
+            res.status(500).json({ message: 'Internal Server Error' });
+        });
+    } else {
+        // No content update, just respond with updated metadata
+        res.status(200).json({
             FID: updatedFile.FID,
             name: updatedFile.name,
             isDir: updatedFile.isDir,
             ownerID: updatedFile.ownerID,
         });
-    } else {
-        res.status(500).json({ message: 'Error updating file' });
     }
 }
 
