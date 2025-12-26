@@ -59,6 +59,7 @@ class Permission {
      * Updates the role of an existing permission by permission ID
      */
     static update(fileID, pid, newRole) {
+        filePerms = dataBase.findInPermissions(fileID);
         const permToUpdate = filePerms.get(pid);
         permToUpdate.role = newRole;
         

@@ -30,16 +30,28 @@ class User {
             userData.image
         );
         
-        db.users.push(newUser);
+        const newUserId = db.generateUID();
+        db.users.set(newUserId, newUser);
         return newUser;
     }
 
     static getAllUsers() {
-        return db.users;
+        return Array.from(db.users.values());
     }
 
     static findByGmail(gmail) {
-        return db.users.find(u => u.gmail === gmail);
+        return Array.from(db.users.values()).find(u => u.gmail === gmail);
+    }
+
+
+    static findByID(userID) {
+        // go through Map values to find the user
+        for (const [id, user] of db.users.entries()) {
+            if (id == userID) {
+                return user;
+            }
+        }
+        return null;
     }
 }
 

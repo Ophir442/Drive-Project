@@ -58,7 +58,7 @@ services:
     build:
       context: .
       dockerfile: webServer/Dockerfile.server
-    image: drive-app
+    image: drive-web-server
     container_name: drive_web_server_container
     depends_on:
       - server

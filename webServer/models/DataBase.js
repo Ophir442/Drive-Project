@@ -59,4 +59,4 @@ class DataBase {
   }
 }
 
-module.exports = DataBase;
+module.exports = new DataBase();

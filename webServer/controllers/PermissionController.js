@@ -17,6 +17,7 @@ exports.getPermissions = (req, res) => {
 exports.updatePermission = (req, res) => { 
     const fileID = parseInt(req.params.id);
     const pid = parseInt(req.params.pid);
+    const userID = req.userId;
     const { role } = req.body;
 
     // Validate role
@@ -28,6 +29,13 @@ exports.updatePermission = (req, res) => {
     if (!dataBase.findInFiles(fileID)) {
         return res.status(404).json({ message: 'Not Found' });
     }
+
+    // only owner can update permissions
+    const file = dataBase.findInFiles(fileID);
+    if (file.ownerID !== userID) {
+        return res.status(403).json({ message: 'Access Denied' });
+    }
+
     // Check if permission exists
     const filePerms = dataBase.findInPermissions(fileID);
     if (!filePerms || !filePerms.has(pid)) {
@@ -45,11 +53,11 @@ exports.updatePermission = (req, res) => {
 exports.createPermission = (req, res) => {
     // get fileID , userID and role from request
     const fileID = parseInt(req.params.id);
-    const userID = req.userID;
-    const { role } = req.body;
+    const userID = req.userId;
+    const { PuserID, role } = req.body;
 
     // validate input
-    if (!fileID || !userID || !role) {
+    if (!fileID || !userID || !PuserID || !role) {
         return res.status(400).json({ message: 'Bad Request' });
     }
 
@@ -61,14 +69,20 @@ exports.createPermission = (req, res) => {
         return res.status(404).json({ message: 'Not Found' });
     }
 
+    // only owner can create permissions
+    const file = dataBase.findInFiles(fileID);
+    if (file.ownerID !== userID) {
+        return res.status(403).json({ message: 'Access Denied' });
+    }
+
     // check for existing permission
-    const existingPerm = permissionModel.getUserPermission(fileID, userID);
+    const existingPerm = permissionModel.getUserPermission(fileID, PuserID);
     if (existingPerm) {
         return res.status(409).json({ message: 'Conflict' });
     }
 
     try {
-        const newPermission = permissionModel.create(fileID, userID, role);
+        const newPermission = permissionModel.create(fileID, PuserID, role);
         res.status(201).json(newPermission);
     } catch (error) {
         res.status(500).json({ message: 'Internal Server Error' });
@@ -79,7 +93,7 @@ exports.createPermission = (req, res) => {
 exports.deletePermission = (req, res) => {
     const fileID = parseInt(req.params.id);
     const pid = req.params.pid;
-    const userID = req.userID;
+    const userID = req.userId;
 
     // check if file exists
     if (!dataBase.findInFiles(fileID)) {

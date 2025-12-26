@@ -26,9 +26,9 @@ const usersController = {
      * Return: JSON: name, gmail, image
      */
     getUserInfo: (req, res) => {
-        const userGmail = req.params.gmail;
+        const userID = req.params.id;
         
-        const user = User.findByGmail(userGmail);
+        const user = User.findByID(userID);
 
         if (!user) {
             return res.status(404).json({ error: "404 Not Found" });
@@ -36,6 +36,7 @@ const usersController = {
 
         res.status(200).json({
             name: user.name,
+            ID: userID,
             gmail: user.gmail,
             image: user.image
         });
@@ -58,7 +59,9 @@ const usersController = {
             return res.status(404).json({ error: "404 Not Found" });
         }
 
-        res.status(200).json({ gmail: user.gmail });
+        //res.status(200).json({ userID: user.gmail });
+        // instead of returning gmail, return userID (to be used in authorization)
+        res.status(200).json({ userID: Array.from(require('../models/DataBase').users.entries()).find(([id, u]) => u.gmail === gmail)[0] });
     }
 };
 

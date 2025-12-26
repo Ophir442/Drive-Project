@@ -13,7 +13,6 @@ class WebClient {
 
     connect() {
         this.client.connect(this.serverPort, this.serverHost, () => {
-            console.log('Connected to C++ Server'); // DEBUG
             this.isConnected = true;
         });
 
