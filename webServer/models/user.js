@@ -1,4 +1,5 @@
-const db = require('DataBase');
+const db = require('./DataBase');
+
 class User {
     #password;
 
