@@ -194,4 +194,250 @@ And after that just open a new terminal and run the curl commands : )
 
 ### A run exampale to show how it should look like:
 
-פה תוסיפו הרצות
+Below is a recorded session demonstrating the system's capabilities, including user registration, file management, and permission enforcement.
+
+**1. Register User "Bob"**
+```bash
+curl -i -X POST http://localhost:3000/api/users \
+-H "Content-Type: application/json" \
+-d '{"name": "Bob", "gmail": "bob@example.com", "password": "bobpass", "image": "bob.png"}'
+```
+Response:
+```HTTP
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 25
+ETag: W/"19-VlT9+ePzcAqsAO2Nc5VR7vY+jnk"
+Date: Sat, 27 Dec 2025 16:43:49 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"201 Created"}
+```
+2. Register User "Charlie"
+```bash
+curl -i -X POST http://localhost:3000/api/users \
+-H "Content-Type: application/json" \
+-d '{"name": "Charlie", "gmail": "charlie@example.com", "password": "charliepass", "image": "charlie.png"}'
+```
+Response:
+```HTTP
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 25
+ETag: W/"19-VlT9+ePzcAqsAO2Nc5VR7vY+jnk"
+Date: Sat, 27 Dec 2025 16:44:08 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"201 Created"}
+```
+3. Login as Bob (to get User ID)
+```bash
+curl -i -X POST http://localhost:3000/api/tokens \
+-H "Content-Type: application/json" \
+-d '{"gmail": "bob@example.com", "password": "bobpass"}'
+```
+Response:
+```HTTP
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 12
+ETag: W/"c-30g1PsOUXVKHhhSY73JS2x0bP2g"
+Date: Sat, 27 Dec 2025 16:44:57 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"userID":1}
+```
+4. Bob (ID 1) Creates a File
+```bash
+curl -i -X POST http://localhost:3000/api/files \
+-H "Content-Type: application/json" \
+-H "x-user-id: 1" \
+-d '{"nameOfFile": "project.txt", "content": "Top secret project info", "isDir": false}'
+```
+Response:
+```HTTP
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 58
+ETag: W/"3a-7JGmXR+4UEYZBT+KQRi0yVx5Rtw"
+Date: Sat, 27 Dec 2025 16:45:30 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"FID":1,"name":"project.txt","isDir":false,"ownerID":"1"}
+```
+5. Unauthorized User (ID 2) Tries to Grant Permission
+```bash
+curl -i -X POST http://localhost:3000/api/files/1/permissions \
+-H "Content-Type: application/json" \
+-H "x-user-id: 2" \
+-d '{"PuserID": 3, "role": "view"}'
+```
+Response:
+```HTTP
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+ETag: W/"1b-jCX6s13nU50BXGFcEYfOShVHTH8"
+Date: Sat, 27 Dec 2025 16:45:53 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Access Denied"}
+```
+6. Bob (ID 1) Grants "View" Permission to User 3
+```bash
+curl -i -X POST http://localhost:3000/api/files/1/permissions \
+-H "Content-Type: application/json" \
+-H "x-user-id: 1" \
+-d '{"PuserID": 3, "role": "view"}'
+```
+Response:
+```HTTP
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 45
+ETag: W/"2d-4IwTKJHdAHt00I4RGDPOrBS+h5Q"
+Date: Sat, 27 Dec 2025 16:46:16 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"pid":2,"fileID":1,"userID":3,"role":"view"}
+```
+7. User 2 Tries to View the File (Without Permission)
+```bash
+curl -i -X GET http://localhost:3000/api/files/1 \
+-H "x-user-id: 2"
+```
+Response:
+```HTTP
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 69
+ETag: W/"45-ybViNVti91X+KUWuWYnoErNW+mg"
+Date: Sat, 27 Dec 2025 16:47:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Forbidden: You do not have permission to view this file"}
+```
+8. Bob (ID 1) Grants "View" Permission to User 2
+```bash
+curl -i -X POST http://localhost:3000/api/files/1/permissions \
+-H "Content-Type: application/json" \
+-H "x-user-id: 1" \
+-d '{"PuserID": 2, "role": "view"}'
+```
+Response:
+```HTTP
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 45
+ETag: W/"2d-63F5r0+0/C3bHqn3UfImDRR2WfI"
+Date: Sat, 27 Dec 2025 16:48:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"pid":3,"fileID":1,"userID":2,"role":"view"}
+```
+9. User 2 Views the File (Now Authorized)
+```bash
+curl -i -X GET http://localhost:3000/api/files/1 \
+-H "x-user-id: 2"
+```
+Response:
+```HTTP
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 37
+ETag: W/"25-caU0oHqdBiEgYciht8Wu9kftJqc"
+Date: Sat, 27 Dec 2025 16:48:47 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"content":"Top secret project info"}
+```
+10. User 2 Tries to Delete the File (Only Owner Can Delete)
+```bash
+curl -i -X DELETE http://localhost:3000/api/files/1 \
+-H "x-user-id: 2"
+```
+Response:
+```HTTP
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 71
+ETag: W/"47-7LkqilLYbuL0l/yP0h8NeaMDGxo"
+Date: Sat, 27 Dec 2025 16:49:52 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Forbidden: You do not have permission to delete this file"}
+```
+11. Bob (ID 1) Upgrades User 2's Permission to "Edit"
+```bash
+curl -i -X PATCH http://localhost:3000/api/files/1/permissions/3 \
+-H "Content-Type: application/json" \
+-H "x-user-id: 1" \
+-d '{"role": "edit"}'
+```
+Response:
+```HTTP
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 45
+ETag: W/"2d-WUsPUTRtJ+j1kPX1MOUBZurSSKs"
+Date: Sat, 27 Dec 2025 16:49:27 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"pid":3,"fileID":1,"userID":2,"role":"edit"}
+```
+12. User 2 Edits the File (Now Authorized)
+```bash
+curl -i -X PATCH http://localhost:3000/api/files/1 \
+-H "Content-Type: application/json" \
+-H "x-user-id: 2" \
+-d '{"newNameOfFile":"updatedProject.txt", "newContent": "Charlie updated this content!"}'
+```
+Response:
+```HTTP
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 58
+ETag: W/"3a-Hj5/9k+1lMNC+KQRi0yVx5Rtw"
+Date: Sat, 27 Dec 2025 16:49:40 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"FID":1,"name":"project.txt","isDir":false,"ownerID":"1"}
+```
+13. Bob (Owner) Deletes the File
+```bash
+curl -i -X DELETE http://localhost:3000/api/files/1 \
+-H "x-user-id: 1"
+```
+Response:
+```HTTP
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+ETag: W/"18-DIYPLm2D+mkvH+NLdl71+4YzCeA"
+Date: Sat, 27 Dec 2025 16:49:57 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+```
