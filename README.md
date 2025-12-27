@@ -180,12 +180,17 @@ We added a security layer entirely within the Node.js application:
 
 ### 1. Build via Docker
 To build and run the entire system (Web Server + C++ Server):
+For first time use:
 ```bash
 docker-compose up --build
-docker-compose run --rm webClient-js
-
 ```
-שמש תעדכן פה אני לא בטוח איך זה רץ
+For second+ time use:
+```bash
+docker-compose up
+```
+
+And after that just open a new terminal and run the curl commands : )
+
 
 ### A run exampale to show how it should look like:
 
