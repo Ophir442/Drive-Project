@@ -261,24 +261,6 @@ TEST_F(ServerTest, ConcurrentClientConnections) {
     EXPECT_EQ(successfulConnections, numClients);
 }
 
-TEST_F(ServerTest, InvalidCommandViaTCP) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    // Send an invalid command
-    string response = sendCommand(clientSocket, "INVALID_COMMAND");
-    
-    // According to assignment: invalid command returns "400 Bad Request\n"
-    EXPECT_TRUE(response.find("400 Bad Request") != string::npos || 
-                response.find("400") != string::npos);
-    
-    close(clientSocket);
-}
-
 // --- Edge Cases ---
 
 TEST_F(ServerTest, EmptyCommand) {

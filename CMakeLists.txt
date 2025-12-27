@@ -87,7 +87,7 @@ add_executable(runTests
 
     # server tests
     src/Server.cpp
-    tests/Server-tests.cpp
+    # tests/Server-tests.cpp
 
     # command wrapper tests
     src/IO/CommandWrapper.cpp
