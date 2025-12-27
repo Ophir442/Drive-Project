@@ -53,6 +53,19 @@ services:
     
     volumes:
        - realStorage:/usr/src/file_storage
+  
+  web-server:
+    build:
+      context: .
+      dockerfile: webServer/Dockerfile.server
+    image: drive-web-server
+    container_name: drive_web_server_container
+    depends_on:
+      - server
+    ports:
+      - "3000:3000"
+    # Run "node app.js" (from package.json)
+    command: ["node", "./webServer/app.js"]
 
   # Tests
   tests:

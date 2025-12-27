@@ -1,4 +1,4 @@
-const dataBase = require('DataBase')
+const dataBase = require('./DataBase')
 
 class FileInfo {
 
@@ -18,14 +18,19 @@ class FileInfo {
         return newFileInfo;
     }
     
-    static update(fileID, newNameOfFile) {
-        const updateFile = dataBase.findInFiles(fileID);
-        if (!updateFile) {
-            return null;
+    static update(fileID, newNameOfFile, newParentID) {
+        const fileToUpdate = dataBase.findInFiles(fileID);
+        if (fileToUpdate) {
+            if (newNameOfFile) {
+                fileToUpdate.name = newNameOfFile;
+            }
+            if (newParentID) {
+                fileToUpdate.parentID = newParentID;
+            }
+            dataBase.saveInFiles(fileID, fileToUpdate);
+            return fileToUpdate;
         }
-        updateFile.name = newNameOfFile;
-        dataBase.saveInFiles(fileID, updateFile); // overwrite with updated info
-        return updateFile;
+        return null;
     }
     
     static delete(fileID) {
