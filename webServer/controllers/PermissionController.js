@@ -32,7 +32,7 @@ exports.updatePermission = (req, res) => {
 
     // only owner can update permissions
     const file = dataBase.findInFiles(fileID);
-    if (file.ownerID !== userID) {
+    if (file.ownerID != userID) {
         return res.status(403).json({ message: 'Access Denied' });
     }
 
@@ -92,7 +92,7 @@ exports.createPermission = (req, res) => {
 // Deletes a specific permission
 exports.deletePermission = (req, res) => {
     const fileID = parseInt(req.params.id);
-    const pid = req.params.pid;
+    const pid = parseInt(req.params.pid);
     const userID = req.userId;
 
     // check if file exists

@@ -5,7 +5,7 @@ class Permission {
         this.pid = pid;
         this.fileID = fileID;
         this.userID = userID;
-        this.role = role; // 'view', 'edit'
+        this.role = role; // 'view' or 'edit'
     }
 
     static create(fileID, userID, role) {
@@ -17,7 +17,7 @@ class Permission {
 
         // Create a unique PID
         const pid = dataBase.generatePID();
-        
+
         const newPerm = new Permission(pid, fileID, userID, role);
 
         // Save in DB
@@ -46,9 +46,8 @@ class Permission {
         if (!filePerms) {
             return null;
         }
-
         for (const perm of filePerms.values()) {
-            if (perm.userID === userID) {
+            if (String(perm.userID) === String(userID)) {
                 return perm;
             }
         }
@@ -59,7 +58,10 @@ class Permission {
      * Updates the role of an existing permission by permission ID
      */
     static update(fileID, pid, newRole) {
-        filePerms = dataBase.findInPermissions(fileID);
+        const filePerms = dataBase.findInPermissions(fileID); 
+        if (!filePerms || !filePerms.has(pid)) {
+            return null;
+        }
         const permToUpdate = filePerms.get(pid);
         permToUpdate.role = newRole;
         
