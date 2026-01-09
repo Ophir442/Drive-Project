@@ -1,7 +1,9 @@
 const express = require('express')  // Import the Express library
+const cors = require('cors');       // Import CORS middleware
 const app = express()               // Create server
 
 app.use(express.json())
+app.use(cors());                    // Enable CORS for all routes (now react-client can access the API)
 
 const fileRoutes = require('./routes/router');   // Import router
 

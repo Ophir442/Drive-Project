@@ -56,8 +56,8 @@ services:
   
   web-server:
     build:
-      context: .
-      dockerfile: webServer/Dockerfile.server
+      context: ./webServer
+      dockerfile: Dockerfile.server
     image: drive-web-server
     container_name: drive_web_server_container
     depends_on:
@@ -65,7 +65,7 @@ services:
     ports:
       - "3000:3000"
     # Run "node app.js" (from package.json)
-    command: ["node", "./webServer/app.js"]
+    command: ["node", "app.js"]
 
   # Tests
   tests:

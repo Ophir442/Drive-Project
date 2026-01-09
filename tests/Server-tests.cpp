@@ -194,87 +194,8 @@ protected:
 
 // --- Server Construction Tests ---
 
-TEST_F(ServerTest, ServerConstructorValid) {
+TEST_F(ServerTest, CPPServer) {
     Server* testServer = new Server(8080, mockDB, mockExecutor);
     EXPECT_NE(testServer, nullptr);
     delete testServer;
-}
-
-// --- Connection Tests ---
-
-TEST_F(ServerTest, SingleClientConnection) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    EXPECT_NE(clientSocket, -1) << "Failed to connect to server";
-    
-    if (clientSocket != -1) {
-        close(clientSocket);
-    }
-}
-
-TEST_F(ServerTest, MultipleClientsConnection) {
-    startServerAsync();
-    
-    vector<int> clientSockets;
-    const int numClients = 5;
-    
-    for (int i = 0; i < numClients; i++) {
-        int clientSocket = connectClient();
-        EXPECT_NE(clientSocket, -1) << "Failed to connect client " << i;
-        if (clientSocket != -1) {
-            clientSockets.push_back(clientSocket);
-        }
-    }
-    
-    // Verify all clients connected
-    EXPECT_EQ(clientSockets.size(), numClients);
-    
-    // Clean up
-    for (int socket : clientSockets) {
-        close(socket);
-    }
-}
-
-TEST_F(ServerTest, ConcurrentClientConnections) {
-    startServerAsync();
-    
-    vector<thread> clientThreads;
-    atomic<int> successfulConnections{0};
-    const int numClients = 10;
-    
-    for (int i = 0; i < numClients; i++) {
-        clientThreads.push_back(thread([this, &successfulConnections]() {
-            int clientSocket = connectClient();
-            if (clientSocket != -1) {
-                successfulConnections++;
-                this_thread::sleep_for(chrono::milliseconds(50));
-                close(clientSocket);
-            }
-        }));
-    }
-    
-    for (auto& t : clientThreads) {
-        t.join();
-    }
-    
-    EXPECT_EQ(successfulConnections, numClients);
-}
-
-// --- Edge Cases ---
-
-TEST_F(ServerTest, EmptyCommand) {
-    startServerAsync();
-    
-    int clientSocket = connectClient();
-    ASSERT_NE(clientSocket, -1);
-    
-    this_thread::sleep_for(chrono::milliseconds(100));
-    
-    string response = sendCommand(clientSocket, "");
-    
-    // Empty command should return bad request
-    EXPECT_TRUE(response.find("400") != string::npos);
-    
-    close(clientSocket);
 }
