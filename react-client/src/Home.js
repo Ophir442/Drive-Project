@@ -58,10 +58,23 @@ export default function Home() {
                 {/* Top Bar */}
                 <div className={`d-flex justify-content-between align-items-center p-3 border-bottom ${theme === 'dark' ? 'border-secondary' : ''}`}>
                     <input type="text" className="form-control w-50" placeholder="Search in Drive..." />
+                    
                     <div className="d-flex align-items-center gap-3">
-                        <span>Hello, <b>{user?.username}</b></span>
+                        {/* Profile Picture */}
+                        {user?.profilePic && (
+                            <img 
+                                src={user.profilePic} 
+                                alt="Profile" 
+                                className="rounded-circle border"
+                                style={{ width: '40px', height: '40px', objectFit: 'cover' }}
+                            />
+                        )}
+
+                        {/* display name*/}
+                        <span><b>{user?.displayName}</b></span>
+                        
                         <button onClick={toggleTheme} className="btn btn-sm btn-outline-secondary">
-                            {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+                            {theme === 'light' ? '🌙' : '☀️'}
                         </button>
                         <button onClick={logout} className="btn btn-sm btn-danger">Logout</button>
                     </div>

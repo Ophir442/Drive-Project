@@ -20,8 +20,17 @@ function App() {
   // Check for token on load
   useEffect(() => {
     const token = localStorage.getItem('token');
-    const username = localStorage.getItem('username'); // Simple storage for demo
-    if (token && username) setUser({ username });
+    const username = localStorage.getItem('username');
+    const displayName = localStorage.getItem('displayName');
+    const profilePic = localStorage.getItem('profilePic');
+    if (token && username) {
+      // Restore all user details
+      setUser({ 
+          username, 
+          displayName: displayName || username, // Fallback to username if name is missing
+          profilePic 
+      });
+    }
     
     // Apply theme to body
     document.body.className = theme === 'light' ? 'bg-light text-dark' : 'bg-dark text-white';
