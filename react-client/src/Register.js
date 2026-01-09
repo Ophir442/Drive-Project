@@ -1,68 +1,60 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useRef, useEffect } from 'react'; // <--- Import useRef & useEffect
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from './api';
 import { AuthContext } from './App';
 
 export default function Register() {
-    // State for form fields
+        // State for form fields
     const [formData, setFormData] = useState({
         gmail: '',           
         name: '',            
         password: '',
         confirmPassword: '', 
-        picture: ''          // Will store the Base64 string of the image
+        picture: ''          
     });
-    const [preview, setPreview] = useState(null);   // To show the selected image on screen
-    const [error, setError] = useState('');         // For error messages
+    const [preview, setPreview] = useState(null); 
+    const [error, setError] = useState('');
     
-    const { setUser } = useContext(AuthContext);    // To update global auth state
+    // Create the Ref for the first input
+    const gmailInputRef = useRef(null);
+
+    const { setUser } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    // Helper: Convert file to Base64 so the server can save it
-    const handleImageChange = (e) => { // e is the event
-        const file = e.target.files[0]; // Get the selected file
+    // Focus the input when component mounts
+    useEffect(() => {
+        if (gmailInputRef.current) {
+            gmailInputRef.current.focus();
+        }
+    }, []);
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
-            reader.onloadend = () => {      // When file is read - do this
-                setFormData({ ...formData, picture: reader.result }); // Save Base64 string to formData. formData will be sent to server
-                setPreview(reader.result); // Show preview
+            reader.onloadend = () => {
+                setFormData({ ...formData, picture: reader.result }); 
+                setPreview(reader.result); 
             };
-            reader.readAsDataURL(file);     // Start reading the file
+            reader.readAsDataURL(file);
         }
     };
 
     const validate = () => {
-        // Basic validation checks
-        if (!formData.gmail.includes('@') || !formData.gmail.includes('.')) return "Please enter a valid email address";
-        
-        if (!formData.name.trim()) return "Name is required";
-
-        if (formData.password.length < 5) return "Password must be at least 5 characters";
-        if (!/[a-z]/.test(formData.password)) return "Password must contain at least one lowercase letter";
-        if (!/[0-9]/.test(formData.password)) return "Password must contain at least one number";
-        
-        if (!/[!@#$%^&*]/.test(formData.password)) return "Password must contain at least one special character (!@#$%^&*)";
-        
+        if (!formData.gmail.includes('@')) return "Please enter a valid email address";
+        if (formData.password.length < 4) return "Password must be at least 4 chars";
         if (formData.password !== formData.confirmPassword) return "Passwords do not match";
-        
         if (!formData.picture) return "Please select a profile picture";
-
         return null;
     };
 
-    const handleSubmit = async (e) => { // e is the event
-        e.preventDefault();             // Prevent default form submission
-
-        setError('');                   // Clear previous errors
-
-        // Validate inputs
+    const handleSubmit = async (e) => {
+        e.preventDefault();
         const err = validate();
         if (err) return setError(err);
 
         try {
             // Register
-            // The object keys match what your User Controller expects:
-            // { gmail, name, password, image }
             await api.register({
                 gmail: formData.gmail,
                 name: formData.name,
@@ -73,14 +65,15 @@ export default function Register() {
             // Auto-Login
             const token = await api.login(formData.gmail, formData.password);
             
-            // Save & Navigate to home
-            localStorage.setItem('token', token);                   // save token
-            localStorage.setItem('username', formData.gmail);       // save username
-            localStorage.setItem('displayName', formData.name);     // save display name
-            localStorage.setItem('profilePic', formData.picture);   // save profile picture
-            setUser({                   // update state
-                username: formData.gmail,
-                displayName: formData.name,
+            // Save & Navigate
+            localStorage.setItem('token', token);
+            localStorage.setItem('username', formData.gmail);
+            localStorage.setItem('displayName', formData.name);
+            localStorage.setItem('profilePic', formData.picture);
+
+            setUser({ 
+                username: formData.gmail, 
+                displayName: formData.name, 
                 profilePic: formData.picture 
             });
             navigate('/');
@@ -91,7 +84,6 @@ export default function Register() {
         }
     };
 
-    // JSX for rendering the registration form
     return (
         <div className="container mt-4" style={{ maxWidth: '450px' }}>
             <div className="card shadow-sm p-4">
@@ -104,6 +96,8 @@ export default function Register() {
                     <div className="mb-3">
                         <label className="form-label">Gmail Address</label>
                         <input 
+                            // Attach Ref here
+                            ref={gmailInputRef}
                             type="email" 
                             className="form-control" 
                             placeholder="user@gmail.com"
