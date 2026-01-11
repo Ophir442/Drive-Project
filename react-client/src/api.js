@@ -65,6 +65,24 @@ export const api = {
         });
     },
 
+    getFileContent: async (id) => {
+        const res = await fetch(`${BASE_URL}/files/${id}`, {
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to fetch file content');
+        return res.json();
+    },
+
+    updateFile: async (id, data) => {
+        const res = await fetch(`${BASE_URL}/files/${id}`, {
+            method: 'PATCH',
+            headers: api.getHeaders(),
+            body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('Failed to update file');
+        return res.json();
+    },
+
     getSharedFiles: async () => {
         const res = await fetch(`${BASE_URL}/files/shared`, {
             headers: api.getHeaders()

@@ -3,6 +3,10 @@ const dataBase = require('../models/DataBase');
 const WebClient = require('../models/webClient');
 const permissionObject = require('../models/Permission');
 
+// Helper functions to encode/decode content (preserves newlines and special chars)
+const encodeContent = (content) => Buffer.from(content || '').toString('base64');
+const decodeContent = (encoded) => Buffer.from(encoded || '', 'base64').toString('utf8');
+
 exports.getPermissionsByFileID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
     if (dataBase.findInFiles(fileID)) {
@@ -33,8 +37,9 @@ exports.createFile = async (req, res) => {
     const storageNameOfFile = `${ownerOfFileID}_${Date.now()}_${nameOfFile}`;
     
     try {
-        // Added await to wait for the Promise to resolve
-        const sendResponse = await WebClient.send('POST ' + storageNameOfFile + ' ' + (content || ''));
+        // Encode content to Base64 to preserve newlines and special characters
+        const encodedContent = encodeContent(content);
+        const sendResponse = await WebClient.send('POST ' + storageNameOfFile + ' ' + encodedContent);
         
         if (sendResponse && sendResponse.includes('201')) {
             const newFile = fileInfo.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID);
@@ -77,15 +82,17 @@ exports.updateFile = (req, res) => {
         return res.status(500).json({ message: 'Internal Server Error' });
     }
 
-    // Update file content if provided
-    if (newContent) {
+    // Update file content if provided (check for undefined, not falsy, to allow empty content)
+    if (newContent !== undefined) {
+        // Encode content to Base64 to preserve newlines and special characters
+        const encodedContent = encodeContent(newContent);
         // delete the old file, and create a new one with the same everything except content
         WebClient.send('DELETE ' + updatedFile.storageNameOfFile)
         .then((deleteResponse) => {
             if (deleteResponse && deleteResponse.includes('204')) {
-                return WebClient.send('POST ' + updatedFile.storageNameOfFile + ' ' + newContent);
+                return WebClient.send('POST ' + updatedFile.storageNameOfFile + ' ' + encodedContent);
             } else {
-                res.status(500).json({ message: 'Internal Server Error' });
+                throw new Error('Delete failed');
             }
         })
         .then((postResponse) => {
@@ -97,12 +104,14 @@ exports.updateFile = (req, res) => {
                     ownerID: updatedFile.ownerID,
                 });
             } else {
-                res.status(500).json({ message: 'Internal Server Error' });
+                throw new Error('Post failed');
             }
         })
         .catch((error) => {
             console.error("WebClient Error:", error);
-            res.status(500).json({ message: 'Internal Server Error' });
+            if (!res.headersSent) {
+                res.status(500).json({ message: 'Internal Server Error' });
+            }
         });
     } else {
         // No content update, just respond with updated fileInfo
@@ -168,8 +177,10 @@ exports.getFileContentByID = async (req, res) => {
         const fileContentResponse = await WebClient.send('GET ' + file.storageNameOfFile);
 
         if (fileContentResponse && fileContentResponse.includes("200")) {
-            // remove the status line and all the '\n's from the response
-            const content = fileContentResponse.split('\n').slice(1).join('');
+            // remove the status line from the response
+            const encodedContent = fileContentResponse.split('\n').slice(1).join('');
+            // Decode from Base64 to restore original content with newlines
+            const content = decodeContent(encodedContent);
             res.status(200).json({ content });
         } else {
             res.status(500).json({ message: 'Error retrieving file content from WebClient' });
@@ -188,8 +199,8 @@ exports.getAllFiles = (req, res) => {
         const userPermission = permissionObject.getUserPermission(file.FID, userID);
         return userPermission !== null;
     });
-    // only reeturn necessary info: name, FID, isDir, ownerID
-    permittedFilesInfo = permittedFiles.map(file => ({
+    // only return necessary info: name, FID, isDir, ownerID
+    const permittedFilesInfo = permittedFiles.map(file => ({
         FID: file.FID,
         name: file.name,
         isDir: file.isDir,
@@ -205,7 +216,7 @@ exports.getSharedFiles = (req, res) => {
     const sharedFiles = allFiles.filter(file => {
         const isNotMine = String(file.ownerID) !== String(userID);
         const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        
+
         return isNotMine && userPermission;
     });
 
