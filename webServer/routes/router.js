@@ -35,6 +35,8 @@ router.route('/files')
     .get(FolderController.getAllFiles)
     .post(FolderController.createFile);
 
+router.get('/files/shared', FolderController.getSharedFiles);
+
 // actions on specific file by ID
 router.route('/files/:id')
     .get(FolderController.getFileContentByID)

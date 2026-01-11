@@ -197,3 +197,24 @@ exports.getAllFiles = (req, res) => {
     }));
     res.status(200).json(permittedFilesInfo);
 }
+
+exports.getSharedFiles = (req, res) => {
+    const userID = req.userId;
+    const allFiles = dataBase.getAllFiles();
+
+    const sharedFiles = allFiles.filter(file => {
+        const isNotMine = String(file.ownerID) !== String(userID);
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        
+        return isNotMine && userPermission;
+    });
+
+    const responseData = sharedFiles.map(file => ({
+        FID: file.FID,
+        name: file.name,
+        isDir: file.isDir,
+        ownerID: file.ownerID,
+    }));
+
+    res.status(200).json(responseData);
+};

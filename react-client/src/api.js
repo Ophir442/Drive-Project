@@ -63,5 +63,27 @@ export const api = {
             method: 'DELETE',
             headers: api.getHeaders()
         });
+    },
+
+    getSharedFiles: async () => {
+        const res = await fetch(`${BASE_URL}/files/shared`, {
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to fetch shared files');
+        return res.json();
+    },
+
+    addPermission: async (fileID, email) => {
+        const res = await fetch(`${BASE_URL}/files/${fileID}/permissions`, {
+            method: 'POST',
+            headers: api.getHeaders(),
+            body: JSON.stringify({ email: email, privilege: "VIEW" })
+        });
+
+        if (!res.ok) {
+            const errorData = await res.json().catch(() => ({}));
+            console.error("Share Error:", errorData);
+            throw new Error(errorData.message || 'Failed to share file');
+        }
     }
 };
