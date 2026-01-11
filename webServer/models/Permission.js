@@ -71,6 +71,17 @@ class Permission {
     }
 
     /**
+     * Returns a specific permission by permission ID
+     */
+    static getPermissionByID(fileID, pid) {
+        const filePerms = dataBase.findInPermissions(fileID);
+        if (!filePerms || !filePerms.has(pid)) {
+            return null;
+        }
+        return filePerms.get(pid);
+    }
+
+    /**
      * deletes a specific permission
      */
     static delete(fileID, pid) {

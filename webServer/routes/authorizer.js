@@ -6,9 +6,13 @@
 
 
 const authorizer = (req, res, next) => {
-    // we check if there is a logged-in user by checking the http header like Hemi told us
-    // "x-user-id" is a costum header of the request that contains the user ID of the logged-in user
-    const userId = req.headers['x-user-id']; 
+    // Extract user ID from Authorization header (Bearer token format)
+    const authHeader = req.headers['authorization'];
+    let userId = null;
+
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+        userId = authHeader.substring(7); // Remove "Bearer " prefix
+    }
 
     // if there isnt a user ID in the url for an action that needs a logged-in user, we return an unauthorized error
     // if (!userId) {

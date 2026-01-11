@@ -33,17 +33,22 @@ export default function Login() {
         try {
             const token = await api.login(username, password);
             localStorage.setItem('token', token);
-            // We update these again just in case they changed
             localStorage.setItem('username', username);
-            
-            // We need to fetch the user details again or use what we have.
-            // For now, we reuse what we have or wait for the App to reload it.
-            setUser({ 
-                username, 
-                displayName: savedName || username, 
-                profilePic: savedPic 
+
+            // Fetch the NEW user's details from the server
+            const userData = await api.getUser(token);
+
+            // Update localStorage with the NEW user's data
+            localStorage.setItem('displayName', userData.name || username);
+            localStorage.setItem('profilePic', userData.image || '');
+
+            // Set user state with the NEW user's data
+            setUser({
+                username,
+                displayName: userData.name || username,
+                profilePic: userData.image || null
             });
-            
+
             navigate('/');
         } catch (err) {
             setError("Invalid username or password");

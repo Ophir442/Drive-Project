@@ -59,9 +59,9 @@ const usersController = {
             return res.status(404).json({ error: "404 Not Found" });
         }
 
-        //res.status(200).json({ userID: user.gmail });
-        // instead of returning gmail, return userID (to be used in authorization)
-        res.status(200).json({ userID: Array.from(require('../models/DataBase').users.entries()).find(([id, u]) => u.gmail === gmail)[0] });
+        // Return the userID as plain text (to be used as token in authorization)
+        const userID = Array.from(require('../models/DataBase').users.entries()).find(([id, u]) => u.gmail === gmail)[0];
+        res.status(200).send(String(userID));
     }
 };
 
