@@ -1,6 +1,13 @@
 const dataBase = require('../models/DataBase');
 const WebClient = require('../models/webClient');
 const permissionModel = require('../models/Permission');
+const User = require('../models/user');
+
+// Helper function to get owner name by ID
+const getOwnerName = (ownerID) => {
+    const user = User.findByID(ownerID);
+    return user ? user.name : 'Unknown';
+};
 
 exports.searchFiles = async (req, res) => { 
     const userID = req.userId;
@@ -51,13 +58,18 @@ exports.searchFiles = async (req, res) => {
                 }
             }
         }
-        // only return necessary info: name, FID, isDir, ownerID
-        const resultFilesInfo = resultFiles.map(file => ({
-            FID: file.FID,
-            name: file.name,
-            isDir: file.isDir,
-            ownerID: file.ownerID,
-        }));
+        // only return necessary info: name, FID, isDir, ownerID, ownerName
+        const resultFilesInfo = resultFiles
+            .filter(file => !file.trashed) // exclude trashed files
+            .map(file => ({
+                FID: file.FID,
+                name: file.name,
+                isDir: file.isDir,
+                ownerID: file.ownerID,
+                ownerName: getOwnerName(file.ownerID),
+                parentID: file.parentID || '',
+                starred: file.isStarredBy ? file.isStarredBy(userID) : false,
+            }));
         res.status(200).json(resultFilesInfo);
     } catch (error) {
         console.error('Search Error:', error);

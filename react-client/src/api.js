@@ -91,11 +91,79 @@ export const api = {
         return res.json();
     },
 
-    addPermission: async (fileID, email) => {
+    getStarredFiles: async () => {
+        const res = await fetch(`${BASE_URL}/files/starred`, {
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to fetch starred files');
+        return res.json();
+    },
+
+    getRecentFiles: async () => {
+        const res = await fetch(`${BASE_URL}/files/recent`, {
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to fetch recent files');
+        return res.json();
+    },
+
+    searchFiles: async (query) => {
+        const res = await fetch(`${BASE_URL}/search/${encodeURIComponent(query)}`, {
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to search files');
+        return res.json();
+    },
+
+    toggleStar: async (fileId) => {
+        const res = await fetch(`${BASE_URL}/files/${fileId}/star`, {
+            method: 'POST',
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to toggle star');
+        return res.json();
+    },
+
+    // Trash functions
+    getTrashedFiles: async () => {
+        const res = await fetch(`${BASE_URL}/files/trash`, {
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to fetch trashed files');
+        return res.json();
+    },
+
+    restoreFile: async (fileId) => {
+        const res = await fetch(`${BASE_URL}/files/${fileId}/restore`, {
+            method: 'POST',
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to restore file');
+        return res.json();
+    },
+
+    permanentlyDeleteFile: async (fileId) => {
+        const res = await fetch(`${BASE_URL}/files/${fileId}/permanent`, {
+            method: 'DELETE',
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to permanently delete file');
+    },
+
+    emptyTrash: async () => {
+        const res = await fetch(`${BASE_URL}/files/trash`, {
+            method: 'DELETE',
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to empty trash');
+        return res.json();
+    },
+
+    addPermission: async (fileID, email, permission = 'view') => {
         const res = await fetch(`${BASE_URL}/files/${fileID}/permissions`, {
             method: 'POST',
             headers: api.getHeaders(),
-            body: JSON.stringify({ email: email, privilege: "VIEW" })
+            body: JSON.stringify({ email: email, privilege: permission.toUpperCase() })
         });
 
         if (!res.ok) {

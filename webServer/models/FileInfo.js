@@ -9,6 +9,40 @@ class FileInfo {
         this.isDir = isDir;
         this.parentID = parentID;
         this.storageNameOfFile = storageNameOfFile;
+        this.starredBy = []; // Array of userIDs who starred this file
+        this.trashed = false; // Whether file is in trash
+        this.trashedAt = null; // Timestamp when trashed
+        this.lastAccessed = Date.now(); // Track last access time
+        this.createdAt = Date.now(); // Track creation time
+    }
+
+    updateLastAccessed() {
+        this.lastAccessed = Date.now();
+    }
+
+    moveToTrash() {
+        this.trashed = true;
+        this.trashedAt = Date.now();
+    }
+
+    restore() {
+        this.trashed = false;
+        this.trashedAt = null;
+    }
+
+    isStarredBy(userID) {
+        return this.starredBy.includes(String(userID));
+    }
+
+    toggleStar(userID) {
+        const uid = String(userID);
+        if (this.starredBy.includes(uid)) {
+            this.starredBy = this.starredBy.filter(id => id !== uid);
+            return false; // unstarred
+        } else {
+            this.starredBy.push(uid);
+            return true; // starred
+        }
     }
 
     static create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/') {

@@ -2,10 +2,17 @@ const fileInfo = require('../models/FileInfo');
 const dataBase = require('../models/DataBase');
 const WebClient = require('../models/webClient');
 const permissionObject = require('../models/Permission');
+const User = require('../models/user');
 
 // Helper functions to encode/decode content (preserves newlines and special chars)
 const encodeContent = (content) => Buffer.from(content || '').toString('base64');
 const decodeContent = (encoded) => Buffer.from(encoded || '', 'base64').toString('utf8');
+
+// Helper function to get owner name by ID
+const getOwnerName = (ownerID) => {
+    const user = User.findByID(ownerID);
+    return user ? user.name : 'Unknown';
+};
 
 exports.getPermissionsByFileID = (req, res) => {
     const fileID = parseInt(req.params.fileID);
@@ -124,19 +131,82 @@ exports.updateFile = (req, res) => {
     }
 }
 
-exports.deleteFile = async (req, res) => { // Added async
+// Move file to trash (soft delete)
+exports.deleteFile = async (req, res) => {
     const fileID = parseInt(req.params.id);
-    const userID = req.userId; // FIXED: req.userId
+    const userID = req.userId;
+
+    const fileToTrash = dataBase.findInFiles(fileID);
+    if (!fileToTrash) {
+        return res.status(404).json({ message: 'File not found' });
+    }
+
+    const userPermission = permissionObject.getUserPermission(fileID, userID);
+    if (!userPermission || userPermission.role !== 'edit') {
+        return res.status(403).json({ message: 'Forbidden: You do not have permission to delete this file' });
+    }
+
+    // Move to trash instead of permanent delete
+    fileToTrash.moveToTrash();
+    dataBase.saveInFiles(fileID, fileToTrash);
+    res.status(200).json({ message: 'Moved to trash' });
+}
+
+// Get trashed files
+exports.getTrashedFiles = (req, res) => {
+    const userID = req.userId;
+    const allFiles = dataBase.getAllFiles();
+
+    const trashedFiles = allFiles.filter(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return file.trashed && userPermission && userPermission.role === 'edit';
+    });
+
+    const responseData = trashedFiles.map(file => ({
+        FID: file.FID,
+        name: file.name,
+        isDir: file.isDir,
+        ownerID: file.ownerID,
+        parentID: file.parentID || '',
+        trashedAt: file.trashedAt,
+    }));
+
+    res.status(200).json(responseData);
+};
+
+// Restore file from trash
+exports.restoreFile = (req, res) => {
+    const fileID = parseInt(req.params.id);
+    const userID = req.userId;
+
+    const file = dataBase.findInFiles(fileID);
+    if (!file || !file.trashed) {
+        return res.status(404).json({ message: 'File not found in trash' });
+    }
+
+    const userPermission = permissionObject.getUserPermission(fileID, userID);
+    if (!userPermission || userPermission.role !== 'edit') {
+        return res.status(403).json({ message: 'Forbidden' });
+    }
+
+    file.restore();
+    dataBase.saveInFiles(fileID, file);
+    res.status(200).json({ message: 'File restored' });
+};
+
+// Permanently delete file
+exports.permanentlyDeleteFile = async (req, res) => {
+    const fileID = parseInt(req.params.id);
+    const userID = req.userId;
 
     const fileToDelete = dataBase.findInFiles(fileID);
     if (!fileToDelete) {
         return res.status(404).json({ message: 'File not found' });
     }
 
-    // FIXED: permissionModel -> permissionObject
     const userPermission = permissionObject.getUserPermission(fileID, userID);
     if (!userPermission || userPermission.role !== 'edit') {
-        return res.status(403).json({ message: 'Forbidden: You do not have permission to delete this file' });
+        return res.status(403).json({ message: 'Forbidden' });
     }
 
     try {
@@ -144,12 +214,8 @@ exports.deleteFile = async (req, res) => { // Added async
 
         if (deleteResponse && deleteResponse.includes('204')) {
             permissionObject.delete(fileID);
-            const deletionSuccess = fileInfo.delete(fileID);
-            if (deletionSuccess) {
-                res.status(204).json({ message: 'No Content' });
-            } else {
-                res.status(500).json({ message: 'Internal Server Error' });
-            }
+            fileInfo.delete(fileID);
+            res.status(204).json({ message: 'Permanently deleted' });
         } else {
             res.status(500).json({ message: 'Internal Server Error' });
         }
@@ -157,9 +223,32 @@ exports.deleteFile = async (req, res) => { // Added async
         console.error("WebClient Error:", error);
         res.status(500).json({ message: 'Internal Server Error' });
     }
+};
+
+// Empty trash (delete all trashed files for user)
+exports.emptyTrash = async (req, res) => {
+    const userID = req.userId;
+    const allFiles = dataBase.getAllFiles();
+
+    const trashedFiles = allFiles.filter(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return file.trashed && userPermission && userPermission.role === 'edit';
+    });
+
+    try {
+        for (const file of trashedFiles) {
+            await WebClient.send('DELETE ' + file.storageNameOfFile);
+            permissionObject.delete(file.FID);
+            fileInfo.delete(file.FID);
+        }
+        res.status(200).json({ message: 'Trash emptied', count: trashedFiles.length });
+    } catch (error) {
+        console.error("WebClient Error:", error);
+        res.status(500).json({ message: 'Internal Server Error' });
+    }
 }
 
-exports.getFileContentByID = async (req, res) => { 
+exports.getFileContentByID = async (req, res) => {
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 
@@ -172,6 +261,10 @@ exports.getFileContentByID = async (req, res) => {
     if (!file) {
         return res.status(404).json({ message: 'File not found' });
     }
+
+    // Update last accessed time
+    file.updateLastAccessed();
+    dataBase.saveInFiles(fileID, file);
 
     try {
         const fileContentResponse = await WebClient.send('GET ' + file.storageNameOfFile);
@@ -191,20 +284,52 @@ exports.getFileContentByID = async (req, res) => {
     }
 }
 
+exports.getRecentFiles = (req, res) => {
+    const userID = req.userId;
+    const allFiles = dataBase.getAllFiles();
+
+    // Get files user has access to (not trashed)
+    const accessibleFiles = allFiles.filter(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return userPermission && !file.trashed;
+    });
+
+    // Sort by lastAccessed (most recent first) and take top 20
+    const recentFiles = accessibleFiles
+        .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
+        .slice(0, 20);
+
+    const responseData = recentFiles.map(file => ({
+        FID: file.FID,
+        name: file.name,
+        isDir: file.isDir,
+        ownerID: file.ownerID,
+        ownerName: getOwnerName(file.ownerID),
+        parentID: file.parentID || '',
+        starred: file.isStarredBy ? file.isStarredBy(userID) : false,
+        lastAccessed: file.lastAccessed,
+    }));
+
+    res.status(200).json(responseData);
+}
+
 exports.getAllFiles = (req, res) => {
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
-    // only return files that the user has permission to view
+    // only return files that the user has permission to view (exclude trashed)
     const permittedFiles = allFiles.filter(file => {
         const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return userPermission !== null;
+        return userPermission !== null && !file.trashed;
     });
-    // only return necessary info: name, FID, isDir, ownerID
+    // only return necessary info: name, FID, isDir, ownerID, ownerName, starred, parentID
     const permittedFilesInfo = permittedFiles.map(file => ({
         FID: file.FID,
         name: file.name,
         isDir: file.isDir,
         ownerID: file.ownerID,
+        ownerName: getOwnerName(file.ownerID),
+        parentID: file.parentID || '',
+        starred: file.isStarredBy ? file.isStarredBy(userID) : false,
     }));
     res.status(200).json(permittedFilesInfo);
 }
@@ -217,7 +342,7 @@ exports.getSharedFiles = (req, res) => {
         const isNotMine = String(file.ownerID) !== String(userID);
         const userPermission = permissionObject.getUserPermission(file.FID, userID);
 
-        return isNotMine && userPermission;
+        return isNotMine && userPermission && !file.trashed;
     });
 
     const responseData = sharedFiles.map(file => ({
@@ -225,6 +350,52 @@ exports.getSharedFiles = (req, res) => {
         name: file.name,
         isDir: file.isDir,
         ownerID: file.ownerID,
+        ownerName: getOwnerName(file.ownerID),
+        parentID: file.parentID || '',
+        starred: file.isStarredBy ? file.isStarredBy(userID) : false,
+    }));
+
+    res.status(200).json(responseData);
+};
+
+exports.toggleStar = (req, res) => {
+    const fileID = parseInt(req.params.id);
+    const userID = req.userId;
+
+    const file = dataBase.findInFiles(fileID);
+    if (!file) {
+        return res.status(404).json({ message: 'File not found' });
+    }
+
+    // Check if user has permission to view this file
+    const userPermission = permissionObject.getUserPermission(fileID, userID);
+    if (!userPermission) {
+        return res.status(403).json({ message: 'Forbidden' });
+    }
+
+    const isNowStarred = file.toggleStar(userID);
+    dataBase.saveInFiles(fileID, file);
+
+    res.status(200).json({ starred: isNowStarred });
+};
+
+exports.getStarredFiles = (req, res) => {
+    const userID = req.userId;
+    const allFiles = dataBase.getAllFiles();
+
+    const starredFiles = allFiles.filter(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return userPermission && file.isStarredBy && file.isStarredBy(userID) && !file.trashed;
+    });
+
+    const responseData = starredFiles.map(file => ({
+        FID: file.FID,
+        name: file.name,
+        isDir: file.isDir,
+        ownerID: file.ownerID,
+        ownerName: getOwnerName(file.ownerID),
+        parentID: file.parentID || '',
+        starred: true,
     }));
 
     res.status(200).json(responseData);

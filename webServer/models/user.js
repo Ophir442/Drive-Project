@@ -46,8 +46,10 @@ class User {
 
     static findByID(userID) {
         // go through Map values to find the user
+        // Handle both string and number IDs
+        const searchId = String(userID);
         for (const [id, user] of db.users.entries()) {
-            if (id == userID) {
+            if (String(id) === searchId) {
                 return user;
             }
         }
