@@ -8,6 +8,14 @@ const User = require('../models/user');
 const encodeContent = (content) => Buffer.from(content || '').toString('base64');
 const decodeContent = (encoded) => Buffer.from(encoded || '', 'base64').toString('utf8');
 
+// Sanitize filename for storage (remove spaces and special chars that break C++ server parsing)
+const sanitizeForStorage = (filename) => {
+    return filename
+        .replace(/\s+/g, '_')           // Replace spaces with underscores
+        .replace(/[^a-zA-Z0-9._-]/g, '') // Remove special characters except . _ -
+        .substring(0, 200);              // Limit length
+};
+
 // Helper function to get owner name by ID
 const getOwnerName = (ownerID) => {
     const user = User.findByID(ownerID);
@@ -41,7 +49,9 @@ exports.createFile = async (req, res) => {
         return res.status(400).json({ message: 'Missing required fields' });
     }
 
-    const storageNameOfFile = `${ownerOfFileID}_${Date.now()}_${nameOfFile}`;
+    // Sanitize filename for storage to avoid issues with spaces/special chars in C++ server
+    const sanitizedName = sanitizeForStorage(nameOfFile);
+    const storageNameOfFile = `${ownerOfFileID}_${Date.now()}_${sanitizedName}`;
 
     try {
         // Encode content to Base64 to preserve newlines and special characters
@@ -282,12 +292,15 @@ exports.getFileContentByID = async (req, res) => {
         const fileContentResponse = await WebClient.send('GET ' + file.storageNameOfFile);
 
         if (fileContentResponse && fileContentResponse.includes("200")) {
-            // remove the status line from the response
-            const encodedContent = fileContentResponse.split('\n').slice(1).join('');
+            // Remove the status line from the response (handle \n, \r\n, or \r line endings)
+            // Split by any line break and rejoin content lines
+            const lines = fileContentResponse.split(/\r?\n|\r/);
+            const encodedContent = lines.slice(1).join('');
             // Decode from Base64 to restore original content with newlines
             const content = decodeContent(encodedContent);
             res.status(200).json({ content });
         } else {
+            console.error("WebClient response error:", fileContentResponse);
             res.status(500).json({ message: 'Error retrieving file content from WebClient' });
         }
     } catch (error) {

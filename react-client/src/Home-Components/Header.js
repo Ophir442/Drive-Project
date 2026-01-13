@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon, DriveLogo } from './Icon';
-import { DefaultAvatar } from '../../Login';
+import { DefaultAvatar } from '../Login';
 
 export default function Header({
     theme,

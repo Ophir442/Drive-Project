@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext, useCallback } from 'react';
-import { ThemeContext, AuthContext } from '../../App';
-import { api } from '../../api';
+import { ThemeContext, AuthContext } from '../App';
+import { api } from '../api';
 import './Home.css';
 import Header from './Header';
 import Sidebar from './Sidebar';

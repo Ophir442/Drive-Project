@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Login from './Login';
 import Register from './Register';
-import Home from './components/Home/Home';
+import Home from './Home-Components/Home';
 
 export const ThemeContext = createContext();
 export const AuthContext = createContext();

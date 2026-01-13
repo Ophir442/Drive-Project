@@ -1,70 +1,183 @@
-# Getting Started with Create React App
+# Advanced System Programming - Exercise 4 (React Google Drive Clone)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Description
+In this exercise, we built a **React Web Application** that serves as a Google Drive clone. The application communicates with the Node.js Web Server from Exercise 3, displaying real and dynamic data while supporting multiple users with JWT authentication.
 
-## Available Scripts
+The goal was to create a fully functional file management system that mirrors the Google Drive experience as closely as possible.
 
-In the project directory, you can run:
+### Key Technologies
+* **React** - Frontend framework with components, hooks (useState, useRef), and React Router
+* **CSS/Bootstrap** - Styling inspired by Google Drive's visual design
+* **JWT Authentication** - Secure user authentication with token-based authorization
+* **RESTful API** - Communication with the Ex3 Node.js server
 
-### `npm start`
+## Project Structure
+```
+react-client/
+├── src/
+│   ├── Home-Components/
+│   │   ├── Home.js          # Main dashboard component
+│   │   ├── Home.css         # Styles for the home page
+│   │   ├── Header.js        # Top navigation bar
+│   │   ├── Sidebar.js       # Left navigation menu
+│   │   ├── FileList.js      # File/folder display component
+│   │   ├── ContextMenu.js   # Right-click context menu
+│   │   ├── DetailsPanel.js  # File details sidebar
+│   │   ├── Icon.js          # Google Material Icons component
+│   │   ├── index.js         # Component exports
+│   │   └── modals/
+│   │       ├── Modal.js         # Base modal component
+│   │       ├── FileModal.js     # File viewer/editor modal
+│   │       ├── NewItemModal.js  # Create file/folder modal
+│   │       ├── ShareModal.js    # Share permissions modal
+│   │       ├── MoveModal.js     # Move file/folder modal
+│   │       ├── RenameModal.js   # Rename modal
+│   │       └── index.js         # Modal exports
+│   ├── App.js              # Main app with routing and context
+│   ├── App.css             # Global app styles
+│   ├── Login.js            # Login screen component
+│   ├── Register.js         # Registration screen component
+│   ├── api.js              # API service for server communication
+│   ├── index.js            # App entry point
+│   └── index.css           # Global styles
+├── public/
+│   └── index.html
+├── Dockerfile
+└── package.json
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Features Implemented
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Authentication
+- **Login Screen** - Email and password authentication
+- **Registration Screen** - User registration with name, email, password, and profile image
+- **Input Validation** - Password must be at least 8 characters with only letters and numbers
+- **JWT Token** - Secure token-based authentication for all API requests
+- **Protected Routes** - Unauthorized users are redirected to login
 
-### `npm test`
+### Main Dashboard (Google Drive Clone)
+- **Top Menu Bar**
+  - Search functionality with real-time results
+  - User profile display (name and image)
+  - Dark/Light mode toggle
+  - Logout option
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Side Menu**
+  - Home view with suggested folders and recent files
+  - My Drive - browse all files and folders
+  - Shared with me - files shared by other users
+  - Recent - recently accessed files
+  - Starred - favorite files
+  - Trash - deleted files with restore/permanent delete options
 
-### `npm run build`
+### File Operations
+- **View Files** - Display text files, images, and PDFs
+- **Create** - New files and folders
+- **Upload** - Upload images and PDF files
+- **Edit** - Edit text file content
+- **Rename** - Rename files and folders
+- **Move** - Move items between folders
+- **Delete** - Move to trash (soft delete)
+- **Restore** - Restore from trash
+- **Permanent Delete** - Permanently remove files
+- **Star/Unstar** - Mark files as favorites
+- **Share** - Grant view/edit permissions to other users
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### UI Features
+- **List/Grid View** - Toggle between view modes
+- **Drag & Drop** - Move files by dragging to folders
+- **Context Menu** - Right-click menu for file operations
+- **Details Panel** - View file information (size, owner, dates)
+- **Keyboard Shortcuts** - Arrow keys, Enter, Delete, F2, Ctrl+I
+- **Dark/Light Theme** - Toggle application theme
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## How to Build and Run
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Prerequisites
+- Docker and Docker Compose installed
 
-### `npm run eject`
+### 1. Build and Run the Entire System
+From the root project directory:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+**First time (build all containers):**
+```bash
+docker-compose up --build
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+**Subsequent runs:**
+```bash
+docker-compose up
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+This starts three services:
+- **C++ Storage Server** (port 8080) - File storage backend
+- **Node.js Web Server** (port 3000) - REST API
+- **React Client** (port 3001) - Web application
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### 2. Access the Application
+Open your browser and navigate to:
+```
+http://localhost:3001
+```
 
-## Learn More
+## Usage Examples
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 1. Register a New User
+- Click "Create account" on the login page
+- Fill in: Display name, Email, Password (min 8 chars, letters/numbers only)
+- Optionally upload a profile picture
+- Click "Create Account"
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### 2. Login
+- Enter your registered email and password
+- Click "Sign in"
 
-### Code Splitting
+### 3. Create a File/Folder
+- Click the "+ New" button in the sidebar
+- Choose "New folder" or "New file"
+- For files: create empty or upload an image/PDF
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### 4. Share a File
+- Right-click on a file
+- Select "Share"
+- Enter the email of the user to share with
+- Select permission level (View/Edit)
 
-### Analyzing the Bundle Size
+### 5. Toggle Dark Mode
+- Click the moon/sun icon in the top menu bar
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Screenshots
 
-### Making a Progressive Web App
+### Login Screen
+The login screen features Google Drive-inspired design with email and password fields.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### Main Dashboard
+The main view displays files and folders with a sidebar for navigation and a top bar for search and user options.
 
-### Advanced Configuration
+### File Viewer
+Files open in a modal with options to edit (text files), download (images/PDFs), and manage.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Design Decisions
 
-### Deployment
+### Component Architecture
+We followed React best practices by dividing the application into reusable components:
+- **Context Providers** - Theme and Auth contexts for global state
+- **Custom Hooks** - useState and useRef for local state management
+- **React Router** - Single-page application with client-side routing
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### API Communication
+All data is fetched from the server - no hardcoded data:
+- Files and folders come from `/api/files`
+- User authentication via `/api/tokens`
+- All operations (create, update, delete) go through the API
 
-### `npm run build` fails to minify
+### Security
+- JWT tokens stored in localStorage
+- Token attached to all API requests via Authorization header
+- Protected routes redirect unauthenticated users
+- Input validation on both client and server side
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Notes
+- The application requires the Node.js server (Ex3) to be running
+- All file data is stored on the C++ storage server
+- Profile images are stored as base64 in the user data
