@@ -288,10 +288,10 @@ exports.getRecentFiles = (req, res) => {
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
 
-    // Get files user has access to (not trashed)
+    // Get files user has access to (not trashed, not folders)
     const accessibleFiles = allFiles.filter(file => {
         const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return userPermission && !file.trashed;
+        return userPermission && !file.trashed && !file.isDir;
     });
 
     // Sort by lastAccessed (most recent first) and take top 20

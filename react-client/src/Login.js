@@ -4,7 +4,6 @@ import { api } from './api';
 import { AuthContext } from './App';
 
 export default function Login() {
-    // Initialize state from localStorage (if it exists)
     const savedUsername = localStorage.getItem('username') || '';
     const savedPic = localStorage.getItem('profilePic');
     const savedName = localStorage.getItem('displayName');
@@ -12,19 +11,18 @@ export default function Login() {
     const [username, setUsername] = useState(savedUsername);
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
-    
-    const usernameInputRef = useRef(null); // Ref for username
-    const passwordInputRef = useRef(null); // Ref for password
+
+    const usernameRef = useRef(null);
+    const passwordRef = useRef(null);
 
     const { setUser } = useContext(AuthContext);
     const navigate = useNavigate();
 
     useEffect(() => {
-        // If we already have the username, focus the PASSWORD box instead
-        if (savedUsername && passwordInputRef.current) {
-            passwordInputRef.current.focus();
-        } else if (usernameInputRef.current) { // Focus USERNAME box
-            usernameInputRef.current.focus();
+        if (savedUsername && passwordRef.current) {
+            passwordRef.current.focus();
+        } else if (usernameRef.current) {
+            usernameRef.current.focus();
         }
     }, [savedUsername]);
 
@@ -35,14 +33,10 @@ export default function Login() {
             localStorage.setItem('token', token);
             localStorage.setItem('username', username);
 
-            // Fetch the NEW user's details from the server
             const userData = await api.getUser(token);
-
-            // Update localStorage with the NEW user's data
             localStorage.setItem('displayName', userData.name || username);
             localStorage.setItem('profilePic', userData.image || '');
 
-            // Set user state with the NEW user's data
             setUser({
                 username,
                 displayName: userData.name || username,
@@ -55,67 +49,68 @@ export default function Login() {
         }
     };
 
+    const forgetMe = () => {
+        localStorage.removeItem('username');
+        localStorage.removeItem('profilePic');
+        localStorage.removeItem('displayName');
+        window.location.reload();
+    };
+
     return (
-        <div className="container mt-5" style={{ maxWidth: '400px' }}>
+        <div className="container mt-5" style={{ maxWidth: 400 }}>
             <div className="card shadow p-4">
-                
-                {/* Welcome Back Section */}
                 {savedPic && (
                     <div className="text-center mb-3">
-                        <img 
-                            src={savedPic} 
-                            alt="Profile" 
+                        <img
+                            src={savedPic}
+                            alt="Profile"
                             className="rounded-circle border"
-                            style={{ width: '80px', height: '80px', objectFit: 'cover' }}
+                            style={{ width: 80, height: 80, objectFit: 'cover' }}
                         />
                         <h5 className="mt-2">Welcome back, {savedName || username}!</h5>
                     </div>
                 )}
-                
+
                 {!savedPic && <h2 className="text-center mb-4">Login</h2>}
 
                 {error && <div className="alert alert-danger">{error}</div>}
-                
+
                 <form onSubmit={handleSubmit}>
                     <div className="mb-3">
                         <label className="form-label">Username</label>
-                        <input 
-                            ref={usernameInputRef} 
-                            type="text" 
-                            className="form-control" 
-                            value={username} 
-                            onChange={e => setUsername(e.target.value)} 
-                            required 
+                        <input
+                            ref={usernameRef}
+                            type="text"
+                            className="form-control"
+                            value={username}
+                            onChange={e => setUsername(e.target.value)}
+                            required
                         />
                     </div>
                     <div className="mb-3">
                         <label className="form-label">Password</label>
-                        <input 
-                            ref={passwordInputRef} // Attached ref here
-                            type="password" 
-                            className="form-control" 
-                            value={password} 
-                            onChange={e => setPassword(e.target.value)} 
-                            required 
+                        <input
+                            ref={passwordRef}
+                            type="password"
+                            className="form-control"
+                            value={password}
+                            onChange={e => setPassword(e.target.value)}
+                            required
                         />
                     </div>
-                    <button type="submit" className="btn btn-primary w-100">Sign In</button>
+                    <button type="submit" className="btn btn-primary w-100">
+                        Sign In
+                    </button>
                 </form>
-                
+
                 <p className="mt-3 text-center">
                     New here? <Link to="/register">Register</Link>
-                    <br/>
-                    {/* A button to "Forget me" */}
+                    <br />
                     {savedUsername && (
-                        <small 
-                            className="text-muted" 
-                            style={{cursor: 'pointer'}}
-                            onClick={() => {
-                                localStorage.removeItem('username');
-                                localStorage.removeItem('profilePic');
-                                localStorage.removeItem('displayName');
-                                window.location.reload(); // Refresh to clear state
-                            }}
+                        <small
+                            className="text-muted"
+                            style={{ cursor: 'pointer' }}
+                            onClick={forgetMe}
                         >
                             Forget me
                         </small>
