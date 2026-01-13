@@ -24,6 +24,7 @@ export default function Register() {
         picture: ''
     });
     const [preview, setPreview] = useState(null);
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
 
     const emailRef = useRef(null);
@@ -57,7 +58,8 @@ export default function Register() {
     const validate = () => {
         if (!formData.gmail.includes('@')) return "Please enter a valid email";
         if (!formData.name.trim()) return "Please enter your name";
-        if (formData.password.length < 4) return "Password must be at least 4 characters";
+        if (formData.password.length < 8) return "Password must be at least 8 characters";
+        if (!/^[a-zA-Z0-9]+$/.test(formData.password)) return "Password must contain only letters and numbers";
         if (formData.password !== formData.confirmPassword) return "Passwords do not match";
         return null;
     };
@@ -167,10 +169,10 @@ export default function Register() {
                         />
                     </div>
 
-                    <div className="row mb-3">
+                    <div className="row mb-2">
                         <div className="col-6">
                             <input
-                                type="password"
+                                type={showPassword ? 'text' : 'password'}
                                 className={`form-control ${dark ? 'dark-input' : ''}`}
                                 placeholder="Password"
                                 value={formData.password}
@@ -181,7 +183,7 @@ export default function Register() {
                         </div>
                         <div className="col-6">
                             <input
-                                type="password"
+                                type={showPassword ? 'text' : 'password'}
                                 className={`form-control ${dark ? 'dark-input' : ''}`}
                                 placeholder="Confirm"
                                 value={formData.confirmPassword}
@@ -190,6 +192,20 @@ export default function Register() {
                                 style={inputStyle}
                             />
                         </div>
+                    </div>
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                        <small style={{ color: dark ? '#9aa0a6' : '#5f6368', fontSize: 12 }}>
+                            Use 8 or more characters with only letters and numbers
+                        </small>
+                        <label className="d-flex align-items-center" style={{ cursor: 'pointer' }}>
+                            <input
+                                type="checkbox"
+                                checked={showPassword}
+                                onChange={() => setShowPassword(!showPassword)}
+                                style={{ marginRight: 6 }}
+                            />
+                            <span style={{ fontSize: 12, color: dark ? '#9aa0a6' : '#5f6368' }}>Show</span>
+                        </label>
                     </div>
 
                     <div className="mb-4">

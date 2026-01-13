@@ -370,11 +370,13 @@ export default function Home() {
     };
 
     const create = async () => {
-        if (!newName.trim()) return;
+        const isFolder = newModal === 'folder';
+        const defaultName = isFolder ? 'Untitled folder' : 'Untitled document';
+        const finalName = newName.trim() || defaultName;
         try {
             await api.createFile({
-                nameOfFile: newName.trim(),
-                isDir: newModal === 'folder',
+                nameOfFile: finalName,
+                isDir: isFolder,
                 content: '',
                 parentID: path[path.length - 1].id
             });
@@ -620,7 +622,7 @@ export default function Home() {
                     Suggested files
                 </h6>
                 {sugFiles.length === 0 ? (
-                    <p className="text-center text-muted">No recent files</p>
+                    <p className="text-center" style={{ color: dark ? 'white' : 'gray' }}>No recent files</p>
                 ) : (
                     <FileList
                         files={sugFiles}
@@ -728,7 +730,7 @@ export default function Home() {
 
                     {view === 'trash' && files.length > 0 && (
                         <div className="flex center between px-3 pt-2">
-                            <span className="text-muted" style={{ fontSize: 13 }}>
+                            <span style={{ fontSize: 13, color: dark ? 'white' : 'gray' }}>
                                 Items in trash will be deleted after 30 days
                             </span>
                             <button onClick={emptyTrash} className="btn btn-sm btn-outline-danger">

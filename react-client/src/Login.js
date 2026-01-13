@@ -46,6 +46,7 @@ export default function Login() {
 
     const [username, setUsername] = useState(savedUsername);
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
 
     const usernameRef = useRef(null);
@@ -172,10 +173,10 @@ export default function Login() {
                             style={inputStyle}
                         />
                     </div>
-                    <div className="mb-4">
+                    <div className="mb-3">
                         <input
                             ref={passwordRef}
-                            type="password"
+                            type={showPassword ? 'text' : 'password'}
                             className={`form-control ${dark ? 'dark-input' : ''}`}
                             placeholder="Password"
                             value={password}
@@ -183,6 +184,17 @@ export default function Login() {
                             required
                             style={inputStyle}
                         />
+                    </div>
+                    <div className="mb-4">
+                        <label className="d-flex align-items-center" style={{ cursor: 'pointer' }}>
+                            <input
+                                type="checkbox"
+                                checked={showPassword}
+                                onChange={() => setShowPassword(!showPassword)}
+                                style={{ marginRight: 8 }}
+                            />
+                            <span style={{ fontSize: 14, color: dark ? '#9aa0a6' : '#5f6368' }}>Show password</span>
+                        </label>
                     </div>
 
                     <div className="d-flex justify-content-between align-items-center">

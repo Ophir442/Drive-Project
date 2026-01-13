@@ -36,3 +36,9 @@
     transform: rotate(360deg);
   }
 }
+
+/* Elliptical buttons */
+.btn {
+  border-radius: 50px !important;
+  transition: background-color 0.2s ease;
+}

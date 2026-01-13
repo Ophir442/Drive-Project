@@ -98,13 +98,14 @@ function FileRow({
             <td style={{ border: 'none', verticalAlign: 'middle', color: dark ? '#9aa0a6' : 'gray', fontSize: 13 }}>
                 {inTrash
                     ? formatDate(file.trashedAt)
-                    : currentView === 'recent'
-                        ? formatDate(file.lastAccessed, true)
-                        : getOwnerDisplay(file)
+                    : getOwnerDisplay(file)
                 }
             </td>
             <td style={{ border: 'none', verticalAlign: 'middle', color: dark ? '#9aa0a6' : 'gray', fontSize: 13 }}>
-                {file.modifiedAt ? formatDate(file.modifiedAt, true) : '-'}
+                {currentView === 'recent'
+                    ? (file.lastAccessed ? formatDate(file.lastAccessed, true) : '-')
+                    : (file.modifiedAt ? formatDate(file.modifiedAt, true) : '-')
+                }
             </td>
             <td style={{ border: 'none', verticalAlign: 'middle', color: dark ? '#9aa0a6' : 'gray', fontSize: 13 }}>
                 {file.isDir ? '-' : formatFileSize(file.size)}
@@ -296,9 +297,9 @@ export function EmptyState({ currentView, isSearching, theme }) {
     const s = states[currentView] || states.myDrive;
 
     return (
-        <div className="text-center mt-5 text-muted">
+        <div className="text-center mt-5">
             <Icon name={s.icon} size={64} color={dark ? '#9aa0a6' : 'lightgray'} />
-            <p className="mt-2" style={{ color: dark ? '#e8eaed' : 'gray' }}>{s.msg}</p>
+            <p className="mt-2" style={{ color: dark ? 'white' : 'gray' }}>{s.msg}</p>
         </div>
     );
 }
@@ -353,9 +354,9 @@ export default function FileList({
                         {!inTrash && <th style={{ border: 'none', width: 40 }} />}
                         <th style={{ border: 'none', width: inTrash ? '40%' : '30%' }}>Name</th>
                         <th style={{ border: 'none' }}>
-                            {inTrash ? 'Trashed' : currentView === 'recent' ? 'Opened' : 'Owner'}
+                            {inTrash ? 'Trashed' : 'Owner'}
                         </th>
-                        <th style={{ border: 'none' }}>Modified</th>
+                        <th style={{ border: 'none' }}>{currentView === 'recent' ? 'Opened' : 'Modified'}</th>
                         <th style={{ border: 'none' }}>Size</th>
                         <th style={{ border: 'none' }} />
                     </tr>

@@ -1,6 +1,8 @@
 import React, { useState, createContext, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import './App.css';
+import { api } from './api';
 import Login from './Login';
 import Register from './Register';
 import Home from './Home-Components/Home';
@@ -10,6 +12,7 @@ export const AuthContext = createContext();
 
 function App() {
   const [theme, setTheme] = useState('light');
+  const [loading, setLoading] = useState(true);
 
   const [user, setUser] = useState(() => {
     const token = localStorage.getItem('token');
@@ -25,6 +28,35 @@ function App() {
 
   const toggleTheme = () => setTheme(curr => curr === 'light' ? 'dark' : 'light');
 
+  // Verify user exists in database on app load
+  useEffect(() => {
+    const verifyUser = async () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        try {
+          const userData = await api.getUser(token);
+          if (!userData || userData.error) {
+            // User doesn't exist, clear localStorage
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            localStorage.removeItem('displayName');
+            localStorage.removeItem('profilePic');
+            setUser(null);
+          }
+        } catch (err) {
+          // API error, user likely doesn't exist
+          localStorage.removeItem('token');
+          localStorage.removeItem('username');
+          localStorage.removeItem('displayName');
+          localStorage.removeItem('profilePic');
+          setUser(null);
+        }
+      }
+      setLoading(false);
+    };
+    verifyUser();
+  }, []);
+
   useEffect(() => {
     document.body.className = theme === 'light' ? 'bg-light text-dark' : 'bg-dark text-white';
   }, [theme]);
@@ -33,6 +65,17 @@ function App() {
     localStorage.removeItem('token');
     setUser(null);
   };
+
+  // Show loading while verifying user
+  if (loading) {
+    return (
+      <div className={`d-flex justify-content-center align-items-center min-vh-100 ${theme === 'light' ? 'bg-light' : 'bg-dark'}`}>
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <AuthContext.Provider value={{ user, setUser, logout }}>

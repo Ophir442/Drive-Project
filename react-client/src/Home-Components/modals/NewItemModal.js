@@ -113,7 +113,7 @@ export default function NewItemModal({
                 <input
                     type="text"
                     className="form-control"
-                    placeholder="Untitled file"
+                    placeholder="Untitled document"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleSubmit()}
