@@ -67,7 +67,7 @@ exports.createPermission = (req, res) => {
         // Find the user ID from the database
         for (const [id, user] of dataBase.users.entries()) {
             if (user.gmail === email) {
-                PuserID = id;
+                PuserID = String(id); // Ensure consistent string type for user ID
                 break;
             }
         }
@@ -97,10 +97,15 @@ exports.createPermission = (req, res) => {
         return res.status(403).json({ message: 'Access Denied' });
     }
 
-    // check for existing permission
+    // check for existing permission - update if exists
     const existingPerm = permissionModel.getUserPermission(fileID, PuserID);
     if (existingPerm) {
-        return res.status(409).json({ message: 'Conflict' });
+        // Update existing permission instead of returning conflict
+        const updatedPerm = permissionModel.update(fileID, existingPerm.pid, role);
+        if (updatedPerm) {
+            return res.status(200).json(updatedPerm);
+        }
+        return res.status(500).json({ message: 'Failed to update permission' });
     }
 
     try {

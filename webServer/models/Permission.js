@@ -9,8 +9,12 @@ class Permission {
     }
 
     static create(fileID, userID, role) {
+        // Ensure consistent types
+        const numericFileID = typeof fileID === 'string' ? parseInt(fileID) : fileID;
+        const stringUserID = String(userID);
+
         // Check if permissions map for the file exists
-        let filePerms = dataBase.findInPermissions(fileID);
+        let filePerms = dataBase.findInPermissions(numericFileID);
         if (!filePerms) {
             filePerms = new Map();
         }
@@ -18,11 +22,11 @@ class Permission {
         // Create a unique PID
         const pid = dataBase.generatePID();
 
-        const newPerm = new Permission(pid, fileID, userID, role);
+        const newPerm = new Permission(pid, numericFileID, stringUserID, role);
 
         // Save in DB
         filePerms.set(pid, newPerm);
-        dataBase.saveInPermissions(fileID, filePerms);
+        dataBase.saveInPermissions(numericFileID, filePerms);
 
         return newPerm;
     }
@@ -31,7 +35,8 @@ class Permission {
      * Returns all permissions for a specific file as an array
      */
     static getPermissionsByFileID(fileID) {
-        const filePerms = dataBase.findInPermissions(fileID);
+        const numericFileID = typeof fileID === 'string' ? parseInt(fileID) : fileID;
+        const filePerms = dataBase.findInPermissions(numericFileID);
         if (!filePerms) {
             return [];
         }
@@ -42,12 +47,16 @@ class Permission {
     * Returns the permission of a user for a specific file
      */
     static getUserPermission(fileID, userID) {
-        const filePerms = dataBase.findInPermissions(fileID);
+        // Ensure consistent type for fileID lookup (Maps use strict equality)
+        const numericFileID = typeof fileID === 'string' ? parseInt(fileID) : fileID;
+        const filePerms = dataBase.findInPermissions(numericFileID);
         if (!filePerms) {
             return null;
         }
+        // Compare user IDs as strings for consistent matching
+        const searchUserID = String(userID);
         for (const perm of filePerms.values()) {
-            if (String(perm.userID) === String(userID)) {
+            if (String(perm.userID) === searchUserID) {
                 return perm;
             }
         }
@@ -58,15 +67,16 @@ class Permission {
      * Updates the role of an existing permission by permission ID
      */
     static update(fileID, pid, newRole) {
-        const filePerms = dataBase.findInPermissions(fileID); 
+        const numericFileID = typeof fileID === 'string' ? parseInt(fileID) : fileID;
+        const filePerms = dataBase.findInPermissions(numericFileID);
         if (!filePerms || !filePerms.has(pid)) {
             return null;
         }
         const permToUpdate = filePerms.get(pid);
         permToUpdate.role = newRole;
-        
-        dataBase.saveInPermissions(fileID, filePerms); 
-        
+
+        dataBase.saveInPermissions(numericFileID, filePerms);
+
         return permToUpdate;
     }
 
@@ -74,7 +84,8 @@ class Permission {
      * Returns a specific permission by permission ID
      */
     static getPermissionByID(fileID, pid) {
-        const filePerms = dataBase.findInPermissions(fileID);
+        const numericFileID = typeof fileID === 'string' ? parseInt(fileID) : fileID;
+        const filePerms = dataBase.findInPermissions(numericFileID);
         if (!filePerms || !filePerms.has(pid)) {
             return null;
         }
@@ -85,9 +96,12 @@ class Permission {
      * deletes a specific permission
      */
     static delete(fileID, pid) {
-        const filePerms = dataBase.findInPermissions(fileID);
+        // Convert fileID to ensure consistent type lookup
+        const numericFileID = typeof fileID === 'string' ? parseInt(fileID) : fileID;
+        const filePerms = dataBase.findInPermissions(numericFileID);
         if (filePerms && filePerms.has(pid)) {
             filePerms.delete(pid);
+            dataBase.saveInPermissions(numericFileID, filePerms);
             return true;
         }
         return false;
@@ -97,7 +111,8 @@ class Permission {
      * deletes all permissions
      */
     static deleteByFileID(fileID) {
-        return dataBase.deleteFromPermissions(fileID);
+        const numericFileID = typeof fileID === 'string' ? parseInt(fileID) : fileID;
+        return dataBase.deleteFromPermissions(numericFileID);
     }
 }
 

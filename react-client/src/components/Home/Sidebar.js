@@ -1,5 +1,19 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Icon } from './Icon';
+
+const TOTAL_STORAGE = 5 * 1024 * 1024 * 1024; // 5GB in bytes
+
+function formatStorage(bytes) {
+    if (bytes === 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unitIndex = 0;
+    while (size >= 1024 && unitIndex < units.length - 1) {
+        size /= 1024;
+        unitIndex++;
+    }
+    return `${size.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+}
 
 function FolderTree({ folders, files, onNavigate, onOpenFile, dark }) {
     const [open, setOpen] = useState({});
@@ -103,10 +117,21 @@ export default function Sidebar({
 }) {
     const dark = theme === 'dark';
 
+    const usedStorage = useMemo(() => {
+        return allFiles.reduce((total, file) => {
+            if (!file.isDir && file.size) {
+                return total + file.size;
+            }
+            return total;
+        }, 0);
+    }, [allFiles]);
+
+    const storagePercent = Math.min((usedStorage / TOTAL_STORAGE) * 100, 100);
+
     const navItems = [
         { id: 'home', icon: 'home', label: 'Home' },
         { id: 'myDrive', icon: 'cloud', label: 'My Drive', dropdown: true },
-        { id: 'shared', icon: 'people', label: 'Shared' },
+        { id: 'shared', icon: 'people', label: 'Shared with me' },
         { id: 'starred', icon: 'star', label: 'Starred' },
         { id: 'recent', icon: 'schedule', label: 'Recent' },
         { id: 'trash', icon: 'delete', label: 'Trash' }
@@ -142,8 +167,8 @@ export default function Sidebar({
 
                 {showNewMenu && (
                     <div
-                        className={`position-absolute shadow rounded mt-1 ${dark ? 'bg-dark' : 'bg-white'}`}
-                        style={{ width: 200, zIndex: 1000 }}
+                        className={`position-absolute shadow rounded ${dark ? 'bg-dark' : 'bg-white'}`}
+                        style={{ width: 200, zIndex: 1000, top: '100%', marginTop: 4 }}
                     >
                         <div
                             className={`menu-item ${dark ? 'text-white' : ''}`}
@@ -219,6 +244,35 @@ export default function Sidebar({
                     </li>
                 ))}
             </ul>
+
+            <div className="storage-indicator" style={{ marginTop: 'auto', padding: '16px 12px', borderTop: `1px solid ${dark ? '#5f6368' : '#e0e0e0'}` }}>
+                <div className="d-flex align-items-center gap-2 mb-2">
+                    <Icon name="cloud" size={18} color={dark ? '#9aa0a6' : 'gray'} />
+                    <span style={{ fontSize: 13, color: dark ? '#9aa0a6' : 'gray' }}>Storage</span>
+                </div>
+                <div
+                    style={{
+                        width: '100%',
+                        height: 4,
+                        backgroundColor: dark ? '#3c4043' : '#e0e0e0',
+                        borderRadius: 2,
+                        overflow: 'hidden'
+                    }}
+                >
+                    <div
+                        style={{
+                            width: `${storagePercent}%`,
+                            height: '100%',
+                            backgroundColor: storagePercent > 90 ? '#ea4335' : storagePercent > 70 ? '#fbbc05' : '#1a73e8',
+                            borderRadius: 2,
+                            transition: 'width 0.3s ease'
+                        }}
+                    />
+                </div>
+                <div style={{ fontSize: 12, color: dark ? '#9aa0a6' : 'gray', marginTop: 6 }}>
+                    {formatStorage(usedStorage)} of 5 GB used
+                </div>
+            </div>
         </div>
     );
 }

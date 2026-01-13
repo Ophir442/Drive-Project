@@ -1,5 +1,43 @@
 import { Icon } from './Icon';
 
+function formatFileSize(bytes) {
+    if (!bytes || bytes === 0) return '-';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unitIndex = 0;
+    while (size >= 1024 && unitIndex < units.length - 1) {
+        size /= 1024;
+        unitIndex++;
+    }
+    return `${size.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+}
+
+function getFileType(file) {
+    const mimeType = file.mimeType || '';
+    const name = (file.fileName || file.name || '').toLowerCase();
+
+    if (mimeType.startsWith('image/') || /\.(jpg|jpeg|png|gif|bmp|webp|svg)$/.test(name)) {
+        return 'image';
+    }
+    if (mimeType === 'application/pdf' || name.endsWith('.pdf')) {
+        return 'pdf';
+    }
+    if (file.isDir) {
+        return 'folder';
+    }
+    return 'document';
+}
+
+function getFileIcon(file) {
+    const type = getFileType(file);
+    switch (type) {
+        case 'folder': return 'folder';
+        case 'image': return 'image';
+        case 'pdf': return 'picture_as_pdf';
+        default: return 'description';
+    }
+}
+
 function FileRow({
     file,
     index,
@@ -30,7 +68,8 @@ function FileRow({
             className="row-hover pointer"
             style={{
                 background: focused ? 'lightblue' : dragOver ? 'lightcyan' : undefined,
-                outline: focused ? '2px solid dodgerblue' : undefined
+                outline: focused ? '2px solid dodgerblue' : undefined,
+                borderBottom: `1px solid ${dark ? '#3c4043' : '#e0e0e0'}`
             }}
             onClick={onClick}
             onContextMenu={onContextMenu}
@@ -52,20 +91,23 @@ function FileRow({
                     </button>
                 </td>
             )}
-            <td style={{ border: 'none', verticalAlign: 'middle' }}>
-                <Icon name={file.isDir ? 'folder' : 'description'} size={20} color="gray" className="me-2" />
+            <td style={{ border: 'none', verticalAlign: 'middle', color: dark ? 'white' : 'inherit' }}>
+                <Icon name={getFileIcon(file)} size={20} color="gray" className="me-2" />
                 {file.fileName || file.name}
             </td>
-            <td style={{ border: 'none', verticalAlign: 'middle', color: 'gray', fontSize: 13 }}>
+            <td style={{ border: 'none', verticalAlign: 'middle', color: dark ? '#9aa0a6' : 'gray', fontSize: 13 }}>
                 {inTrash
                     ? formatDate(file.trashedAt)
                     : currentView === 'recent'
-                        ? formatDate(file.lastAccessed)
+                        ? formatDate(file.lastAccessed, true)
                         : getOwnerDisplay(file)
                 }
             </td>
-            <td style={{ border: 'none', verticalAlign: 'middle', color: 'gray', fontSize: 13 }}>
-                {file.isDir ? 'Folder' : 'Document'}
+            <td style={{ border: 'none', verticalAlign: 'middle', color: dark ? '#9aa0a6' : 'gray', fontSize: 13 }}>
+                {file.modifiedAt ? formatDate(file.modifiedAt, true) : '-'}
+            </td>
+            <td style={{ border: 'none', verticalAlign: 'middle', color: dark ? '#9aa0a6' : 'gray', fontSize: 13 }}>
+                {file.isDir ? '-' : formatFileSize(file.size)}
             </td>
             <td style={{ border: 'none', verticalAlign: 'middle' }}>
                 <button className="btn btn-sm p-1" onClick={e => { e.stopPropagation(); onContextMenu(e); }}>
@@ -92,13 +134,78 @@ function FileCard({
     onDragLeave,
     onDrop,
     onDragEnd,
-    getOwnerDisplay
+    getOwnerDisplay,
+    formatDate
 }) {
     const id = file.FID || file.id || file._id;
     const focused = focusedIndex === index;
     const dragOver = dragOverFolder === id;
     const dark = theme === 'dark';
     const inTrash = currentView === 'trash';
+    const fileType = getFileType(file);
+
+    const renderPreview = () => {
+        // Show image preview if content is base64 image data
+        if (fileType === 'image' && file.content && file.content.startsWith('data:image')) {
+            return (
+                <div
+                    style={{
+                        width: '100%',
+                        height: 80,
+                        backgroundImage: `url(${file.content})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        borderRadius: 4
+                    }}
+                />
+            );
+        }
+
+        // Show PDF preview with icon and red accent
+        if (fileType === 'pdf') {
+            return (
+                <div
+                    style={{
+                        width: '100%',
+                        height: 80,
+                        background: dark ? '#3d3d3d' : '#f5f5f5',
+                        borderRadius: 4,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}
+                >
+                    <Icon name="picture_as_pdf" size={48} color="#ea4335" />
+                </div>
+            );
+        }
+
+        // Show image icon with blue accent for images without preview
+        if (fileType === 'image') {
+            return (
+                <div
+                    style={{
+                        width: '100%',
+                        height: 80,
+                        background: dark ? '#3d3d3d' : '#f5f5f5',
+                        borderRadius: 4,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}
+                >
+                    <Icon name="image" size={48} color="#4285f4" />
+                </div>
+            );
+        }
+
+        // Default icon for folders and documents
+        return (
+            <div className="flex" style={{ justifyContent: 'center', height: 80, alignItems: 'center' }}>
+                <Icon name={getFileIcon(file)} size={48} color="gray" />
+            </div>
+        );
+    };
 
     return (
         <div className="col-6 col-md-4 col-lg-2">
@@ -140,13 +247,11 @@ function FileCard({
                         </button>
                     </>
                 )}
-                <div className="flex" style={{ justifyContent: 'center' }}>
-                    <Icon name={file.isDir ? 'folder' : 'description'} size={48} color="gray" />
-                </div>
+                {renderPreview()}
                 <small className="truncate d-block mt-2">{file.fileName || file.name}</small>
-                {getOwnerDisplay && (
-                    <small style={{ fontSize: 11, color: 'gray' }}>
-                        {getOwnerDisplay(file)}
+                {file.modifiedAt && (
+                    <small style={{ fontSize: 10, color: dark ? '#9aa0a6' : 'gray' }}>
+                        {formatDate(file.modifiedAt, true)}
                     </small>
                 )}
             </div>
@@ -178,7 +283,8 @@ export function ViewToggle({ viewMode, setViewMode, theme }) {
     );
 }
 
-export function EmptyState({ currentView, isSearching }) {
+export function EmptyState({ currentView, isSearching, theme }) {
+    const dark = theme === 'dark';
     const states = {
         myDrive: { icon: 'folder', msg: 'No files here' },
         shared: { icon: 'people', msg: 'No shared files' },
@@ -191,8 +297,8 @@ export function EmptyState({ currentView, isSearching }) {
 
     return (
         <div className="text-center mt-5 text-muted">
-            <Icon name={s.icon} size={64} color="lightgray" />
-            <p className="mt-2" style={{ color: 'gray' }}>{s.msg}</p>
+            <Icon name={s.icon} size={64} color={dark ? '#9aa0a6' : 'lightgray'} />
+            <p className="mt-2" style={{ color: dark ? '#e8eaed' : 'gray' }}>{s.msg}</p>
         </div>
     );
 }
@@ -243,13 +349,14 @@ export default function FileList({
         return (
             <table className={`table ${theme === 'dark' ? 'table-dark' : ''}`} style={{ '--bs-table-bg': theme === 'dark' ? '#2d2d2d' : undefined }}>
                 <thead>
-                    <tr style={{ color: 'gray', fontSize: 12 }}>
-                        {!inTrash && <th style={{ width: 40, border: 'none' }} />}
-                        <th style={{ width: inTrash ? '60%' : '50%', border: 'none' }}>Name</th>
+                    <tr style={{ color: theme === 'dark' ? '#9aa0a6' : 'gray', fontSize: 12, borderBottom: `1px solid ${theme === 'dark' ? '#3c4043' : '#e0e0e0'}` }}>
+                        {!inTrash && <th style={{ border: 'none', width: 40 }} />}
+                        <th style={{ border: 'none', width: inTrash ? '40%' : '30%' }}>Name</th>
                         <th style={{ border: 'none' }}>
                             {inTrash ? 'Trashed' : currentView === 'recent' ? 'Opened' : 'Owner'}
                         </th>
-                        <th style={{ border: 'none' }}>Type</th>
+                        <th style={{ border: 'none' }}>Modified</th>
+                        <th style={{ border: 'none' }}>Size</th>
                         <th style={{ border: 'none' }} />
                     </tr>
                 </thead>

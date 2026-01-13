@@ -150,6 +150,15 @@ export const api = {
         if (!res.ok) throw new Error('Failed to permanently delete file');
     },
 
+    removeAccess: async (fileId) => {
+        const res = await fetch(`${BASE_URL}/files/${fileId}/access`, {
+            method: 'DELETE',
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to remove access');
+        return res.json();
+    },
+
     emptyTrash: async () => {
         const res = await fetch(`${BASE_URL}/files/trash`, {
             method: 'DELETE',

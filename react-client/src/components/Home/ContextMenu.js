@@ -27,7 +27,8 @@ export default function ContextMenu({
     onMove,
     onDelete,
     onRestore,
-    onPermanentDelete
+    onPermanentDelete,
+    onRemoveAccess
 }) {
     if (!contextMenu) return null;
 
@@ -35,11 +36,27 @@ export default function ContextMenu({
     const owner = isOwner(file);
     const dark = theme === 'dark';
     const inTrash = currentView === 'trash';
+    const isShared = currentView === 'shared' || (!owner && !inTrash);
+
+    // Calculate menu height based on number of items
+    // Each menu item is ~36px, each hr is ~8px
+    let menuHeight;
+    if (inTrash) {
+        menuHeight = 90; // Restore + hr + Delete forever
+    } else if (owner) {
+        menuHeight = 280; // Open + Star + Details + Share + Rename + Move + hr + Trash
+    } else {
+        menuHeight = 170; // Open + Star + Details + hr + Remove (shared files)
+    }
+
+    const openUpward = contextMenu.y + menuHeight > window.innerHeight;
+    const left = Math.min(contextMenu.x, window.innerWidth - 210);
+    const top = openUpward ? contextMenu.y - menuHeight : contextMenu.y;
 
     return (
         <div
             className={`context-menu shadow ${dark ? 'bg-dark' : 'bg-white'}`}
-            style={{ top: contextMenu.y, left: contextMenu.x }}
+            style={{ top: Math.max(0, top), left }}
         >
             {inTrash ? (
                 <>
@@ -105,6 +122,18 @@ export default function ContextMenu({
                                 dark={dark}
                                 danger
                                 onClick={() => onDelete(file)}
+                            />
+                        </>
+                    )}
+                    {isShared && !owner && (
+                        <>
+                            <hr className="my-1 mx-3" />
+                            <MenuItem
+                                icon="remove_circle"
+                                label="Remove"
+                                dark={dark}
+                                danger
+                                onClick={() => onRemoveAccess(file)}
                             />
                         </>
                     )}

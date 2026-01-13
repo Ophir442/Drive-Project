@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Icon, DriveLogo } from './Icon';
+import { DefaultAvatar } from '../../Login';
 
 export default function Header({
     theme,
@@ -13,6 +15,7 @@ export default function Header({
     onGoHome
 }) {
     const dark = theme === 'dark';
+    const [showUserMenu, setShowUserMenu] = useState(false);
 
     return (
         <div className="header flex center">
@@ -49,11 +52,12 @@ export default function Header({
                 )}
             </div>
 
-            <div className="flex center gap" style={{ marginLeft: 70 }}>
+            <div className="flex center gap" style={{ marginLeft: 180 }}>
                 <button
                     onClick={toggleTheme}
                     className="btn btn-sm rounded-circle p-2"
                     style={{ width: 40, height: 40 }}
+                    title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
                 >
                     <Icon
                         name={dark ? 'light_mode' : 'dark_mode'}
@@ -62,20 +66,68 @@ export default function Header({
                     />
                 </button>
 
-                {user?.profilePic && (
-                    <img
-                        src={user.profilePic}
-                        alt=""
-                        className="rounded-circle"
-                        style={{ width: 36, height: 36, objectFit: 'cover' }}
-                    />
-                )}
+                <div className="position-relative">
+                    <button
+                        className="btn btn-sm p-0 rounded-circle"
+                        onClick={() => setShowUserMenu(!showUserMenu)}
+                        style={{ width: 40, height: 40, overflow: 'hidden' }}
+                        title="Account"
+                    >
+                        {user?.profilePic ? (
+                            <img
+                                src={user.profilePic}
+                                alt=""
+                                className="rounded-circle"
+                                style={{ width: 36, height: 36, objectFit: 'cover' }}
+                            />
+                        ) : (
+                            <DefaultAvatar name={user?.displayName || 'U'} size={36} />
+                        )}
+                    </button>
 
-                <b style={{ color: dark ? 'white' : 'black' }}>{user?.displayName}</b>
-
-                <button onClick={logout} className="btn btn-sm btn-outline-danger rounded-pill px-3">
-                    Logout
-                </button>
+                    {showUserMenu && (
+                        <>
+                            <div
+                                className="position-fixed"
+                                style={{ top: 0, left: 0, right: 0, bottom: 0, zIndex: 999 }}
+                                onClick={() => setShowUserMenu(false)}
+                            />
+                            <div
+                                className={`position-absolute shadow rounded py-2 ${dark ? 'bg-dark' : 'bg-white'}`}
+                                style={{ right: 0, top: '100%', marginTop: 8, width: 220, zIndex: 1000 }}
+                            >
+                                <div className="px-3 py-2 text-center" style={{ borderBottom: `1px solid ${dark ? '#444' : '#eee'}` }}>
+                                    {user?.profilePic ? (
+                                        <img
+                                            src={user.profilePic}
+                                            alt=""
+                                            className="rounded-circle mb-2"
+                                            style={{ width: 60, height: 60, objectFit: 'cover' }}
+                                        />
+                                    ) : (
+                                        <div className="d-flex justify-content-center mb-2">
+                                            <DefaultAvatar name={user?.displayName || 'U'} size={60} />
+                                        </div>
+                                    )}
+                                    <div style={{ fontWeight: 500, color: dark ? 'white' : 'black' }}>
+                                        Hi, {user?.displayName || 'User'}!
+                                    </div>
+                                    <small style={{ color: dark ? '#9aa0a6' : 'gray' }}>
+                                        {user?.username || 'user@email.com'}
+                                    </small>
+                                </div>
+                                <button
+                                    className={`btn btn-link text-start w-100 px-3 py-2 flex center gap ${dark ? 'text-white' : 'text-dark'}`}
+                                    style={{ textDecoration: 'none' }}
+                                    onClick={() => { setShowUserMenu(false); logout(); }}
+                                >
+                                    <Icon name="logout" size={20} color={dark ? 'white' : 'gray'} />
+                                    Sign out
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </div>
             </div>
         </div>
     );

@@ -34,7 +34,7 @@ exports.getPermissionsByFileID = (req, res) => {
 // }
 
 exports.createFile = async (req, res) => {
-    const { nameOfFile, isDir, content, parentID } = req.body;
+    const { nameOfFile, isDir, content, parentID, mimeType } = req.body;
     const ownerOfFileID = req.userId;
 
     if (!nameOfFile) {
@@ -42,21 +42,27 @@ exports.createFile = async (req, res) => {
     }
 
     const storageNameOfFile = `${ownerOfFileID}_${Date.now()}_${nameOfFile}`;
-    
+
     try {
         // Encode content to Base64 to preserve newlines and special characters
         const encodedContent = encodeContent(content);
+        // Calculate size from content
+        const size = content ? Buffer.byteLength(content, 'utf8') : 0;
+
         const sendResponse = await WebClient.send('POST ' + storageNameOfFile + ' ' + encodedContent);
-        
+
         if (sendResponse && sendResponse.includes('201')) {
-            const newFile = fileInfo.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID);
+            const newFile = fileInfo.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID, mimeType, size);
             permissionObject.create(newFile.FID, ownerOfFileID, 'edit');
-            // only return relevant info: name, FID, isDir, ownerID
-            res.status(201).json(newFileInfo={
+            // return relevant info including new fields
+            res.status(201).json({
                 FID: newFile.FID,
                 name: newFile.name,
                 isDir: newFile.isDir,
                 ownerID: newFile.ownerID,
+                mimeType: newFile.mimeType,
+                size: newFile.size,
+                createdAt: newFile.createdAt,
             });
         } else {
             res.status(500).json({ message: 'Error storing file in WebClient' });
@@ -83,8 +89,11 @@ exports.updateFile = (req, res) => {
         return res.status(404).json({ message: 'File not found' });
     }
 
+    // Calculate new size if content is being updated
+    const newSize = newContent !== undefined ? Buffer.byteLength(newContent, 'utf8') : null;
+
     // Update fileInfo
-    const updatedFile = fileInfo.update(fileID, newNameOfFile, newParentID);
+    const updatedFile = fileInfo.update(fileID, newNameOfFile, newParentID, newSize);
     if (!updatedFile) {
         return res.status(500).json({ message: 'Internal Server Error' });
     }
@@ -109,6 +118,8 @@ exports.updateFile = (req, res) => {
                     name: updatedFile.name,
                     isDir: updatedFile.isDir,
                     ownerID: updatedFile.ownerID,
+                    size: updatedFile.size,
+                    modifiedAt: updatedFile.modifiedAt,
                 });
             } else {
                 throw new Error('Post failed');
@@ -127,6 +138,7 @@ exports.updateFile = (req, res) => {
             name: updatedFile.name,
             isDir: updatedFile.isDir,
             ownerID: updatedFile.ownerID,
+            modifiedAt: updatedFile.modifiedAt,
         });
     }
 }
@@ -213,7 +225,7 @@ exports.permanentlyDeleteFile = async (req, res) => {
         const deleteResponse = await WebClient.send('DELETE ' + fileToDelete.storageNameOfFile);
 
         if (deleteResponse && deleteResponse.includes('204')) {
-            permissionObject.delete(fileID);
+            permissionObject.deleteByFileID(fileID);
             fileInfo.delete(fileID);
             res.status(204).json({ message: 'Permanently deleted' });
         } else {
@@ -238,7 +250,7 @@ exports.emptyTrash = async (req, res) => {
     try {
         for (const file of trashedFiles) {
             await WebClient.send('DELETE ' + file.storageNameOfFile);
-            permissionObject.delete(file.FID);
+            permissionObject.deleteByFileID(file.FID);
             fileInfo.delete(file.FID);
         }
         res.status(200).json({ message: 'Trash emptied', count: trashedFiles.length });
@@ -299,16 +311,24 @@ exports.getRecentFiles = (req, res) => {
         .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
         .slice(0, 20);
 
-    const responseData = recentFiles.map(file => ({
-        FID: file.FID,
-        name: file.name,
-        isDir: file.isDir,
-        ownerID: file.ownerID,
-        ownerName: getOwnerName(file.ownerID),
-        parentID: file.parentID || '',
-        starred: file.isStarredBy ? file.isStarredBy(userID) : false,
-        lastAccessed: file.lastAccessed,
-    }));
+    const responseData = recentFiles.map(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return {
+            FID: file.FID,
+            name: file.name,
+            isDir: file.isDir,
+            ownerID: file.ownerID,
+            ownerName: getOwnerName(file.ownerID),
+            parentID: file.parentID || '',
+            starred: file.isStarredBy ? file.isStarredBy(userID) : false,
+            lastAccessed: file.lastAccessed,
+            mimeType: file.mimeType,
+            size: file.size || 0,
+            createdAt: file.createdAt,
+            modifiedAt: file.modifiedAt,
+            role: userPermission ? userPermission.role : null,
+        };
+    });
 
     res.status(200).json(responseData);
 }
@@ -321,16 +341,25 @@ exports.getAllFiles = (req, res) => {
         const userPermission = permissionObject.getUserPermission(file.FID, userID);
         return userPermission !== null && !file.trashed;
     });
-    // only return necessary info: name, FID, isDir, ownerID, ownerName, starred, parentID
-    const permittedFilesInfo = permittedFiles.map(file => ({
-        FID: file.FID,
-        name: file.name,
-        isDir: file.isDir,
-        ownerID: file.ownerID,
-        ownerName: getOwnerName(file.ownerID),
-        parentID: file.parentID || '',
-        starred: file.isStarredBy ? file.isStarredBy(userID) : false,
-    }));
+    // return file info including new fields and user's permission role
+    const permittedFilesInfo = permittedFiles.map(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return {
+            FID: file.FID,
+            name: file.name,
+            isDir: file.isDir,
+            ownerID: file.ownerID,
+            ownerName: getOwnerName(file.ownerID),
+            parentID: file.parentID || '',
+            starred: file.isStarredBy ? file.isStarredBy(userID) : false,
+            mimeType: file.mimeType,
+            size: file.size || 0,
+            createdAt: file.createdAt,
+            modifiedAt: file.modifiedAt,
+            lastAccessed: file.lastAccessed,
+            role: userPermission ? userPermission.role : null,
+        };
+    });
     res.status(200).json(permittedFilesInfo);
 }
 
@@ -345,15 +374,24 @@ exports.getSharedFiles = (req, res) => {
         return isNotMine && userPermission && !file.trashed;
     });
 
-    const responseData = sharedFiles.map(file => ({
-        FID: file.FID,
-        name: file.name,
-        isDir: file.isDir,
-        ownerID: file.ownerID,
-        ownerName: getOwnerName(file.ownerID),
-        parentID: file.parentID || '',
-        starred: file.isStarredBy ? file.isStarredBy(userID) : false,
-    }));
+    const responseData = sharedFiles.map(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return {
+            FID: file.FID,
+            name: file.name,
+            isDir: file.isDir,
+            ownerID: file.ownerID,
+            ownerName: getOwnerName(file.ownerID),
+            parentID: file.parentID || '',
+            starred: file.isStarredBy ? file.isStarredBy(userID) : false,
+            mimeType: file.mimeType,
+            size: file.size || 0,
+            createdAt: file.createdAt,
+            modifiedAt: file.modifiedAt,
+            lastAccessed: file.lastAccessed,
+            role: userPermission ? userPermission.role : null,
+        };
+    });
 
     res.status(200).json(responseData);
 };
@@ -388,15 +426,49 @@ exports.getStarredFiles = (req, res) => {
         return userPermission && file.isStarredBy && file.isStarredBy(userID) && !file.trashed;
     });
 
-    const responseData = starredFiles.map(file => ({
-        FID: file.FID,
-        name: file.name,
-        isDir: file.isDir,
-        ownerID: file.ownerID,
-        ownerName: getOwnerName(file.ownerID),
-        parentID: file.parentID || '',
-        starred: true,
-    }));
+    const responseData = starredFiles.map(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return {
+            FID: file.FID,
+            name: file.name,
+            isDir: file.isDir,
+            ownerID: file.ownerID,
+            ownerName: getOwnerName(file.ownerID),
+            parentID: file.parentID || '',
+            starred: true,
+            mimeType: file.mimeType,
+            size: file.size || 0,
+            createdAt: file.createdAt,
+            modifiedAt: file.modifiedAt,
+            lastAccessed: file.lastAccessed,
+            role: userPermission ? userPermission.role : null,
+        };
+    });
 
     res.status(200).json(responseData);
+};
+
+// Remove user's own access to a shared file
+exports.removeAccess = (req, res) => {
+    const fileID = parseInt(req.params.id);
+    const userID = req.userId;
+
+    const file = dataBase.findInFiles(fileID);
+    if (!file) {
+        return res.status(404).json({ message: 'File not found' });
+    }
+
+    // Can't remove access if you're the owner
+    if (String(file.ownerID) === String(userID)) {
+        return res.status(400).json({ message: 'Cannot remove access from your own file' });
+    }
+
+    // Find and delete user's permission
+    const userPermission = permissionObject.getUserPermission(fileID, userID);
+    if (!userPermission) {
+        return res.status(404).json({ message: 'No access to remove' });
+    }
+
+    permissionObject.delete(fileID, userPermission.pid);
+    res.status(200).json({ message: 'Access removed' });
 };

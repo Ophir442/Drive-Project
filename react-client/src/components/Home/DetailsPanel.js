@@ -1,5 +1,47 @@
 import { Icon } from './Icon';
 
+function formatFileSize(bytes) {
+    if (!bytes || bytes === 0) return '-';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unitIndex = 0;
+    while (size >= 1024 && unitIndex < units.length - 1) {
+        size /= 1024;
+        unitIndex++;
+    }
+    return `${size.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+}
+
+function formatDateTime(timestamp) {
+    if (!timestamp) return '-';
+    const date = new Date(timestamp);
+    return date.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+function getFileIcon(file) {
+    if (file.isDir) return 'folder';
+    const mimeType = file.mimeType || '';
+    const name = (file.fileName || file.name || '').toLowerCase();
+    if (mimeType.startsWith('image/') || /\.(jpg|jpeg|png|gif|bmp|webp|svg)$/.test(name)) return 'image';
+    if (mimeType === 'application/pdf' || name.endsWith('.pdf')) return 'picture_as_pdf';
+    return 'description';
+}
+
+function getFileType(file) {
+    if (file.isDir) return 'Folder';
+    const mimeType = file.mimeType || '';
+    const name = (file.fileName || file.name || '').toLowerCase();
+    if (mimeType.startsWith('image/') || /\.(jpg|jpeg|png|gif|bmp|webp|svg)$/.test(name)) return 'Image';
+    if (mimeType === 'application/pdf' || name.endsWith('.pdf')) return 'PDF';
+    return 'Document';
+}
+
 export default function DetailsPanel({
     file,
     onClose,
@@ -11,7 +53,7 @@ export default function DetailsPanel({
     if (!file) return null;
 
     const dark = theme === 'dark';
-    const icon = file.isDir ? 'folder' : 'description';
+    const icon = getFileIcon(file);
     const name = file.name || file.fileName;
 
     return (
@@ -33,22 +75,27 @@ export default function DetailsPanel({
 
                 <div className="p-3">
                     <h6 style={{ fontSize: 12, color: 'gray' }}>File details</h6>
-                    <Info label="Type" value={file.isDir ? 'Folder' : 'Document'} dark={dark} />
-                    <Info label="Owner" value={getOwnerDisplay(file)} dark={dark} />
-                    {file.lastAccessed && (
-                        <Info label="Last opened" value={formatDate(file.lastAccessed)} dark={dark} />
+                    <Info label="Type" value={getFileType(file)} dark={dark} />
+                    {!file.isDir && (
+                        <Info label="Size" value={formatFileSize(file.size)} dark={dark} />
                     )}
+                    <Info label="Owner" value={getOwnerDisplay(file)} dark={dark} />
                     <Info label="Location" value={getFolderName(file.parentID)} dark={dark} />
                     <Info label="Starred" value={file.starred ? 'Yes' : 'No'} dark={dark} />
+
+                    <h6 style={{ fontSize: 12, color: 'gray', marginTop: 16 }}>Activity</h6>
+                    {file.createdAt && (
+                        <Info label="Created" value={formatDateTime(file.createdAt)} dark={dark} />
+                    )}
+                    {file.modifiedAt && (
+                        <Info label="Modified" value={formatDateTime(file.modifiedAt)} dark={dark} />
+                    )}
+                    {file.lastAccessed && (
+                        <Info label="Opened" value={formatDateTime(file.lastAccessed)} dark={dark} />
+                    )}
                 </div>
             </div>
 
-            <div
-                className="p-2 small"
-                style={{ fontSize: 9, background: dark ? '#3d3d3d' : 'whitesmoke', color: 'gray', borderTop: `1px solid ${dark ? 'gray' : 'lightgray'}` }}
-            >
-                <b>Keys:</b> Arrows | Enter | Del | F2 | Esc
-            </div>
         </div>
     );
 }

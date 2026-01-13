@@ -71,7 +71,19 @@ export default function Home() {
         return found?.name || 'My Drive';
     };
 
-    const fmtDate = (ts) => ts ? new Date(ts).toLocaleDateString() : '';
+    const fmtDate = (ts, includeTime = false) => {
+        if (!ts) return '';
+        const date = new Date(ts);
+        if (includeTime) {
+            return date.toLocaleString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        return date.toLocaleDateString();
+    };
 
     const load = useCallback(async () => {
         try {
@@ -90,7 +102,15 @@ export default function Home() {
                 const all = await api.getFiles();
                 setAllFiles(all);
                 const pid = path[path.length - 1].id;
-                data = all.filter(f => (f.parentID || '') === pid);
+                // For root (pid=''), match files with parentID of '', '/', or falsy
+                const isRoot = pid === '';
+                data = all.filter(f => {
+                    const fPid = f.parentID || '';
+                    if (isRoot) {
+                        return fPid === '' || fPid === '/';
+                    }
+                    return String(fPid) === String(pid);
+                });
                 setAllFolders(all.filter(f => f.isDir));
             }
             else if (view === 'shared') data = await api.getSharedFiles();
@@ -121,6 +141,28 @@ export default function Home() {
     useEffect(() => {
         const key = (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            // ESC closes any open modal/panel first
+            if (e.key === 'Escape') {
+                if (openFile) {
+                    closeFile();
+                } else if (newModal) {
+                    setNewModal(null);
+                } else if (shareModal) {
+                    setShareModal(null);
+                } else if (moveModal) {
+                    setMoveModal(null);
+                } else if (renameModal) {
+                    setRenameModal(null);
+                } else if (detailsFile) {
+                    setDetailsFile(null);
+                } else {
+                    setFocused(-1);
+                }
+                return;
+            }
+
+            // Other shortcuts only work when no modal is open
             if (newModal || shareModal || moveModal || renameModal || openFile) return;
 
             const f = files[focused];
@@ -149,15 +191,11 @@ export default function Home() {
                 e.preventDefault();
                 openDetails(f);
             }
-            else if (e.key === 'Escape') {
-                setFocused(-1);
-                setDetailsFile(null);
-            }
         };
         window.addEventListener('keydown', key);
         return () => window.removeEventListener('keydown', key);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [files, focused, newModal, shareModal, moveModal, renameModal, openFile]);
+    }, [files, focused, newModal, shareModal, moveModal, renameModal, openFile, detailsFile]);
 
     const search = async (e) => {
         if (e.key !== 'Enter' || !query.trim()) return;
@@ -222,7 +260,16 @@ export default function Home() {
         if (file.isDir) return;
 
         const fileId = getId(file);
-        const updatedFile = { ...file, lastAccessed: Date.now() };
+        const now = Date.now();
+        const updatedFile = { ...file, lastAccessed: now };
+
+        // Update file in all states with new lastAccessed
+        const updateFileAccessed = (f) => {
+            if (getId(f) === fileId) {
+                return { ...f, lastAccessed: now };
+            }
+            return f;
+        };
 
         // Update sugFiles - move to front or add
         setSugFiles(prev => {
@@ -236,6 +283,17 @@ export default function Home() {
                 const filtered = prev.filter(f => getId(f) !== fileId);
                 return [updatedFile, ...filtered].slice(0, 20);
             });
+        } else {
+            // Update lastAccessed in current files list
+            setFiles(prev => prev.map(updateFileAccessed));
+        }
+
+        // Update in allFiles
+        setAllFiles(prev => prev.map(updateFileAccessed));
+
+        // Update detailsFile if it's the same file
+        if (detailsFile && getId(detailsFile) === fileId) {
+            setDetailsFile(prev => prev ? { ...prev, lastAccessed: now } : prev);
         }
     };
 
@@ -260,13 +318,15 @@ export default function Home() {
             }
             return;
         }
-        setOpenFile(f);
+        const now = Date.now();
+        const fileWithAccess = { ...f, lastAccessed: now };
+        setOpenFile(fileWithAccess);
         setLoading(true);
         setEditing(false);
         try {
             const data = await api.getFileContent(getId(f));
             setContent(data.content || '');
-            updateRecentFiles(f);
+            updateRecentFiles(fileWithAccess);
         } catch (e) {
             setContent('Error loading');
         }
@@ -277,7 +337,30 @@ export default function Home() {
         if (!openFile) return;
         setLoading(true);
         try {
-            await api.updateFile(getId(openFile), { newContent: content });
+            const result = await api.updateFile(getId(openFile), { newContent: content });
+            const fileId = getId(openFile);
+            const now = Date.now();
+
+            // Update file in all states with new modifiedAt and size
+            const updateFileData = (f) => {
+                if (getId(f) === fileId) {
+                    return {
+                        ...f,
+                        modifiedAt: result.modifiedAt || now,
+                        size: result.size || f.size
+                    };
+                }
+                return f;
+            };
+
+            setFiles(prev => prev.map(updateFileData));
+            setSugFiles(prev => prev.map(updateFileData));
+            setAllFiles(prev => prev.map(updateFileData));
+            setOpenFile(prev => prev ? updateFileData(prev) : prev);
+            if (detailsFile && getId(detailsFile) === fileId) {
+                setDetailsFile(prev => prev ? updateFileData(prev) : prev);
+            }
+
             setEditing(false);
             alert('Saved!');
         } catch (e) {
@@ -300,6 +383,21 @@ export default function Home() {
             load();
         } catch (e) {
             alert('Create failed');
+        }
+    };
+
+    const uploadFile = async (fileName, base64Content, mimeType) => {
+        try {
+            await api.createFile({
+                nameOfFile: fileName,
+                isDir: false,
+                content: base64Content,
+                parentID: path[path.length - 1].id,
+                mimeType: mimeType
+            });
+            load();
+        } catch (e) {
+            alert('Upload failed');
         }
     };
 
@@ -332,6 +430,17 @@ export default function Home() {
             setMenu(null);
         } catch (e) {
             alert('Delete failed');
+        }
+    };
+
+    const removeAccess = async (f) => {
+        if (!window.confirm(`Remove "${f.name || f.fileName}" from your shared files?`)) return;
+        try {
+            await api.removeAccess(getId(f));
+            load();
+            setMenu(null);
+        } catch (e) {
+            alert('Failed to remove access');
         }
     };
 
@@ -378,7 +487,9 @@ export default function Home() {
     const move = async () => {
         if (!moveModal) return;
         try {
-            await api.updateFile(getId(moveModal), { newParentID: moveTarget });
+            // Use '/' for root (My Drive) to match how files are created
+            const targetParentID = moveTarget === '' ? '/' : moveTarget;
+            await api.updateFile(getId(moveModal), { newParentID: targetParentID });
             setMoveModal(null);
             load();
         } catch (e) {
@@ -450,9 +561,7 @@ export default function Home() {
 
     const ctxMenu = (e, f) => {
         e.preventDefault();
-        const x = Math.min(e.pageX, window.innerWidth - 210);
-        const y = Math.min(e.pageY, window.innerHeight - 260);
-        setMenu({ x, y, file: f });
+        setMenu({ x: e.clientX, y: e.clientY, file: f });
     };
 
     const closeFile = () => {
@@ -558,54 +667,73 @@ export default function Home() {
                 />
 
                 <div className="main grow flex col hidden" style={{ background: dark ? '#2d2d2d' : 'white' }}>
-                    {view === 'myDrive' && path.length > 1 && (
-                        <div className="flex center gap-sm px-3 pt-3" style={{ fontSize: 14 }}>
-                            {path.map((f, i) => (
-                                <span key={f.id || 'root'} className="flex center">
-                                    {i > 0 && <span className="mx-1 text-muted">›</span>}
-                                    <span
-                                        className="crumb"
-                                        onClick={() => setPath(path.slice(0, i + 1))}
-                                        style={{
-                                            color: i === path.length - 1 ? (dark ? 'white' : 'black') : 'gray',
-                                            fontWeight: i === path.length - 1 ? 500 : 'normal'
-                                        }}
-                                    >
-                                        {f.name}
-                                    </span>
-                                </span>
-                            ))}
+                    {/* Page titles and headers */}
+                    {view !== 'home' && (
+                        <div className="flex center between px-3 pt-3">
+                            <div>
+                                {view === 'myDrive' && (
+                                    path.length > 1 ? (
+                                        <div className="flex center gap-sm" style={{ fontSize: 14 }}>
+                                            {path.map((f, i) => (
+                                                <span key={f.id || 'root'} className="flex center">
+                                                    {i > 0 && <span className="mx-1 text-muted">›</span>}
+                                                    <span
+                                                        className="crumb"
+                                                        onClick={() => setPath(path.slice(0, i + 1))}
+                                                        style={{
+                                                            color: i === path.length - 1 ? (dark ? 'white' : 'black') : 'gray',
+                                                            fontWeight: i === path.length - 1 ? 500 : 'normal'
+                                                        }}
+                                                    >
+                                                        {f.name}
+                                                    </span>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <h5 style={{ margin: 0, fontWeight: 400, color: dark ? 'white' : 'black' }}>
+                                            My Drive
+                                        </h5>
+                                    )
+                                )}
+                                {view === 'shared' && (
+                                    <h5 style={{ margin: 0, fontWeight: 400, color: dark ? 'white' : 'black' }}>
+                                        Shared with me
+                                    </h5>
+                                )}
+                                {view === 'starred' && (
+                                    <h5 style={{ margin: 0, fontWeight: 400, color: dark ? 'white' : 'black' }}>
+                                        Starred
+                                    </h5>
+                                )}
+                                {view === 'recent' && (
+                                    <h5 style={{ margin: 0, fontWeight: 400, color: dark ? 'white' : 'black' }}>
+                                        Recent
+                                    </h5>
+                                )}
+                                {view === 'trash' && (
+                                    <h5 style={{ margin: 0, fontWeight: 400, color: dark ? 'white' : 'black' }}>
+                                        Trash
+                                    </h5>
+                                )}
+                                {view === 'search' && (
+                                    <h5 style={{ margin: 0, fontWeight: 400, color: dark ? 'white' : 'black' }}>
+                                        {searching ? 'Searching...' : `Results for "${query}"`}
+                                    </h5>
+                                )}
+                            </div>
+                            <ViewToggle viewMode={viewMode} setViewMode={setViewMode} theme={theme} />
                         </div>
                     )}
 
                     {view === 'trash' && files.length > 0 && (
-                        <div className="flex center between px-3 pt-3">
-                            <span className="text-muted" style={{ fontSize: 14 }}>
-                                Items deleted after 30 days
+                        <div className="flex center between px-3 pt-2">
+                            <span className="text-muted" style={{ fontSize: 13 }}>
+                                Items in trash will be deleted after 30 days
                             </span>
                             <button onClick={emptyTrash} className="btn btn-sm btn-outline-danger">
-                                Empty
+                                Empty trash
                             </button>
-                        </div>
-                    )}
-
-                    {view === 'search' && (
-                        <div className="px-3 pt-3">
-                            <h6 style={{ color: 'gray' }}>
-                                {searching ? 'Searching...' : `Results for "${query}"`}
-                            </h6>
-                        </div>
-                    )}
-
-                    {view === 'recent' && (
-                        <div className="px-3 pt-3">
-                            <h6 style={{ color: 'gray' }}>Recent files</h6>
-                        </div>
-                    )}
-
-                    {view !== 'home' && (
-                        <div className="p-3 flex" style={{ justifyContent: 'flex-end' }}>
-                            <ViewToggle viewMode={viewMode} setViewMode={setViewMode} theme={theme} />
                         </div>
                     )}
 
@@ -649,6 +777,7 @@ export default function Home() {
                 onDelete={trash}
                 onRestore={restore}
                 onPermanentDelete={permDelete}
+                onRemoveAccess={removeAccess}
             />
 
             <NewItemModal
@@ -658,6 +787,7 @@ export default function Home() {
                 setName={setNewName}
                 onClose={() => setNewModal(null)}
                 onCreate={create}
+                onUpload={uploadFile}
             />
 
             <FileModal
@@ -667,7 +797,7 @@ export default function Home() {
                 isEditing={editing}
                 setIsEditing={setEditing}
                 isLoading={loading}
-                isOwner={openFile && isOwner(openFile)}
+                canEdit={openFile && (isOwner(openFile) || openFile.role?.toLowerCase() === 'edit')}
                 theme={theme}
                 onClose={closeFile}
                 onSave={save}

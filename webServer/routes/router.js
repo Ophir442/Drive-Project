@@ -43,6 +43,7 @@ router.delete('/files/trash', FolderController.emptyTrash);
 router.post('/files/:id/star', FolderController.toggleStar);
 router.post('/files/:id/restore', FolderController.restoreFile);
 router.delete('/files/:id/permanent', FolderController.permanentlyDeleteFile);
+router.delete('/files/:id/access', FolderController.removeAccess);
 
 // actions on specific file by ID
 router.route('/files/:id')

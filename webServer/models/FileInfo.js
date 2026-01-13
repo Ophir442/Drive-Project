@@ -2,7 +2,7 @@ const dataBase = require('./DataBase')
 
 class FileInfo {
 
-    constructor(fileID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/') {
+    constructor(fileID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/', mimeType = null, size = 0) {
         this.FID = fileID;
         this.name = nameOfFile;
         this.ownerID = ownerOfFileID;
@@ -14,6 +14,9 @@ class FileInfo {
         this.trashedAt = null; // Timestamp when trashed
         this.lastAccessed = Date.now(); // Track last access time
         this.createdAt = Date.now(); // Track creation time
+        this.modifiedAt = Date.now(); // Track last modification time
+        this.mimeType = mimeType; // File MIME type (e.g., 'image/png', 'application/pdf')
+        this.size = size; // File size in bytes
     }
 
     updateLastAccessed() {
@@ -45,22 +48,26 @@ class FileInfo {
         }
     }
 
-    static create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/') {
+    static create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/', mimeType = null, size = 0) {
         const fileID = dataBase.generateFID();
-        const newFileInfo = new FileInfo(fileID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID);
+        const newFileInfo = new FileInfo(fileID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID, mimeType, size);
         dataBase.saveInFiles(fileID, newFileInfo);
         return newFileInfo;
     }
     
-    static update(fileID, newNameOfFile, newParentID) {
+    static update(fileID, newNameOfFile, newParentID, newSize = null) {
         const fileToUpdate = dataBase.findInFiles(fileID);
         if (fileToUpdate) {
             if (newNameOfFile) {
                 fileToUpdate.name = newNameOfFile;
             }
-            if (newParentID) {
+            if (newParentID !== undefined) {
                 fileToUpdate.parentID = newParentID;
             }
+            if (newSize !== null) {
+                fileToUpdate.size = newSize;
+            }
+            fileToUpdate.modifiedAt = Date.now();
             dataBase.saveInFiles(fileID, fileToUpdate);
             return fileToUpdate;
         }

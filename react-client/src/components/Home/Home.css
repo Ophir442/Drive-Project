@@ -54,4 +54,4 @@
 
 .header { padding: 8px 16px; }
 .main { border-radius: 16px; margin-left: 8px; }
-.sidebar { width: 220px; padding: 16px; overflow-y: auto; }
+.sidebar { width: 220px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; }
