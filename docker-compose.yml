@@ -67,6 +67,19 @@ services:
     # Run "node app.js" (from package.json)
     command: ["node", "app.js"]
 
+  frontend:
+    build:
+      context: ./react-client
+      dockerfile: Dockerfile.react
+    image: drive-frontend
+    container_name: drive_frontend_container
+    depends_on:
+      - web-server
+    ports:
+    - "3001:3001"
+    # Run "npm start" (from package.json)
+    command: ["npm", "start"]
+
   # Tests
   tests:
     build: .
