@@ -180,5 +180,14 @@ export const api = {
             console.error("Share Error:", errorData);
             throw new Error(errorData.message || 'Failed to share file');
         }
+    },
+
+    copyFile: async (fileId) => {
+        const res = await fetch(`${BASE_URL}/files/${fileId}/copy`, {
+            method: 'POST',
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to copy file');
+        return res.json();
     }
 };

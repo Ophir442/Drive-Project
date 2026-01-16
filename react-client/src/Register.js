@@ -2,7 +2,6 @@ import React, { useState, useContext, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from './api';
 import { AuthContext, ThemeContext } from './App';
-import { DefaultAvatar } from './Login';
 
 function GoogleLogo({ size = 48 }) {
     return (
@@ -59,8 +58,8 @@ export default function Register() {
         if (!formData.gmail.includes('@')) return "Please enter a valid email";
         if (!formData.name.trim()) return "Please enter your name";
         if (formData.password.length < 8) return "Password must be at least 8 characters";
-        if (!/^[a-zA-Z0-9]+$/.test(formData.password)) return "Password must contain only letters and numbers";
         if (formData.password !== formData.confirmPassword) return "Passwords do not match";
+        if (!formData.picture) return "Please upload a profile picture";
         return null;
     };
 
@@ -195,7 +194,7 @@ export default function Register() {
                     </div>
                     <div className="d-flex justify-content-between align-items-center mb-3">
                         <small style={{ color: dark ? '#9aa0a6' : '#5f6368', fontSize: 12 }}>
-                            Use 8 or more characters with only letters and numbers
+                            Use 8 or more characters
                         </small>
                         <label className="d-flex align-items-center" style={{ cursor: 'pointer' }}>
                             <input
@@ -210,10 +209,10 @@ export default function Register() {
 
                     <div className="mb-4">
                         <label style={{ color: dark ? '#9aa0a6' : '#5f6368', fontSize: 14, marginBottom: 8, display: 'block' }}>
-                            Profile picture (optional)
+                            Profile picture
                         </label>
                         <div className="d-flex align-items-center gap-3">
-                            {preview ? (
+                            {preview && (
                                 <img
                                     src={preview}
                                     alt="Preview"
@@ -224,8 +223,6 @@ export default function Register() {
                                         borderRadius: '50%'
                                     }}
                                 />
-                            ) : (
-                                <DefaultAvatar name={formData.name || 'U'} size={60} />
                             )}
                             <div>
                                 <input
@@ -258,9 +255,6 @@ export default function Register() {
                                 )}
                             </div>
                         </div>
-                        <small style={{ color: dark ? '#9aa0a6' : '#5f6368', fontSize: 12 }}>
-                            If no picture is uploaded, your initial will be used
-                        </small>
                     </div>
 
                     <div className="d-flex justify-content-between align-items-center">

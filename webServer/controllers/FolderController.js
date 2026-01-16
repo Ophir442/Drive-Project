@@ -485,3 +485,105 @@ exports.removeAccess = (req, res) => {
     permissionObject.delete(fileID, userPermission.pid);
     res.status(200).json({ message: 'Access removed' });
 };
+
+// Copy a file - creates a new file owned by the current user
+exports.copyFile = async (req, res) => {
+    const fileID = parseInt(req.params.id);
+    const userID = req.userId;
+
+    // Check if user has permission to view the file
+    const userPermission = permissionObject.getUserPermission(fileID, userID);
+    if (!userPermission) {
+        return res.status(403).json({ message: 'Forbidden: You do not have permission to copy this file' });
+    }
+
+    const originalFile = dataBase.findInFiles(fileID);
+    if (!originalFile) {
+        return res.status(404).json({ message: 'File not found' });
+    }
+
+    // Cannot copy directories
+    if (originalFile.isDir) {
+        return res.status(400).json({ message: 'Cannot copy directories' });
+    }
+
+    try {
+        // Get the original file content
+        const fileContentResponse = await WebClient.send('GET ' + originalFile.storageNameOfFile);
+
+        if (!fileContentResponse || !fileContentResponse.includes("200")) {
+            return res.status(500).json({ message: 'Error retrieving original file content' });
+        }
+
+        // Extract encoded content
+        const lines = fileContentResponse.split(/\r?\n|\r/);
+        const encodedContent = lines.slice(1).join('');
+
+        // Create copy name like Google Drive: "filename (1)", "filename (2)", etc.
+        const baseName = originalFile.name;
+        const allFiles = dataBase.getAllFiles();
+
+        // Find existing copies to determine the next number
+        let copyNumber = 1;
+        const nameWithoutExt = baseName.includes('.')
+            ? baseName.substring(0, baseName.lastIndexOf('.'))
+            : baseName;
+        const ext = baseName.includes('.')
+            ? baseName.substring(baseName.lastIndexOf('.'))
+            : '';
+
+        // Check for existing copies with pattern "name (n).ext"
+        const copyPattern = new RegExp(`^${nameWithoutExt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\((\\d+)\\)${ext.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+        allFiles.forEach(f => {
+            if (String(f.ownerID) === String(userID)) {
+                const match = f.name.match(copyPattern);
+                if (match) {
+                    const num = parseInt(match[1]);
+                    if (num >= copyNumber) copyNumber = num + 1;
+                }
+                // Also check if the base name itself exists
+                if (f.name === baseName) {
+                    copyNumber = Math.max(copyNumber, 1);
+                }
+            }
+        });
+
+        const copyName = `${nameWithoutExt} (${copyNumber})${ext}`;
+        const sanitizedName = sanitizeForStorage(copyName);
+        const storageNameOfFile = `${userID}_${Date.now()}_${sanitizedName}`;
+
+        // Store the copy in WebClient
+        const sendResponse = await WebClient.send('POST ' + storageNameOfFile + ' ' + encodedContent);
+
+        if (sendResponse && sendResponse.includes('201')) {
+            // Create new file record with current user as owner
+            const newFile = fileInfo.create(
+                copyName,
+                storageNameOfFile,
+                userID,
+                false,
+                '/', // Copy goes to root
+                originalFile.mimeType,
+                originalFile.size
+            );
+
+            // Give the new owner edit permission
+            permissionObject.create(newFile.FID, userID, 'edit');
+
+            res.status(201).json({
+                FID: newFile.FID,
+                name: newFile.name,
+                isDir: newFile.isDir,
+                ownerID: newFile.ownerID,
+                mimeType: newFile.mimeType,
+                size: newFile.size,
+                createdAt: newFile.createdAt,
+            });
+        } else {
+            res.status(500).json({ message: 'Error storing copied file' });
+        }
+    } catch (error) {
+        console.error("WebClient Error:", error);
+        res.status(500).json({ message: 'Internal Server Error' });
+    }
+};

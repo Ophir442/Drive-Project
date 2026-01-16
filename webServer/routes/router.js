@@ -42,6 +42,7 @@ router.get('/files/trash', FolderController.getTrashedFiles);
 router.delete('/files/trash', FolderController.emptyTrash);
 router.post('/files/:id/star', FolderController.toggleStar);
 router.post('/files/:id/restore', FolderController.restoreFile);
+router.post('/files/:id/copy', FolderController.copyFile);
 router.delete('/files/:id/permanent', FolderController.permanentlyDeleteFile);
 router.delete('/files/:id/access', FolderController.removeAccess);
 

@@ -456,6 +456,16 @@ export default function Home() {
         }
     };
 
+    const copyFile = async (f) => {
+        try {
+            await api.copyFile(getId(f));
+            alert('File copied to My Drive');
+            load();
+        } catch (e) {
+            alert('Copy failed');
+        }
+    };
+
     const openShare = (f) => {
         setShareModal(f);
         setShareEmail('');
@@ -776,6 +786,7 @@ export default function Home() {
                 onShare={openShare}
                 onRename={openRename}
                 onMove={openMove}
+                onCopy={copyFile}
                 onDelete={trash}
                 onRestore={restore}
                 onPermanentDelete={permDelete}

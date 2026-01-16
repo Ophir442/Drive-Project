@@ -25,6 +25,7 @@ export default function ContextMenu({
     onShare,
     onRename,
     onMove,
+    onCopy,
     onDelete,
     onRestore,
     onPermanentDelete,
@@ -40,13 +41,14 @@ export default function ContextMenu({
 
     // Calculate menu height based on number of items
     // Each menu item is ~36px, each hr is ~8px
+    const isFile = !file.isDir;
     let menuHeight;
     if (inTrash) {
         menuHeight = 90; // Restore + hr + Delete forever
     } else if (owner) {
-        menuHeight = 280; // Open + Star + Details + Share + Rename + Move + hr + Trash
+        menuHeight = isFile ? 316 : 280; // +36 for Copy if it's a file
     } else {
-        menuHeight = 170; // Open + Star + Details + hr + Remove (shared files)
+        menuHeight = isFile ? 206 : 170; // +36 for Copy if it's a file
     }
 
     const openUpward = contextMenu.y + menuHeight > window.innerHeight;
@@ -95,6 +97,14 @@ export default function ContextMenu({
                         dark={dark}
                         onClick={() => onDetails(file)}
                     />
+                    {isFile && (
+                        <MenuItem
+                            icon="content_copy"
+                            label="Make a copy"
+                            dark={dark}
+                            onClick={() => { onCopy(file); onClose(); }}
+                        />
+                    )}
                     {owner && (
                         <>
                             <MenuItem

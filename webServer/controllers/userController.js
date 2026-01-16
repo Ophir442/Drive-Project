@@ -9,16 +9,13 @@ const usersController = {
     register: (req, res) => {
         const { name, gmail, password, image } = req.body;
 
-        if (!name || !gmail || !password) {
+        if (!name || !gmail || !password || !image) {
             return res.status(400).json({ error: "400 Bad Request" });
         }
 
-        // Password validation: minimum 8 characters, only letters and numbers
+        // Password validation: minimum 8 characters
         if (password.length < 8) {
             return res.status(400).json({ error: "Password must be at least 8 characters long" });
-        }
-        if (!/^[a-zA-Z0-9]+$/.test(password)) {
-            return res.status(400).json({ error: "Password must contain only letters and numbers" });
         }
 
         if (User.findByGmail(gmail)) {
