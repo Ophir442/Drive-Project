@@ -35,6 +35,17 @@ router.route('/files')
     .get(FolderController.getAllFiles)
     .post(FolderController.createFile);
 
+router.get('/files/shared', FolderController.getSharedFiles);
+router.get('/files/starred', FolderController.getStarredFiles);
+router.get('/files/recent', FolderController.getRecentFiles);
+router.get('/files/trash', FolderController.getTrashedFiles);
+router.delete('/files/trash', FolderController.emptyTrash);
+router.post('/files/:id/star', FolderController.toggleStar);
+router.post('/files/:id/restore', FolderController.restoreFile);
+router.post('/files/:id/copy', FolderController.copyFile);
+router.delete('/files/:id/permanent', FolderController.permanentlyDeleteFile);
+router.delete('/files/:id/access', FolderController.removeAccess);
+
 // actions on specific file by ID
 router.route('/files/:id')
     .get(FolderController.getFileContentByID)

@@ -1,5 +1,6 @@
 const dataBase = require('../models/DataBase');
 const permissionModel = require('../models/Permission');
+const User = require('../models/user');
 
 // Rerturns all permissions for a specific file
 exports.getPermissions = (req, res) => {
@@ -32,7 +33,7 @@ exports.updatePermission = (req, res) => {
 
     // only owner can update permissions
     const file = dataBase.findInFiles(fileID);
-    if (file.ownerID != userID) {
+    if (String(file.ownerID) !== String(userID)) {
         return res.status(403).json({ message: 'Access Denied' });
     }
 
@@ -54,7 +55,28 @@ exports.createPermission = (req, res) => {
     // get fileID , userID and role from request
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
-    const { PuserID, role } = req.body;
+    // Support both formats: { email, privilege } from frontend OR { PuserID, role }
+    let { PuserID, role, email, privilege } = req.body;
+
+    // If email is provided, look up the user ID
+    if (email && !PuserID) {
+        const targetUser = User.findByGmail(email);
+        if (!targetUser) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        // Find the user ID from the database
+        for (const [id, user] of dataBase.users.entries()) {
+            if (user.gmail === email) {
+                PuserID = String(id); // Ensure consistent string type for user ID
+                break;
+            }
+        }
+    }
+
+    // If privilege is provided, convert to role (case-insensitive)
+    if (privilege && !role) {
+        role = privilege.toLowerCase();
+    }
 
     // validate input
     if (!fileID || !userID || !PuserID || !role) {
@@ -71,14 +93,19 @@ exports.createPermission = (req, res) => {
 
     // only owner can create permissions
     const file = dataBase.findInFiles(fileID);
-    if (file.ownerID !== userID) {
+    if (String(file.ownerID) !== String(userID)) {
         return res.status(403).json({ message: 'Access Denied' });
     }
 
-    // check for existing permission
+    // check for existing permission - update if exists
     const existingPerm = permissionModel.getUserPermission(fileID, PuserID);
     if (existingPerm) {
-        return res.status(409).json({ message: 'Conflict' });
+        // Update existing permission instead of returning conflict
+        const updatedPerm = permissionModel.update(fileID, existingPerm.pid, role);
+        if (updatedPerm) {
+            return res.status(200).json(updatedPerm);
+        }
+        return res.status(500).json({ message: 'Failed to update permission' });
     }
 
     try {
@@ -106,7 +133,7 @@ exports.deletePermission = (req, res) => {
 
     // only owner can delete permissions
     const file = dataBase.findInFiles(fileID);
-    if (file.ownerID !== userID) {
+    if (String(file.ownerID) !== String(userID)) {
         return res.status(403).json({ message: 'Access Denied' });
     }
 
