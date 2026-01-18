@@ -55,7 +55,7 @@ export default function Home() {
     const [dragOver, setDragOver] = useState(null);
     const [focused, setFocused] = useState(-1);
 
-    const userId = localStorage.getItem('token');
+    const userId = sessionStorage.getItem('token');
 
     const getId = (f) => f.FID || f.id || f._id;
     const isOwner = (f) => String(f.ownerID) === String(userId);

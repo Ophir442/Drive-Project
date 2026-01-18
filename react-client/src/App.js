@@ -15,10 +15,10 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   const [user, setUser] = useState(() => {
-    const token = localStorage.getItem('token');
-    const username = localStorage.getItem('username');
-    const displayName = localStorage.getItem('displayName');
-    const profilePic = localStorage.getItem('profilePic');
+    const token = sessionStorage.getItem('token');
+    const username = sessionStorage.getItem('username');
+    const displayName = sessionStorage.getItem('displayName');
+    const profilePic = sessionStorage.getItem('profilePic');
 
     if (token && username) {
       return { username, displayName: displayName || username, profilePic };
@@ -31,24 +31,24 @@ function App() {
   // Verify user exists in database on app load
   useEffect(() => {
     const verifyUser = async () => {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (token) {
         try {
           const userData = await api.getUser(token);
           if (!userData || userData.error) {
-            // User doesn't exist, clear localStorage
-            localStorage.removeItem('token');
-            localStorage.removeItem('username');
-            localStorage.removeItem('displayName');
-            localStorage.removeItem('profilePic');
+            // User doesn't exist, clear sessionStorage
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('username');
+            sessionStorage.removeItem('displayName');
+            sessionStorage.removeItem('profilePic');
             setUser(null);
           }
         } catch (err) {
           // API error, user likely doesn't exist
-          localStorage.removeItem('token');
-          localStorage.removeItem('username');
-          localStorage.removeItem('displayName');
-          localStorage.removeItem('profilePic');
+          sessionStorage.removeItem('token');
+          sessionStorage.removeItem('username');
+          sessionStorage.removeItem('displayName');
+          sessionStorage.removeItem('profilePic');
           setUser(null);
         }
       }
@@ -62,7 +62,7 @@ function App() {
   }, [theme]);
 
   const logout = () => {
-    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
     setUser(null);
   };
 

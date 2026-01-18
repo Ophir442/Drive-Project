@@ -3,7 +3,7 @@ const BASE_URL = 'http://localhost:3000/api';
 export const api = {
     // Helper to get headers with JWT
     getHeaders: () => {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         return {
             'Content-Type': 'application/json',
             'Authorization': token ? `Bearer ${token}` : '' // Include token if exists
