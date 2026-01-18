@@ -519,36 +519,37 @@ exports.copyFile = async (req, res) => {
         const lines = fileContentResponse.split(/\r?\n|\r/);
         const encodedContent = lines.slice(1).join('');
 
-        // Create copy name like Google Drive: "filename (1)", "filename (2)", etc.
+        // Create copy name: "Copy of filename"
         const baseName = originalFile.name;
         const allFiles = dataBase.getAllFiles();
 
-        // Find existing copies to determine the next number
+        // Check if "Copy of filename" already exists, if so use "Copy of filename (2)", etc.
+        let copyName = `Copy of ${baseName}`;
         let copyNumber = 1;
-        const nameWithoutExt = baseName.includes('.')
-            ? baseName.substring(0, baseName.lastIndexOf('.'))
-            : baseName;
-        const ext = baseName.includes('.')
-            ? baseName.substring(baseName.lastIndexOf('.'))
-            : '';
 
-        // Check for existing copies with pattern "name (n).ext"
-        const copyPattern = new RegExp(`^${nameWithoutExt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\((\\d+)\\)${ext.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+        // Check for existing copies with pattern "Copy of name" or "Copy of name (n)"
+        const escapedBaseName = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const copyPattern = new RegExp(`^Copy of ${escapedBaseName}(?: \\((\\d+)\\))?$`);
+
         allFiles.forEach(f => {
             if (String(f.ownerID) === String(userID)) {
                 const match = f.name.match(copyPattern);
                 if (match) {
-                    const num = parseInt(match[1]);
-                    if (num >= copyNumber) copyNumber = num + 1;
-                }
-                // Also check if the base name itself exists
-                if (f.name === baseName) {
-                    copyNumber = Math.max(copyNumber, 1);
+                    if (match[1]) {
+                        // Has a number like "Copy of file (2)"
+                        const num = parseInt(match[1]);
+                        if (num >= copyNumber) copyNumber = num + 1;
+                    } else {
+                        // Exact match for "Copy of file" (no number)
+                        copyNumber = Math.max(copyNumber, 2);
+                    }
                 }
             }
         });
 
-        const copyName = `${nameWithoutExt} (${copyNumber})${ext}`;
+        if (copyNumber > 1) {
+            copyName = `Copy of ${baseName} (${copyNumber})`;
+        }
         const sanitizedName = sanitizeForStorage(copyName);
         const storageNameOfFile = `${userID}_${Date.now()}_${sanitizedName}`;
 

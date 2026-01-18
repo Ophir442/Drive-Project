@@ -40,9 +40,9 @@ function DefaultAvatar({ name, size = 80 }) {
 }
 
 export default function Login() {
-    const savedUsername = localStorage.getItem('username') || '';
-    const savedPic = localStorage.getItem('profilePic');
-    const savedName = localStorage.getItem('displayName');
+    const savedUsername = sessionStorage.getItem('username') || '';
+    const savedPic = sessionStorage.getItem('profilePic');
+    const savedName = sessionStorage.getItem('displayName');
 
     const [username, setUsername] = useState(savedUsername);
     const [password, setPassword] = useState('');
@@ -70,12 +70,12 @@ export default function Login() {
         e.preventDefault();
         try {
             const token = await api.login(username, password);
-            localStorage.setItem('token', token);
-            localStorage.setItem('username', username);
+            sessionStorage.setItem('token', token);
+            sessionStorage.setItem('username', username);
 
             const userData = await api.getUser(token);
-            localStorage.setItem('displayName', userData.name || username);
-            localStorage.setItem('profilePic', userData.image || '');
+            sessionStorage.setItem('displayName', userData.name || username);
+            sessionStorage.setItem('profilePic', userData.image || '');
 
             setUser({
                 username,
@@ -90,9 +90,9 @@ export default function Login() {
     };
 
     const forgetMe = () => {
-        localStorage.removeItem('username');
-        localStorage.removeItem('profilePic');
-        localStorage.removeItem('displayName');
+        sessionStorage.removeItem('username');
+        sessionStorage.removeItem('profilePic');
+        sessionStorage.removeItem('displayName');
         window.location.reload();
     };
 

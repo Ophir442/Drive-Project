@@ -78,10 +78,10 @@ export default function Register() {
 
             const token = await api.login(formData.gmail, formData.password);
 
-            localStorage.setItem('token', token);
-            localStorage.setItem('username', formData.gmail);
-            localStorage.setItem('displayName', formData.name);
-            localStorage.setItem('profilePic', formData.picture || '');
+            sessionStorage.setItem('token', token);
+            sessionStorage.setItem('username', formData.gmail);
+            sessionStorage.setItem('displayName', formData.name);
+            sessionStorage.setItem('profilePic', formData.picture || '');
 
             setUser({
                 username: formData.gmail,
