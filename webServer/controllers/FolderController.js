@@ -1,79 +1,76 @@
-const fileInfo = require('../models/FileInfo');
-const dataBase = require('../models/DataBase');
-const WebClient = require('../models/webClient');
-const permissionObject = require('../models/Permission');
+const FileInfo = require('../models/FileInfo');
+const Permission = require('../models/Permission');
 const User = require('../models/user');
+const WebClient = require('../models/webClient');
 
-// Helper functions to encode/decode content (preserves newlines and special chars)
+
 const encodeContent = (content) => Buffer.from(content || '').toString('base64');
 const decodeContent = (encoded) => Buffer.from(encoded || '', 'base64').toString('utf8');
 
-// Sanitize filename for storage (remove spaces and special chars that break C++ server parsing)
 const sanitizeForStorage = (filename) => {
     return filename
-        .replace(/\s+/g, '_')           // Replace spaces with underscores
-        .replace(/[^a-zA-Z0-9._-]/g, '') // Remove special characters except . _ -
-        .substring(0, 200);              // Limit length
+        .replace(/\s+/g, '_')
+        .replace(/[^a-zA-Z0-9._-]/g, '')
+        .substring(0, 200);
 };
 
-// Helper function to get owner name by ID
-const getOwnerName = (ownerID) => {
-    const user = User.findByID(ownerID);
+const getOwnerName = async (ownerID) => {
+    const user = await User.findByID(ownerID);
     return user ? user.name : 'Unknown';
 };
 
-exports.getPermissionsByFileID = (req, res) => {
-    const fileID = parseInt(req.params.fileID);
-    if (dataBase.findInFiles(fileID)) {
-        const permissionsOfFile = permissionObject.getPermissionsByFileID(fileID);
-        res.status(200).json(permissionsOfFile);
-    } else {
-        res.status(404).json({ message: 'File not found' });
+exports.getPermissionsByFileID = async (req, res) => {
+    const fileID = req.params.fileID;
+    try {
+        const fileExists = await FileInfo.findInFiles(fileID);
+        if (fileExists) {
+            const permissionsOfFile = await Permission.getPermissionsByFileID(fileID);
+            res.status(200).json(permissionsOfFile);
+        } else {
+            res.status(404).json({ message: 'File not found' });
+        }
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
     }
-}
-
-// exports.getUserFiles = (req, res) => {
-//     const userID = req.userId;
-//     const userFiles = fileInfo.fileByOwnerID(userID);
-//     if (!userFiles) {
-//         return res.status(404).json({ message: 'User not found or has no files' });
-//     }
-//     res.status(200).json(userFiles);
-// }
+};
 
 exports.createFile = async (req, res) => {
     const { nameOfFile, isDir, content, parentID, mimeType } = req.body;
     const ownerOfFileID = req.userId;
 
-    if (!nameOfFile) {
-        return res.status(400).json({ message: 'Missing required fields' });
-    }
+    if (!nameOfFile) return res.status(400).json({ message: 'Missing required fields' });
 
-    // Sanitize filename for storage to avoid issues with spaces/special chars in C++ server
     const sanitizedName = sanitizeForStorage(nameOfFile);
     const storageNameOfFile = `${ownerOfFileID}_${Date.now()}_${sanitizedName}`;
 
     try {
-        // Encode content to Base64 to preserve newlines and special characters
         const encodedContent = encodeContent(content);
-        // Calculate size from content
         const size = content ? Buffer.byteLength(content, 'utf8') : 0;
-
+        
+        // attempt to save to physical storage first
         const sendResponse = await WebClient.send('POST ' + storageNameOfFile + ' ' + encodedContent);
 
         if (sendResponse && sendResponse.includes('201')) {
-            const newFile = fileInfo.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID, mimeType, size);
-            permissionObject.create(newFile.FID, ownerOfFileID, 'edit');
-            // return relevant info including new fields
-            res.status(201).json({
-                FID: newFile.FID,
-                name: newFile.name,
-                isDir: newFile.isDir,
-                ownerID: newFile.ownerID,
-                mimeType: newFile.mimeType,
-                size: newFile.size,
-                createdAt: newFile.createdAt,
-            });
+            try {
+                // If storage succeeds, save metadata
+                const newFile = await FileInfo.create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID, mimeType, size);
+                await Permission.create(newFile.FID, ownerOfFileID, 'edit');
+                
+                res.status(201).json({
+                    FID: newFile.FID,
+                    name: newFile.name,
+                    isDir: newFile.isDir,
+                    ownerID: newFile.ownerID,
+                    mimeType: newFile.mimeType,
+                    size: newFile.size,
+                    createdAt: newFile.createdAt,
+                });
+            } catch (dbError) {
+                // If DB fails, delete the file we just created in storage
+                console.error("DB Save failed, rolling back storage:", dbError);
+                await WebClient.send('DELETE ' + storageNameOfFile); 
+                throw dbError; // Re-throw to hit the outer catch
+            }
         } else {
             res.status(500).json({ message: 'Error storing file in WebClient' });
         }
@@ -81,165 +78,154 @@ exports.createFile = async (req, res) => {
         console.error("WebClient Error:", error);
         res.status(500).json({ message: 'Internal Server Error' });
     }
-}
+};
 
-exports.updateFile = (req, res) => {
-    const fileID = parseInt(req.params.id);
+exports.updateFile = async (req, res) => {
+    const fileID = req.params.id;
     const userID = req.userId;
     
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    
-    if (!userPermission || userPermission.role !== 'edit') {
-        return res.status(403).json({ message: 'Forbidden: You do not have permission to edit this file' });
-    }
+    try {
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission || userPermission.role !== 'edit') {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
 
-    const { newNameOfFile, newContent, newParentID } = req.body;
-    const fileToUpdate = dataBase.findInFiles(fileID);
-    if (!fileToUpdate) {
-        return res.status(404).json({ message: 'File not found' });
-    }
+        const { newNameOfFile, newContent, newParentID } = req.body;
+        const fileToUpdate = await FileInfo.findInFiles(fileID);
+        if (!fileToUpdate) {
+            return res.status(404).json({ message: 'File not found' });
+        }
 
-    // Calculate new size if content is being updated
-    const newSize = newContent !== undefined ? Buffer.byteLength(newContent, 'utf8') : null;
+        // If content is being updated
+        if (newContent !== undefined) {
+            const encodedContent = encodeContent(newContent);
+            const newSize = Buffer.byteLength(newContent, 'utf8');
 
-    // Update fileInfo
-    const updatedFile = fileInfo.update(fileID, newNameOfFile, newParentID, newSize);
-    if (!updatedFile) {
-        return res.status(500).json({ message: 'Internal Server Error' });
-    }
+            // Optimistic update: Try to update storage first
+            
+            const deleteResponse = await WebClient.send('DELETE ' + fileToUpdate.storageNameOfFile);
+            // We proceed even if delete fails (maybe it didn't exist)
 
-    // Update file content if provided (check for undefined, not falsy, to allow empty content)
-    if (newContent !== undefined) {
-        // Encode content to Base64 to preserve newlines and special characters
-        const encodedContent = encodeContent(newContent);
-        // delete the old file, and create a new one with the same everything except content
-        WebClient.send('DELETE ' + updatedFile.storageNameOfFile)
-        .then((deleteResponse) => {
-            if (deleteResponse && deleteResponse.includes('204')) {
-                return WebClient.send('POST ' + updatedFile.storageNameOfFile + ' ' + encodedContent);
-            } else {
-                throw new Error('Delete failed');
+            const postResponse = await WebClient.send('POST ' + fileToUpdate.storageNameOfFile + ' ' + encodedContent);
+            
+            if (!postResponse || !postResponse.includes('201')) {
+                // If storage update failed, we DO NOT update the DB. 
+                // We might have lost the old file content if DELETE succeeded, 
+                // but at least DB metadata isn't pointing to a non-existent new size.
+                throw new Error('WebClient update failed');
             }
-        })
-        .then((postResponse) => {
-            if (postResponse && postResponse.includes('201')) {
-                res.status(200).json({
-                    FID: updatedFile.FID,
-                    name: updatedFile.name,
-                    isDir: updatedFile.isDir,
-                    ownerID: updatedFile.ownerID,
-                    size: updatedFile.size,
-                    modifiedAt: updatedFile.modifiedAt,
-                });
-            } else {
-                throw new Error('Post failed');
-            }
-        })
-        .catch((error) => {
-            console.error("WebClient Error:", error);
-            if (!res.headersSent) {
-                res.status(500).json({ message: 'Internal Server Error' });
-            }
-        });
-    } else {
-        // No content update, just respond with updated fileInfo
+
+            // Storage success, update DB
+            await FileInfo.update(fileID, newNameOfFile, newParentID, newSize);
+        } else {
+            // Metadata only update because content is unchanged
+            await FileInfo.update(fileID, newNameOfFile, newParentID, null);
+        }
+
+        // Fetch updated doc to return
+        const updatedFile = await FileInfo.findInFiles(fileID);
+
         res.status(200).json({
             FID: updatedFile.FID,
             name: updatedFile.name,
             isDir: updatedFile.isDir,
             ownerID: updatedFile.ownerID,
+            size: updatedFile.size,
             modifiedAt: updatedFile.modifiedAt,
         });
-    }
-}
 
-// Move file to trash (soft delete)
+    } catch (error) {
+        console.error("Update Error:", error);
+        res.status(500).json({ message: 'Internal Server Error' });
+    }
+};
+
 exports.deleteFile = async (req, res) => {
-    const fileID = parseInt(req.params.id);
+    const fileID = req.params.id;
     const userID = req.userId;
-
-    const fileToTrash = dataBase.findInFiles(fileID);
-    if (!fileToTrash) {
-        return res.status(404).json({ message: 'File not found' });
-    }
-
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    if (!userPermission || userPermission.role !== 'edit') {
-        return res.status(403).json({ message: 'Forbidden: You do not have permission to delete this file' });
-    }
-
-    // Move to trash instead of permanent delete
-    fileToTrash.moveToTrash();
-    dataBase.saveInFiles(fileID, fileToTrash);
-    res.status(200).json({ message: 'Moved to trash' });
-}
-
-// Get trashed files
-exports.getTrashedFiles = (req, res) => {
-    const userID = req.userId;
-    const allFiles = dataBase.getAllFiles();
-
-    const trashedFiles = allFiles.filter(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return file.trashed && userPermission && userPermission.role === 'edit';
-    });
-
-    const responseData = trashedFiles.map(file => ({
-        FID: file.FID,
-        name: file.name,
-        isDir: file.isDir,
-        ownerID: file.ownerID,
-        parentID: file.parentID || '',
-        trashedAt: file.trashedAt,
-    }));
-
-    res.status(200).json(responseData);
-};
-
-// Restore file from trash
-exports.restoreFile = (req, res) => {
-    const fileID = parseInt(req.params.id);
-    const userID = req.userId;
-
-    const file = dataBase.findInFiles(fileID);
-    if (!file || !file.trashed) {
-        return res.status(404).json({ message: 'File not found in trash' });
-    }
-
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    if (!userPermission || userPermission.role !== 'edit') {
-        return res.status(403).json({ message: 'Forbidden' });
-    }
-
-    file.restore();
-    dataBase.saveInFiles(fileID, file);
-    res.status(200).json({ message: 'File restored' });
-};
-
-// Permanently delete file
-exports.permanentlyDeleteFile = async (req, res) => {
-    const fileID = parseInt(req.params.id);
-    const userID = req.userId;
-
-    const fileToDelete = dataBase.findInFiles(fileID);
-    if (!fileToDelete) {
-        return res.status(404).json({ message: 'File not found' });
-    }
-
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    if (!userPermission || userPermission.role !== 'edit') {
-        return res.status(403).json({ message: 'Forbidden' });
-    }
 
     try {
+        const fileToTrash = await FileInfo.findInFiles(fileID);
+        if (!fileToTrash) return res.status(404).json({ message: 'File not found' });
+
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission || userPermission.role !== 'edit') {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
+
+        await fileToTrash.moveToTrash();
+        res.status(200).json({ message: 'Moved to trash' });
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.getTrashedFiles = async (req, res) => {
+    const userID = req.userId;
+    try {
+        // Find permissions first
+        const permissions = await Permission.find({ userID: userID, role: 'edit' });
+        const fileIDs = permissions.map(p => p.fileID);
+
+        // Query DB for files that match IDs AND are trashed
+        const trashedFiles = await FileInfo.find({
+            _id: { $in: fileIDs },
+            trashed: true
+        });
+
+        const responseData = trashedFiles.map(file => ({
+            FID: file.FID,
+            name: file.name,
+            isDir: file.isDir,
+            ownerID: file.ownerID,
+            parentID: file.parentID || '',
+            trashedAt: file.trashedAt,
+        }));
+
+        res.status(200).json(responseData);
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.restoreFile = async (req, res) => {
+    const fileID = req.params.id;
+    const userID = req.userId;
+    try {
+        const file = await FileInfo.findInFiles(fileID);
+        if (!file || !file.trashed) return res.status(404).json({ message: 'File not found in trash' });
+
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission || userPermission.role !== 'edit') return res.status(403).json({ message: 'Forbidden' });
+
+        await file.restore();
+        res.status(200).json({ message: 'File restored' });
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.permanentlyDeleteFile = async (req, res) => {
+    const fileID = req.params.id;
+    const userID = req.userId;
+    try {
+        const fileToDelete = await FileInfo.findInFiles(fileID);
+        if (!fileToDelete) return res.status(404).json({ message: 'File not found' });
+
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission || userPermission.role !== 'edit') return res.status(403).json({ message: 'Forbidden' });
+
+        // Delete from storage
         const deleteResponse = await WebClient.send('DELETE ' + fileToDelete.storageNameOfFile);
 
         if (deleteResponse && deleteResponse.includes('204')) {
-            permissionObject.deleteByFileID(fileID);
-            fileInfo.delete(fileID);
+            // Only if storage delete success (or if we don't care about orphans), delete from DB
+            await Permission.deleteByFileID(fileID);
+            await FileInfo.delete(fileID);
             res.status(204).json({ message: 'Permanently deleted' });
         } else {
-            res.status(500).json({ message: 'Internal Server Error' });
+            // If storage fails, we keep the DB entry so user can try again later
+            res.status(500).json({ message: 'Error deleting from storage server' });
         }
     } catch (error) {
         console.error("WebClient Error:", error);
@@ -247,344 +233,364 @@ exports.permanentlyDeleteFile = async (req, res) => {
     }
 };
 
-// Empty trash (delete all trashed files for user)
 exports.emptyTrash = async (req, res) => {
     const userID = req.userId;
-    const allFiles = dataBase.getAllFiles();
-
-    const trashedFiles = allFiles.filter(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return file.trashed && userPermission && userPermission.role === 'edit';
-    });
-
     try {
+        // Fetch only relevant files
+        const permissions = await Permission.find({ userID: userID, role: 'edit' });
+        const fileIDs = permissions.map(p => p.fileID);
+
+        const trashedFiles = await FileInfo.find({
+            _id: { $in: fileIDs },
+            trashed: true
+        });
+
+        let deletedCount = 0;
         for (const file of trashedFiles) {
-            await WebClient.send('DELETE ' + file.storageNameOfFile);
-            permissionObject.deleteByFileID(file.FID);
-            fileInfo.delete(file.FID);
+            try {
+                const response = await WebClient.send('DELETE ' + file.storageNameOfFile);
+                if (response && response.includes('204')) {
+                    await Permission.deleteByFileID(file.FID);
+                    await FileInfo.delete(file.FID);
+                    deletedCount++;
+                }
+            } catch (err) {
+                console.error(`Failed to delete file ${file.FID}`, err);
+                // Continue to next file even if one fails
+            }
         }
-        res.status(200).json({ message: 'Trash emptied', count: trashedFiles.length });
+        res.status(200).json({ message: 'Trash emptied', count: deletedCount });
     } catch (error) {
-        console.error("WebClient Error:", error);
+        console.error("Empty Trash Error:", error);
         res.status(500).json({ message: 'Internal Server Error' });
     }
-}
+};
 
 exports.getFileContentByID = async (req, res) => {
-    const fileID = parseInt(req.params.id);
+    const fileID = req.params.id;
     const userID = req.userId;
 
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    if (!userPermission) {
-        return res.status(403).json({ message: 'Forbidden: You do not have permission to view this file' });
-    }
-
-    const file = dataBase.findInFiles(fileID);
-    if (!file) {
-        return res.status(404).json({ message: 'File not found' });
-    }
-
-    // Update last accessed time
-    file.updateLastAccessed();
-    dataBase.saveInFiles(fileID, file);
-
     try {
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission) {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
+
+        const file = await FileInfo.findInFiles(fileID);
+        if (!file) {
+            return res.status(404).json({ message: 'File not found' });
+        }
+
+        // Async update of last accessed (fire and forget, or await if critical)
+        await file.updateLastAccessed();
+
         const fileContentResponse = await WebClient.send('GET ' + file.storageNameOfFile);
 
         if (fileContentResponse && fileContentResponse.includes("200")) {
-            // Remove the status line from the response (handle \n, \r\n, or \r line endings)
-            // Split by any line break and rejoin content lines
             const lines = fileContentResponse.split(/\r?\n|\r/);
             const encodedContent = lines.slice(1).join('');
-            // Decode from Base64 to restore original content with newlines
             const content = decodeContent(encodedContent);
             res.status(200).json({ content });
         } else {
-            console.error("WebClient response error:", fileContentResponse);
-            res.status(500).json({ message: 'Error retrieving file content from WebClient' });
+            res.status(500).json({ message: 'Error retrieving file content' });
         }
     } catch (error) {
-        console.error("WebClient Error:", error);
+        console.error("Get Content Error:", error);
         res.status(500).json({ message: 'Internal Server Error' });
     }
-}
-
-exports.getRecentFiles = (req, res) => {
-    const userID = req.userId;
-    const allFiles = dataBase.getAllFiles();
-
-    // Get files user has access to (not trashed, not folders)
-    const accessibleFiles = allFiles.filter(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return userPermission && !file.trashed && !file.isDir;
-    });
-
-    // Sort by lastAccessed (most recent first) and take top 20
-    const recentFiles = accessibleFiles
-        .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
-        .slice(0, 20);
-
-    const responseData = recentFiles.map(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return {
-            FID: file.FID,
-            name: file.name,
-            isDir: file.isDir,
-            ownerID: file.ownerID,
-            ownerName: getOwnerName(file.ownerID),
-            parentID: file.parentID || '',
-            starred: file.isStarredBy ? file.isStarredBy(userID) : false,
-            lastAccessed: file.lastAccessed,
-            mimeType: file.mimeType,
-            size: file.size || 0,
-            createdAt: file.createdAt,
-            modifiedAt: file.modifiedAt,
-            role: userPermission ? userPermission.role : null,
-        };
-    });
-
-    res.status(200).json(responseData);
-}
-
-exports.getAllFiles = (req, res) => {
-    const userID = req.userId;
-    const allFiles = dataBase.getAllFiles();
-    // only return files that the user has permission to view (exclude trashed)
-    const permittedFiles = allFiles.filter(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return userPermission !== null && !file.trashed;
-    });
-    // return file info including new fields and user's permission role
-    const permittedFilesInfo = permittedFiles.map(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return {
-            FID: file.FID,
-            name: file.name,
-            isDir: file.isDir,
-            ownerID: file.ownerID,
-            ownerName: getOwnerName(file.ownerID),
-            parentID: file.parentID || '',
-            starred: file.isStarredBy ? file.isStarredBy(userID) : false,
-            mimeType: file.mimeType,
-            size: file.size || 0,
-            createdAt: file.createdAt,
-            modifiedAt: file.modifiedAt,
-            lastAccessed: file.lastAccessed,
-            role: userPermission ? userPermission.role : null,
-        };
-    });
-    res.status(200).json(permittedFilesInfo);
-}
-
-exports.getSharedFiles = (req, res) => {
-    const userID = req.userId;
-    const allFiles = dataBase.getAllFiles();
-
-    const sharedFiles = allFiles.filter(file => {
-        const isNotMine = String(file.ownerID) !== String(userID);
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-
-        return isNotMine && userPermission && !file.trashed;
-    });
-
-    const responseData = sharedFiles.map(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return {
-            FID: file.FID,
-            name: file.name,
-            isDir: file.isDir,
-            ownerID: file.ownerID,
-            ownerName: getOwnerName(file.ownerID),
-            parentID: file.parentID || '',
-            starred: file.isStarredBy ? file.isStarredBy(userID) : false,
-            mimeType: file.mimeType,
-            size: file.size || 0,
-            createdAt: file.createdAt,
-            modifiedAt: file.modifiedAt,
-            lastAccessed: file.lastAccessed,
-            role: userPermission ? userPermission.role : null,
-        };
-    });
-
-    res.status(200).json(responseData);
 };
 
-exports.toggleStar = (req, res) => {
-    const fileID = parseInt(req.params.id);
+exports.getRecentFiles = async (req, res) => {
     const userID = req.userId;
+    try {
+        // Get all file IDs user has access to
+        const permissions = await Permission.find({ userID: userID });
+        const fileIDs = permissions.map(p => p.fileID);
 
-    const file = dataBase.findInFiles(fileID);
-    if (!file) {
-        return res.status(404).json({ message: 'File not found' });
+        // Query DB with filters and sort
+        const recentFiles = await FileInfo.find({
+            _id: { $in: fileIDs },
+            trashed: false,
+            isDir: false
+        })
+        .sort({ lastAccessed: -1 })
+        .limit(20);
+
+        // Map to response
+        const responseData = await Promise.all(recentFiles.map(async (file) => {
+            const perm = permissions.find(p => String(p.fileID) === String(file._id));
+            return {
+                FID: file.FID,
+                name: file.name,
+                isDir: file.isDir,
+                ownerID: file.ownerID,
+                ownerName: await getOwnerName(file.ownerID),
+                parentID: file.parentID || '',
+                starred: file.isStarredBy(userID),
+                lastAccessed: file.lastAccessed,
+                mimeType: file.mimeType,
+                size: file.size || 0,
+                createdAt: file.createdAt,
+                modifiedAt: file.modifiedAt,
+                role: perm ? perm.role : null,
+            };
+        }));
+
+        res.status(200).json(responseData);
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
     }
-
-    // Check if user has permission to view this file
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    if (!userPermission) {
-        return res.status(403).json({ message: 'Forbidden' });
-    }
-
-    const isNowStarred = file.toggleStar(userID);
-    dataBase.saveInFiles(fileID, file);
-
-    res.status(200).json({ starred: isNowStarred });
 };
 
-exports.getStarredFiles = (req, res) => {
+exports.getAllFiles = async (req, res) => {
     const userID = req.userId;
-    const allFiles = dataBase.getAllFiles();
+    try {
+        const permissions = await Permission.find({ userID: userID });
+        const fileIDs = permissions.map(p => p.fileID);
 
-    const starredFiles = allFiles.filter(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return userPermission && file.isStarredBy && file.isStarredBy(userID) && !file.trashed;
-    });
+        const files = await FileInfo.find({
+            _id: { $in: fileIDs },
+            trashed: false
+        });
 
-    const responseData = starredFiles.map(file => {
-        const userPermission = permissionObject.getUserPermission(file.FID, userID);
-        return {
-            FID: file.FID,
-            name: file.name,
-            isDir: file.isDir,
-            ownerID: file.ownerID,
-            ownerName: getOwnerName(file.ownerID),
-            parentID: file.parentID || '',
-            starred: true,
-            mimeType: file.mimeType,
-            size: file.size || 0,
-            createdAt: file.createdAt,
-            modifiedAt: file.modifiedAt,
-            lastAccessed: file.lastAccessed,
-            role: userPermission ? userPermission.role : null,
-        };
-    });
-
-    res.status(200).json(responseData);
+        const responseData = await Promise.all(files.map(async (file) => {
+            const perm = permissions.find(p => String(p.fileID) === String(file._id));
+            return {
+                FID: file.FID,
+                name: file.name,
+                isDir: file.isDir,
+                ownerID: file.ownerID,
+                ownerName: await getOwnerName(file.ownerID),
+                parentID: file.parentID || '',
+                starred: file.isStarredBy(userID),
+                mimeType: file.mimeType,
+                size: file.size || 0,
+                createdAt: file.createdAt,
+                modifiedAt: file.modifiedAt,
+                lastAccessed: file.lastAccessed,
+                role: perm ? perm.role : null,
+            };
+        }));
+        res.status(200).json(responseData);
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
+    }
 };
 
-// Remove user's own access to a shared file
-exports.removeAccess = (req, res) => {
-    const fileID = parseInt(req.params.id);
+exports.getSharedFiles = async (req, res) => {
     const userID = req.userId;
+    try {
+        const permissions = await Permission.find({ userID: userID });
+        const fileIDs = permissions.map(p => p.fileID);
 
-    const file = dataBase.findInFiles(fileID);
-    if (!file) {
-        return res.status(404).json({ message: 'File not found' });
+        // Filter by ownerID != userID in the query
+        const sharedFiles = await FileInfo.find({
+            _id: { $in: fileIDs },
+            trashed: false,
+            ownerID: { $ne: userID } // Not equal to my ID
+        });
+
+        const responseData = await Promise.all(sharedFiles.map(async (file) => {
+            const perm = permissions.find(p => String(p.fileID) === String(file._id));
+            return {
+                FID: file.FID,
+                name: file.name,
+                isDir: file.isDir,
+                ownerID: file.ownerID,
+                ownerName: await getOwnerName(file.ownerID),
+                parentID: file.parentID || '',
+                starred: file.isStarredBy(userID),
+                mimeType: file.mimeType,
+                size: file.size || 0,
+                createdAt: file.createdAt,
+                modifiedAt: file.modifiedAt,
+                lastAccessed: file.lastAccessed,
+                role: perm ? perm.role : null,
+            };
+        }));
+
+        res.status(200).json(responseData);
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
     }
-
-    // Can't remove access if you're the owner
-    if (String(file.ownerID) === String(userID)) {
-        return res.status(400).json({ message: 'Cannot remove access from your own file' });
-    }
-
-    // Find and delete user's permission
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    if (!userPermission) {
-        return res.status(404).json({ message: 'No access to remove' });
-    }
-
-    permissionObject.delete(fileID, userPermission.pid);
-    res.status(200).json({ message: 'Access removed' });
 };
 
-// Copy a file - creates a new file owned by the current user
-exports.copyFile = async (req, res) => {
-    const fileID = parseInt(req.params.id);
+exports.toggleStar = async (req, res) => {
+    const fileID = req.params.id;
     const userID = req.userId;
+    try {
+        const file = await FileInfo.findInFiles(fileID);
+        if (!file) return res.status(404).json({ message: 'File not found' });
 
-    // Check if user has permission to view the file
-    const userPermission = permissionObject.getUserPermission(fileID, userID);
-    if (!userPermission) {
-        return res.status(403).json({ message: 'Forbidden: You do not have permission to copy this file' });
-    }
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission) return res.status(403).json({ message: 'Forbidden' });
 
-    const originalFile = dataBase.findInFiles(fileID);
-    if (!originalFile) {
-        return res.status(404).json({ message: 'File not found' });
+        const isNowStarred = await file.toggleStar(userID);
+        res.status(200).json({ starred: isNowStarred });
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
     }
+};
 
-    // Cannot copy directories
-    if (originalFile.isDir) {
-        return res.status(400).json({ message: 'Cannot copy directories' });
+exports.getStarredFiles = async (req, res) => {
+    const userID = req.userId;
+    try {
+        const permissions = await Permission.find({ userID: userID });
+        const fileIDs = permissions.map(p => p.fileID);
+
+        // Filter where starredBy array contains userID
+        const starredFiles = await FileInfo.find({
+            _id: { $in: fileIDs },
+            trashed: false,
+            starredBy: String(userID) 
+        });
+
+        const responseData = await Promise.all(starredFiles.map(async (file) => {
+            const perm = permissions.find(p => String(p.fileID) === String(file._id));
+            return {
+                FID: file.FID,
+                name: file.name,
+                isDir: file.isDir,
+                ownerID: file.ownerID,
+                ownerName: await getOwnerName(file.ownerID),
+                parentID: file.parentID || '',
+                starred: true,
+                mimeType: file.mimeType,
+                size: file.size || 0,
+                createdAt: file.createdAt,
+                modifiedAt: file.modifiedAt,
+                lastAccessed: file.lastAccessed,
+                role: perm ? perm.role : null,
+            };
+        }));
+
+        res.status(200).json(responseData);
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
     }
+};
+
+exports.removeAccess = async (req, res) => {
+    const fileID = req.params.id;
+    const userID = req.userId;
 
     try {
-        // Get the original file content
-        const fileContentResponse = await WebClient.send('GET ' + originalFile.storageNameOfFile);
+        const file = await FileInfo.findInFiles(fileID);
+        if (!file) return res.status(404).json({ message: 'File not found' });
 
+        if (String(file.ownerID) === String(userID)) {
+            return res.status(400).json({ message: 'Cannot remove access from your own file' });
+        }
+
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission) return res.status(404).json({ message: 'No access to remove' });
+
+        await Permission.delete(fileID, userPermission.pid);
+        res.status(200).json({ message: 'Access removed' });
+    } catch (e) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+exports.copyFile = async (req, res) => {
+    const fileID = req.params.id;
+    const userID = req.userId;
+
+    try {
+        const userPermission = await Permission.getUserPermission(fileID, userID);
+        if (!userPermission) {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
+
+        const originalFile = await FileInfo.findInFiles(fileID);
+        if (!originalFile) {
+            return res.status(404).json({ message: 'File not found' });
+        }
+
+        if (originalFile.isDir) {
+            return res.status(400).json({ message: 'Cannot copy directories' });
+        }
+
+        // Get original content
+        const fileContentResponse = await WebClient.send('GET ' + originalFile.storageNameOfFile);
         if (!fileContentResponse || !fileContentResponse.includes("200")) {
             return res.status(500).json({ message: 'Error retrieving original file content' });
         }
 
-        // Extract encoded content
         const lines = fileContentResponse.split(/\r?\n|\r/);
         const encodedContent = lines.slice(1).join('');
 
-        // Create copy name: "Copy of filename"
+        // Name Generation
         const baseName = originalFile.name;
-        const allFiles = dataBase.getAllFiles();
-
-        // Check if "Copy of filename" already exists, if so use "Copy of filename (2)", etc.
-        let copyName = `Copy of ${baseName}`;
-        let copyNumber = 1;
-
-        // Check for existing copies with pattern "Copy of name" or "Copy of name (n)"
+        
+        // Regex query in Mongo is faster than fetching all files and checking in JS
         const escapedBaseName = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const copyPattern = new RegExp(`^Copy of ${escapedBaseName}(?: \\((\\d+)\\))?$`);
 
-        allFiles.forEach(f => {
-            if (String(f.ownerID) === String(userID)) {
-                const match = f.name.match(copyPattern);
-                if (match) {
-                    if (match[1]) {
-                        // Has a number like "Copy of file (2)"
-                        const num = parseInt(match[1]);
-                        if (num >= copyNumber) copyNumber = num + 1;
-                    } else {
-                        // Exact match for "Copy of file" (no number)
-                        copyNumber = Math.max(copyNumber, 2);
-                    }
+        // Find files belonging to user that match the pattern
+        const similarFiles = await FileInfo.find({
+            ownerID: userID,
+            name: { $regex: copyPattern }
+        });
+
+        let copyNumber = 1;
+        similarFiles.forEach(f => {
+            const match = f.name.match(copyPattern);
+            if (match) {
+                if (match[1]) {
+                    const num = parseInt(match[1]);
+                    if (num >= copyNumber) copyNumber = num + 1;
+                } else {
+                    copyNumber = Math.max(copyNumber, 2);
                 }
             }
         });
 
+        let copyName = `Copy of ${baseName}`;
         if (copyNumber > 1) {
             copyName = `Copy of ${baseName} (${copyNumber})`;
         }
+
         const sanitizedName = sanitizeForStorage(copyName);
         const storageNameOfFile = `${userID}_${Date.now()}_${sanitizedName}`;
 
-        // Store the copy in WebClient
+        // Save to storage
         const sendResponse = await WebClient.send('POST ' + storageNameOfFile + ' ' + encodedContent);
 
         if (sendResponse && sendResponse.includes('201')) {
-            // Create new file record with current user as owner
-            const newFile = fileInfo.create(
-                copyName,
-                storageNameOfFile,
-                userID,
-                false,
-                '/', // Copy goes to root
-                originalFile.mimeType,
-                originalFile.size
-            );
+            try {
+                // Save to DB
+                const newFile = await FileInfo.create(
+                    copyName,
+                    storageNameOfFile,
+                    userID,
+                    false,
+                    '/', 
+                    originalFile.mimeType,
+                    originalFile.size
+                );
+                await Permission.create(newFile.FID, userID, 'edit');
 
-            // Give the new owner edit permission
-            permissionObject.create(newFile.FID, userID, 'edit');
-
-            res.status(201).json({
-                FID: newFile.FID,
-                name: newFile.name,
-                isDir: newFile.isDir,
-                ownerID: newFile.ownerID,
-                mimeType: newFile.mimeType,
-                size: newFile.size,
-                createdAt: newFile.createdAt,
-            });
+                res.status(201).json({
+                    FID: newFile.FID,
+                    name: newFile.name,
+                    isDir: newFile.isDir,
+                    ownerID: newFile.ownerID,
+                    mimeType: newFile.mimeType,
+                    size: newFile.size,
+                    createdAt: newFile.createdAt,
+                });
+            } catch (dbErr) {
+                // Rollback storage if DB fails
+                console.error("Copy DB save failed, rolling back storage");
+                await WebClient.send('DELETE ' + storageNameOfFile);
+                throw dbErr;
+            }
         } else {
             res.status(500).json({ message: 'Error storing copied file' });
         }
     } catch (error) {
-        console.error("WebClient Error:", error);
+        console.error("Copy File Error:", error);
         res.status(500).json({ message: 'Internal Server Error' });
     }
 };
