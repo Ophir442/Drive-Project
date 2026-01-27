@@ -8,7 +8,11 @@ import {
     Modal,
     Pressable,
     ActivityIndicator,
-    Alert
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    Keyboard,
+    TouchableWithoutFeedback
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
@@ -44,7 +48,7 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
         setLoading(true);
         try {
             await onCreate({
-                name: itemType === 'file' && !name.includes('.') ? `${name}.txt` : name,
+                nameOfFile: itemType === 'file' && !name.includes('.') ? `${name}.txt` : name,
                 isDir: itemType === 'folder',
                 content: itemType === 'file' ? content : '',
                 parentID: parentId || '',
@@ -77,16 +81,14 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
 
             // Read file content based on type using the new class methods
             if (pickedFile.mimeType?.startsWith('image/') || pickedFile.mimeType?.includes('pdf')) {
-                // .base64() replaces readAsStringAsync(..., { encoding: Base64 })
                 const base64Data = fileRef.base64();
                 fileContent = `data:${mimeType};base64,${base64Data}`;
             } else {
-                // .text() replaces readAsStringAsync(...)
                 fileContent = fileRef.text();
             }
 
             await onCreate({
-                name: pickedFile.name,
+                nameOfFile: pickedFile.name,
                 isDir: false,
                 content: fileContent,
                 parentID: parentId || '',
@@ -168,68 +170,77 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
             onRequestClose={handleClose}
         >
             <Pressable style={styles.overlay} onPress={handleClose}>
-                <Pressable style={styles.sheet}>
-                    <View style={styles.header}>
-                        <TouchableOpacity onPress={reset} style={styles.backButton}>
-                            <MaterialIcons name="arrow-back" size={24} color="#5F6368" />
-                        </TouchableOpacity>
-                        <Text style={styles.title}>
-                            {itemType === 'folder' ? 'New folder' : 'New text file'}
-                        </Text>
-                    </View>
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === "ios" ? "padding" : "height"}
+                    style={{ width: '100%' }}
+                >
+                    <Pressable style={styles.sheet}>
+                        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                            <View>
+                                <View style={styles.header}>
+                                    <TouchableOpacity onPress={reset} style={styles.backButton}>
+                                        <MaterialIcons name="arrow-back" size={24} color="#5F6368" />
+                                    </TouchableOpacity>
+                                    <Text style={styles.title}>
+                                        {itemType === 'folder' ? 'New folder' : 'New text file'}
+                                    </Text>
+                                </View>
 
-                    <View style={styles.form}>
-                        <Text style={styles.label}>Name</Text>
-                        <TextInput
-                            style={[styles.input, error && styles.inputError]}
-                            placeholder={itemType === 'folder' ? 'Folder name' : 'File name'}
-                            placeholderTextColor="#9AA0A6"
-                            value={name}
-                            onChangeText={(text) => {
-                                setName(text);
-                                setError('');
-                            }}
-                            autoFocus
-                        />
-                        {error && <Text style={styles.errorText}>{error}</Text>}
+                                <View style={styles.form}>
+                                    <Text style={styles.label}>Name</Text>
+                                    <TextInput
+                                        style={[styles.input, error && styles.inputError]}
+                                        placeholder={itemType === 'folder' ? 'Folder name' : 'File name'}
+                                        placeholderTextColor="#9AA0A6"
+                                        value={name}
+                                        onChangeText={(text) => {
+                                            setName(text);
+                                            setError('');
+                                        }}
+                                        autoFocus
+                                    />
+                                    {error && <Text style={styles.errorText}>{error}</Text>}
 
-                        {itemType === 'file' && (
-                            <>
-                                <Text style={styles.label}>Content (optional)</Text>
-                                <TextInput
-                                    style={[styles.input, styles.contentInput]}
-                                    placeholder="Enter file content..."
-                                    placeholderTextColor="#9AA0A6"
-                                    value={content}
-                                    onChangeText={setContent}
-                                    multiline
-                                    textAlignVertical="top"
-                                />
-                            </>
-                        )}
+                                    {itemType === 'file' && (
+                                        <>
+                                            <Text style={styles.label}>Content (optional)</Text>
+                                            <TextInput
+                                                style={[styles.input, styles.contentInput]}
+                                                placeholder="Enter file content..."
+                                                placeholderTextColor="#9AA0A6"
+                                                value={content}
+                                                onChangeText={setContent}
+                                                multiline
+                                                textAlignVertical="top"
+                                            />
+                                        </>
+                                    )}
 
-                        <View style={styles.buttonRow}>
-                            <TouchableOpacity
-                                style={styles.cancelButton}
-                                onPress={handleClose}
-                            >
-                                <Text style={styles.cancelButtonText}>Cancel</Text>
-                            </TouchableOpacity>
+                                    <View style={styles.buttonRow}>
+                                        <TouchableOpacity
+                                            style={styles.cancelButton}
+                                            onPress={handleClose}
+                                        >
+                                            <Text style={styles.cancelButtonText}>Cancel</Text>
+                                        </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={[styles.createButton, loading && styles.buttonDisabled]}
-                                onPress={handleCreate}
-                                disabled={loading}
-                            >
-                                {loading ? (
-                                    <ActivityIndicator color="#FFFFFF" size="small" />
-                                ) : (
-                                    <Text style={styles.createButtonText}>Create</Text>
-                                )}
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </Pressable>
+                                        <TouchableOpacity
+                                            style={[styles.createButton, loading && styles.buttonDisabled]}
+                                            onPress={handleCreate}
+                                            disabled={loading}
+                                        >
+                                            {loading ? (
+                                                <ActivityIndicator color="#FFFFFF" size="small" />
+                                            ) : (
+                                                <Text style={styles.createButtonText}>Create</Text>
+                                            )}
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            </View>
+                        </TouchableWithoutFeedback>
+                    </Pressable>
+                </KeyboardAvoidingView>
             </Pressable>
         </Modal>
     );
