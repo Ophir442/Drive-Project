@@ -43,9 +43,15 @@ exports.getPermissionsByFileID = (req, res) => {
 
 exports.createFile = async (req, res) => {
     const { nameOfFile, isDir, content, parentID, mimeType } = req.body;
+    // DEBUG:
+    console.log("Create File Request Body:", req.body);
+
     const ownerOfFileID = req.userId;
 
     if (!nameOfFile) {
+        // DEBUG:
+        console.log("Create File Error: Missing name of file");
+
         return res.status(400).json({ message: 'Missing required fields' });
     }
 
@@ -84,6 +90,9 @@ exports.createFile = async (req, res) => {
 }
 
 exports.updateFile = (req, res) => {
+    // DEBUG
+    console.log("Update File Request Body:", req.body);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
     
@@ -155,6 +164,9 @@ exports.updateFile = (req, res) => {
 
 // Move file to trash (soft delete)
 exports.deleteFile = async (req, res) => {
+    // DEBUG:
+    console.log("Delete File Request Params:", req.params);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 
@@ -176,6 +188,9 @@ exports.deleteFile = async (req, res) => {
 
 // Get trashed files
 exports.getTrashedFiles = (req, res) => {
+    // DEBUG:
+    console.log("Get Trashed Files Request");
+
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
 
@@ -198,6 +213,9 @@ exports.getTrashedFiles = (req, res) => {
 
 // Restore file from trash
 exports.restoreFile = (req, res) => {
+    // DEBUG:
+    console.log("Restore File Request Params:", req.params);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 
@@ -218,6 +236,9 @@ exports.restoreFile = (req, res) => {
 
 // Permanently delete file
 exports.permanentlyDeleteFile = async (req, res) => {
+    // DEBUG:
+    console.log("Permanently Delete File Request Params:", req.params);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 
@@ -249,6 +270,9 @@ exports.permanentlyDeleteFile = async (req, res) => {
 
 // Empty trash (delete all trashed files for user)
 exports.emptyTrash = async (req, res) => {
+    // DEBUG:
+    console.log("Empty Trash Request");
+
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
 
@@ -271,6 +295,9 @@ exports.emptyTrash = async (req, res) => {
 }
 
 exports.getFileContentByID = async (req, res) => {
+    // DEBUG:
+    console.log("Get File Content Request Params:", req.params);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 
@@ -310,6 +337,9 @@ exports.getFileContentByID = async (req, res) => {
 }
 
 exports.getRecentFiles = (req, res) => {
+    // DEBUG:
+    console.log("Get Recent Files Request");
+
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
 
@@ -347,6 +377,9 @@ exports.getRecentFiles = (req, res) => {
 }
 
 exports.getAllFiles = (req, res) => {
+    // DEBUG:
+    console.log("Get All Files Request");
+
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
     // only return files that the user has permission to view (exclude trashed)
@@ -377,6 +410,9 @@ exports.getAllFiles = (req, res) => {
 }
 
 exports.getSharedFiles = (req, res) => {
+    // DEBUG:
+    console.log("Get Shared Files Request");
+
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
 
@@ -410,6 +446,9 @@ exports.getSharedFiles = (req, res) => {
 };
 
 exports.toggleStar = (req, res) => {
+    // DEBUG:
+    console.log("Toggle Star Request Params:", req.params);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 
@@ -431,6 +470,9 @@ exports.toggleStar = (req, res) => {
 };
 
 exports.getStarredFiles = (req, res) => {
+    // DEBUG:
+    console.log("Get Starred Files Request");
+
     const userID = req.userId;
     const allFiles = dataBase.getAllFiles();
 
@@ -463,6 +505,9 @@ exports.getStarredFiles = (req, res) => {
 
 // Remove user's own access to a shared file
 exports.removeAccess = (req, res) => {
+    // DEBUG:
+    console.log("Remove Access Request Params:", req.params);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 
@@ -488,6 +533,9 @@ exports.removeAccess = (req, res) => {
 
 // Copy a file - creates a new file owned by the current user
 exports.copyFile = async (req, res) => {
+    // DEBUG:
+    console.log("Copy File Request Params:", req.params);
+
     const fileID = parseInt(req.params.id);
     const userID = req.userId;
 

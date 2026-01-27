@@ -9,16 +9,28 @@ const usersController = {
     register: (req, res) => {
         const { name, gmail, password, image } = req.body;
 
+        // DEBUG:
+        console.log("DEBUG: Registering user with data:", { name, gmail, password, image });
+
         if (!name || !gmail || !password || !image) {
+            // DEBUG:
+            console.log("DEBUG: Missing required fields");
+
             return res.status(400).json({ error: "400 Bad Request" });
         }
 
         // Password validation: minimum 8 characters
         if (password.length < 8) {
+            // DEBUG:
+            console.log("DEBUG: Password too short");
+
             return res.status(400).json({ error: "Password must be at least 8 characters long" });
         }
 
         if (User.findByGmail(gmail)) {
+            // DEBUG:
+            console.log("DEBUG: Gmail already exists");
+            
             return res.status(404).json({ error: "404 Not Found" });
         }
 
@@ -54,13 +66,23 @@ const usersController = {
     login: (req, res) => {
         const { gmail, password } = req.body;
 
+        // DEBUG:
+        console.log("DEBUG: Logging in user with data:", { gmail, password });
+
         if (!gmail || !password) {
+            // DEBUG:
+            console.log("DEBUG: Missing gmail or password");
+
             return res.status(400).json({ error: "400 Bad Request" });
         }
 
         const user = User.findByGmail(gmail);
 
         if (!user || !user.verifyPassword(password)) {
+            // DEBUG:
+            console.log("DEBUG: Invalid gmail or password");
+
+
             return res.status(404).json({ error: "404 Not Found" });
         }
 

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import { File } from 'expo-file-system';
 import { validateFileName } from '../../utils/validation';
 
 const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
@@ -67,24 +67,26 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
 
             if (result.canceled) return;
 
-            const file = result.assets[0];
+            const pickedFile = result.assets[0];
             setLoading(true);
 
             let fileContent = '';
-            let mimeType = file.mimeType || 'application/octet-stream';
+            let mimeType = pickedFile.mimeType || 'application/octet-stream';
 
-            // Read file content as base64
-            if (file.mimeType?.startsWith('image/') || file.mimeType?.includes('pdf')) {
-                fileContent = await FileSystem.readAsStringAsync(file.uri, {
-                    encoding: FileSystem.EncodingType.Base64
-                });
-                fileContent = `data:${mimeType};base64,${fileContent}`;
+            const fileRef = new File(pickedFile.uri);
+
+            // Read file content based on type using the new class methods
+            if (pickedFile.mimeType?.startsWith('image/') || pickedFile.mimeType?.includes('pdf')) {
+                // .base64() replaces readAsStringAsync(..., { encoding: Base64 })
+                const base64Data = fileRef.base64();
+                fileContent = `data:${mimeType};base64,${base64Data}`;
             } else {
-                fileContent = await FileSystem.readAsStringAsync(file.uri);
+                // .text() replaces readAsStringAsync(...)
+                fileContent = fileRef.text();
             }
 
             await onCreate({
-                name: file.name,
+                name: pickedFile.name,
                 isDir: false,
                 content: fileContent,
                 parentID: parentId || '',
@@ -92,6 +94,7 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
             });
             handleClose();
         } catch (err) {
+            console.error(err);
             Alert.alert('Error', err.message || 'Failed to upload file');
         } finally {
             setLoading(false);
