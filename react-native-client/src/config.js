@@ -1,11 +1,16 @@
 // API Configuration
-// Update this URL based on your server location:
-// - For Android Emulator: http://10.0.2.2:3000/api
-// - For iOS Simulator: http://localhost:3000/api
-// - For Physical Device on same network: http://YOUR_COMPUTER_IP:3000/api
-// - For Docker: http://YOUR_DOCKER_HOST:3000/api
+import Constants from 'expo-constants';
 
-export const API_BASE_URL = 'http://172.20.10.2:3000/api';
+const getDevServerIP = () => {
+  const debuggerHost = Constants.expoConfig?.hostUri || Constants.manifest?.debuggerHost;
+  return debuggerHost?.split(':')[0] || 'localhost';
+};
+
+const isDev = __DEV__;
+
+export const API_BASE_URL = isDev
+  ? `http://${getDevServerIP()}:3000/api`
+  : 'https://your-production-url.com/api';
 
 // Export other configuration if needed
 export default {
