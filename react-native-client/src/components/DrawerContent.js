@@ -5,9 +5,12 @@ import {
     TouchableOpacity,
     StyleSheet,
     Image,
-    ScrollView
+    ScrollView,
+    Platform,
+    StatusBar
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useAuth } from '../contexts/AuthContext';
 
 const DrawerContent = ({ navigation, state }) => {
@@ -111,7 +114,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFFFFF',
     },
     header: {
-        paddingTop: 48,
+        paddingTop: Platform.OS === 'ios' ? Constants.statusBarHeight + 16 : (StatusBar.currentHeight || 0) + 16,
         paddingHorizontal: 16,
         paddingBottom: 8,
     },

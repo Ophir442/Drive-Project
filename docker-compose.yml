@@ -76,7 +76,7 @@ services:
     depends_on:
       - web-server
     ports:
-    - "3001:3001"
+      - "3001:3001"
     # Run "npm start" (from package.json)
     command: ["npm", "start"]
 

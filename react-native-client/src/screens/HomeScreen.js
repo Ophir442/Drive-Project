@@ -5,9 +5,12 @@ import {
     TouchableOpacity,
     StyleSheet,
     Alert,
-    Image
+    Image,
+    Platform,
+    StatusBar
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
 import FileList from '../components/FileList';
@@ -138,12 +141,12 @@ const HomeScreen = ({ navigation, route }) => {
     };
 
     const handleRename = async (fileId, newName) => {
-        await api.updateFile(fileId, { name: newName });
+        await api.updateFile(fileId, { newNameOfFile: newName });
         fetchFiles();
     };
 
     const handleMove = async (fileId, parentId) => {
-        await api.updateFile(fileId, { parentID: parentId });
+        await api.updateFile(fileId, { newParentID: parentId });
         fetchFiles();
     };
 
@@ -238,7 +241,7 @@ const HomeScreen = ({ navigation, route }) => {
     };
 
     const handleSaveFile = async (fileId, content) => {
-        await api.updateFile(fileId, { content });
+        await api.updateFile(fileId, { newContent: content });
         fetchFiles();
     };
 
@@ -494,6 +497,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 8,
         paddingVertical: 8,
+        paddingTop: Platform.OS === 'ios' ? Constants.statusBarHeight + 8 : StatusBar.currentHeight + 8,
         backgroundColor: '#FFFFFF',
         borderBottomWidth: 1,
         borderBottomColor: '#E8EAED',
