@@ -53,11 +53,13 @@ const DrawerContent = ({ navigation, state }) => {
             // Navigate to a bottom tab
             if (item.tab === 'Home') {
                 // For Home tab, explicitly set viewType to 'home' to reset state
+                // First navigate to Home tab, then reset the stack inside it
                 navigation.navigate('MainTabs', {
                     screen: 'Home',
                     params: {
                         screen: 'HomeMain',
-                        params: { viewType: 'home' }
+                        params: { viewType: 'home' },
+                        initial: false
                     }
                 });
             } else {
@@ -69,7 +71,8 @@ const DrawerContent = ({ navigation, state }) => {
                 screen: 'Home',
                 params: {
                     screen: 'HomeMain',
-                    params: { viewType: item.viewType }
+                    params: { viewType: item.viewType },
+                    initial: false
                 }
             });
         }

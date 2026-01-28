@@ -10,7 +10,6 @@ import {
     StatusBar
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -102,18 +101,16 @@ const HomeScreen = ({ navigation, route }) => {
         }
     }, [viewType, currentFolder, user?.id]);
 
-    // Refresh when screen is focused (for when navigating from drawer)
-    useFocusEffect(
-        useCallback(() => {
-            // Reset folder navigation when switching views
-            if (viewType !== 'my-drive' && viewType !== 'my-drive-owned') {
-                setCurrentFolder(null);
-                setFolderPath([]);
-            }
-            setLoading(true);
-            fetchFiles();
-        }, [viewType])
-    );
+    // Refresh when screen is focused or viewType changes (for when navigating from drawer)
+    useEffect(() => {
+        // Reset folder navigation when switching views
+        if (viewType !== 'my-drive' && viewType !== 'my-drive-owned') {
+            setCurrentFolder(null);
+            setFolderPath([]);
+        }
+        setLoading(true);
+        fetchFiles();
+    }, [viewType]);
 
     const filterFilesForCurrentFolder = (filesArray) => {
         if (viewType !== 'my-drive' && viewType !== 'my-drive-owned') {

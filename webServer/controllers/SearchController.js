@@ -3,6 +3,9 @@ const WebClient = require('../models/webClient');
 const Permission = require('../models/Permission');
 const User = require('../models/user');
 
+// Helper to decode base64 content
+const decodeContent = (encoded) => Buffer.from(encoded || '', 'base64').toString('utf8');
+
 // Helper function to get owner name by ID
 const getOwnerName = async (ownerID) => {
     const user = await User.findByID(ownerID);
@@ -57,16 +60,17 @@ exports.searchFiles = async (req, res) => {
 
                     if (fileContentResponse && fileContentResponse.includes('200')) {
                         const lines = fileContentResponse.split('\n');
-                        const content = lines.slice(1).join('\n');
+                        const encodedContent = lines.slice(1).join('\n');
 
-                        // Check if content is base64 (starts with data:)
-                        let searchableContent = content;
-                        if (content.startsWith('data:')) {
-                            // Skip base64 content (images, PDFs)
+                        // Decode from base64
+                        const decodedContent = decodeContent(encodedContent);
+
+                        // Skip if content looks like binary data
+                        if (!decodedContent || decodedContent.startsWith('data:')) {
                             continue;
                         }
 
-                        if (searchableContent.toLowerCase().includes(queryLower)) {
+                        if (decodedContent.toLowerCase().includes(queryLower)) {
                             if (!resultFiles.some(f => f.FID === file.FID)) {
                                 resultFiles.push(file);
                             }

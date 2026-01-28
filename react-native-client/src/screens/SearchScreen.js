@@ -118,7 +118,12 @@ const SearchScreen = ({ navigation }) => {
         );
     };
 
-    const isOwner = (file) => file?.ownerID === user?.id;
+    const isOwner = (file) => file?.ownerID === user?.id || file?.ownerID === user?._id;
+
+    const handleSaveFile = async (fileId, content) => {
+        await api.updateFile(fileId, { newContent: content });
+        performSearch(query);
+    };
 
     return (
         <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -203,7 +208,8 @@ const SearchScreen = ({ navigation }) => {
                 file={selectedFile}
                 content={fileContent}
                 onClose={() => setFileViewerVisible(false)}
-                canEdit={false}
+                onSave={handleSaveFile}
+                canEdit={isOwner(selectedFile)}
                 theme={theme}
             />
         </View>
