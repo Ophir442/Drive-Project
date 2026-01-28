@@ -25,10 +25,20 @@ const DrawerContent = ({ navigation, state }) => {
     ];
 
     const isActive = (item) => {
-        const currentParams = state.routes[state.index]?.params?.params?.viewType;
-        if (item.label === 'Home' && (!currentParams || currentParams === 'my-drive')) return true;
-        if (item.params?.params?.viewType === currentParams) return true;
-        return false;
+        const currentRoute = state.routes[state.index];
+        // Try to get viewType from params or from nested state
+        const currentParams = currentRoute?.params?.params?.viewType ||
+                              currentRoute?.state?.routes?.[currentRoute?.state?.index ?? 0]?.params?.viewType;
+
+        const itemViewType = item.params?.params?.viewType;
+
+        // If we have a current viewType, match it exactly
+        if (currentParams) {
+            return itemViewType === currentParams;
+        }
+
+        // Default to Home (my-drive) when no viewType is set
+        return item.label === 'Home';
     };
 
     const handleNavigation = (item) => {
