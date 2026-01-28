@@ -19,32 +19,49 @@ const DrawerContent = ({ navigation, state }) => {
     const { theme, isDark, toggleTheme } = useTheme();
 
     const menuItems = [
-        { icon: 'home', label: 'Home', route: 'HomeStack', params: { screen: 'Home', params: { viewType: 'my-drive' } } },
-        { icon: 'star-border', label: 'Starred', route: 'HomeStack', params: { screen: 'Home', params: { viewType: 'starred' } } },
-        { icon: 'people-outline', label: 'Shared with me', route: 'HomeStack', params: { screen: 'Home', params: { viewType: 'shared' } } },
-        { icon: 'access-time', label: 'Recent', route: 'HomeStack', params: { screen: 'Home', params: { viewType: 'recent' } } },
-        { icon: 'delete-outline', label: 'Trash', route: 'HomeStack', params: { screen: 'Home', params: { viewType: 'trash' } } },
+        { icon: 'home', label: 'Home', tab: 'Home' },
+        { icon: 'star-border', label: 'Starred', tab: 'Starred' },
+        { icon: 'people-outline', label: 'Shared with me', tab: 'Shared' },
+        { icon: 'folder', label: 'My Drive', tab: 'MyDrive' },
+        { icon: 'access-time', label: 'Recent', viewType: 'recent' },
+        { icon: 'delete-outline', label: 'Trash', viewType: 'trash' },
     ];
 
     const isActive = (item) => {
-        const currentRoute = state.routes[state.index];
-        // Try to get viewType from params or from nested state
-        const currentParams = currentRoute?.params?.params?.viewType ||
-                              currentRoute?.state?.routes?.[currentRoute?.state?.index ?? 0]?.params?.viewType;
+        // Get the current tab from nested navigation state
+        const mainTabsRoute = state.routes[state.index];
+        const tabState = mainTabsRoute?.state;
+        const currentTabIndex = tabState?.index ?? 0;
+        const currentTabName = tabState?.routes?.[currentTabIndex]?.name;
 
-        const itemViewType = item.params?.params?.viewType;
-
-        // If we have a current viewType, match it exactly
-        if (currentParams) {
-            return itemViewType === currentParams;
+        if (item.tab) {
+            return currentTabName === item.tab;
         }
 
-        // Default to Home (my-drive) when no viewType is set
-        return item.label === 'Home';
+        // For items without tabs (recent, trash), check the nested viewType
+        const currentRoute = tabState?.routes?.[currentTabIndex];
+        const stackState = currentRoute?.state;
+        const currentScreen = stackState?.routes?.[stackState?.index ?? 0];
+        const currentViewType = currentScreen?.params?.viewType;
+
+        return item.viewType === currentViewType;
     };
 
     const handleNavigation = (item) => {
-        navigation.navigate(item.route, item.params);
+        navigation.closeDrawer();
+        if (item.tab) {
+            // Navigate to a bottom tab
+            navigation.navigate('MainTabs', { screen: item.tab });
+        } else if (item.viewType) {
+            // Navigate to Home tab with specific viewType (for recent, trash)
+            navigation.navigate('MainTabs', {
+                screen: 'Home',
+                params: {
+                    screen: 'HomeMain',
+                    params: { viewType: item.viewType }
+                }
+            });
+        }
     };
 
     return (

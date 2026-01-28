@@ -10,6 +10,7 @@ import {
     StatusBar
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -44,46 +45,84 @@ const HomeScreen = ({ navigation, route }) => {
     const [fileViewerVisible, setFileViewerVisible] = useState(false);
     const [fileContent, setFileContent] = useState('');
 
-    // View type from route params (my-drive, shared, starred, recent, trash)
+    // View type from route params (home, my-drive, my-drive-owned, shared, starred, recent, trash)
     const viewType = route.params?.viewType || 'my-drive';
+
+    // State for home view recent files
+    const [recentFiles, setRecentFiles] = useState([]);
 
     const fetchFiles = useCallback(async () => {
         try {
             let fetchedFiles;
             switch (viewType) {
+                case 'home':
+                    // For home view, fetch recent files
+                    const recentFilesData = await api.getRecentFiles();
+                    setRecentFiles(recentFilesData || []);
+                    setAllFiles([]);
+                    setFiles([]);
+                    break;
                 case 'shared':
                     fetchedFiles = await api.getSharedFiles();
+                    setAllFiles(fetchedFiles);
+                    setFiles(fetchedFiles);
                     break;
                 case 'starred':
                     fetchedFiles = await api.getStarredFiles();
+                    setAllFiles(fetchedFiles);
+                    setFiles(fetchedFiles);
                     break;
                 case 'recent':
                     fetchedFiles = await api.getRecentFiles();
+                    setAllFiles(fetchedFiles);
+                    setFiles(fetchedFiles);
                     break;
                 case 'trash':
                     fetchedFiles = await api.getTrashedFiles();
+                    setAllFiles(fetchedFiles);
+                    setFiles(fetchedFiles);
+                    break;
+                case 'my-drive-owned':
+                    // My Drive - all files accessible to user (with folder navigation)
+                    fetchedFiles = await api.getFiles();
+                    setAllFiles(fetchedFiles);
+                    filterFilesForCurrentFolder(fetchedFiles);
                     break;
                 default:
+                    // my-drive - all files including shared
                     fetchedFiles = await api.getFiles();
+                    setAllFiles(fetchedFiles);
+                    filterFilesForCurrentFolder(fetchedFiles);
             }
-            setAllFiles(fetchedFiles);
-            filterFilesForCurrentFolder(fetchedFiles);
         } catch (error) {
             Alert.alert('Error', 'Failed to load files');
         } finally {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [viewType, currentFolder]);
+    }, [viewType, currentFolder, user?.id]);
 
-    const filterFilesForCurrentFolder = (allFiles) => {
-        if (viewType !== 'my-drive') {
-            setFiles(allFiles);
+    // Refresh when screen is focused (for when navigating from drawer)
+    useFocusEffect(
+        useCallback(() => {
+            // Reset folder navigation when switching views
+            if (viewType !== 'my-drive' && viewType !== 'my-drive-owned') {
+                setCurrentFolder(null);
+                setFolderPath([]);
+            }
+            setLoading(true);
+            fetchFiles();
+        }, [viewType])
+    );
+
+    const filterFilesForCurrentFolder = (filesArray) => {
+        if (viewType !== 'my-drive' && viewType !== 'my-drive-owned') {
+            setFiles(filesArray);
             return;
         }
 
         const parentId = currentFolder?.FID || '';
-        const filtered = allFiles.filter(file => {
+        const filtered = filesArray.filter(file => {
             const fileParent = file.parentID || '';
             return fileParent === parentId || (fileParent === '/' && parentId === '');
         });
@@ -104,7 +143,7 @@ const HomeScreen = ({ navigation, route }) => {
     };
 
     const handleFilePress = async (file) => {
-        if (file.isDir && viewType === 'my-drive') {
+        if (file.isDir && (viewType === 'my-drive' || viewType === 'my-drive-owned')) {
             setFolderPath([...folderPath, file]);
             setCurrentFolder(file);
         } else if (!file.isDir) {
@@ -295,10 +334,14 @@ const HomeScreen = ({ navigation, route }) => {
 
     const getViewTitle = () => {
         switch (viewType) {
+            case 'home': return 'Home';
             case 'shared': return 'Shared with me';
             case 'starred': return 'Starred';
             case 'recent': return 'Recent';
             case 'trash': return 'Trash';
+            case 'my-drive-owned':
+                if (currentFolder) return currentFolder.name;
+                return 'My Drive';
             default:
                 if (currentFolder) return currentFolder.name;
                 return 'My Drive';
@@ -307,25 +350,32 @@ const HomeScreen = ({ navigation, route }) => {
 
     const getEmptyMessage = () => {
         switch (viewType) {
+            case 'home': return 'Welcome to Drive';
             case 'shared': return 'No files have been shared with you';
             case 'starred': return 'No starred files';
             case 'recent': return 'No recent files';
             case 'trash': return 'Trash is empty';
+            case 'my-drive-owned': return 'No files in your drive';
             default: return 'This folder is empty';
         }
     };
 
     const getEmptyIcon = () => {
         switch (viewType) {
+            case 'home': return 'home';
             case 'shared': return 'people';
             case 'starred': return 'star-border';
             case 'recent': return 'access-time';
             case 'trash': return 'delete-outline';
+            case 'my-drive-owned': return 'folder';
             default: return 'folder-open';
         }
     };
 
-    const isOwner = (file) => file?.ownerID === user?.id;
+    const isOwner = (file) => {
+        const userId = user?.id || user?._id;
+        return file?.ownerID === userId || file?.ownerID === user?.id || file?.ownerID === user?._id;
+    };
 
     return (
         <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -374,7 +424,7 @@ const HomeScreen = ({ navigation, route }) => {
             </View>
 
             {/* Breadcrumb for My Drive */}
-            {viewType === 'my-drive' && folderPath.length > 0 && (
+            {(viewType === 'my-drive' || viewType === 'my-drive-owned') && folderPath.length > 0 && (
                 <View style={[styles.breadcrumb, { backgroundColor: theme.surface }]}>
                     <TouchableOpacity onPress={navigateToRoot} style={styles.breadcrumbItem}>
                         <MaterialIcons name="home" size={20} color={theme.primary} />
@@ -404,37 +454,60 @@ const HomeScreen = ({ navigation, route }) => {
             )}
 
             {/* Title Bar */}
-            <View style={styles.titleBar}>
-                {viewType === 'my-drive' && folderPath.length > 0 ? (
-                    <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
-                        <MaterialIcons name="arrow-back" size={24} color={theme.icon} />
-                    </TouchableOpacity>
-                ) : null}
-                <Text style={[styles.title, { color: theme.text }]}>{getViewTitle()}</Text>
-                {viewType === 'trash' && files.length > 0 && (
-                    <TouchableOpacity onPress={handleEmptyTrash} style={styles.emptyTrashButton}>
-                        <Text style={[styles.emptyTrashText, { color: theme.primary }]}>Empty trash</Text>
-                    </TouchableOpacity>
-                )}
-            </View>
+            {viewType !== 'home' && (
+                <View style={styles.titleBar}>
+                    {(viewType === 'my-drive' || viewType === 'my-drive-owned') && folderPath.length > 0 ? (
+                        <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
+                            <MaterialIcons name="arrow-back" size={24} color={theme.icon} />
+                        </TouchableOpacity>
+                    ) : null}
+                    <Text style={[styles.title, { color: theme.text }]}>{getViewTitle()}</Text>
+                    {viewType === 'trash' && files.length > 0 && (
+                        <TouchableOpacity onPress={handleEmptyTrash} style={styles.emptyTrashButton}>
+                            <Text style={[styles.emptyTrashText, { color: theme.primary }]}>Empty trash</Text>
+                        </TouchableOpacity>
+                    )}
+                </View>
+            )}
 
-            {/* File List */}
-            <FileList
-                files={files}
-                onFilePress={handleFilePress}
-                onFileLongPress={handleFileLongPress}
-                selectedFile={selectedFile}
-                viewMode={viewMode}
-                loading={loading}
-                refreshing={refreshing}
-                onRefresh={handleRefresh}
-                emptyMessage={getEmptyMessage()}
-                emptyIcon={getEmptyIcon()}
-                theme={theme}
-            />
+            {/* Home View - Recent Files */}
+            {viewType === 'home' ? (
+                <View style={styles.homeContainer}>
+                    <Text style={[styles.welcomeTitle, { color: theme.text }]}>Welcome, {user?.name?.split(' ')[0] || 'User'}</Text>
+                    <Text style={[styles.sectionTitle, { color: theme.textSecondary, paddingHorizontal: 16 }]}>Recent files</Text>
+                    <FileList
+                        files={recentFiles}
+                        onFilePress={handleFilePress}
+                        onFileLongPress={handleFileLongPress}
+                        selectedFile={selectedFile}
+                        viewMode={viewMode}
+                        loading={loading}
+                        refreshing={refreshing}
+                        onRefresh={handleRefresh}
+                        emptyMessage="No recent files"
+                        emptyIcon="access-time"
+                        theme={theme}
+                    />
+                </View>
+            ) : (
+                /* File List for other views */
+                <FileList
+                    files={files}
+                    onFilePress={handleFilePress}
+                    onFileLongPress={handleFileLongPress}
+                    selectedFile={selectedFile}
+                    viewMode={viewMode}
+                    loading={loading}
+                    refreshing={refreshing}
+                    onRefresh={handleRefresh}
+                    emptyMessage={getEmptyMessage()}
+                    emptyIcon={getEmptyIcon()}
+                    theme={theme}
+                />
+            )}
 
             {/* FAB for creating new items */}
-            {viewType === 'my-drive' && (
+            {(viewType === 'my-drive' || viewType === 'my-drive-owned') && (
                 <TouchableOpacity
                     style={[styles.fab, { backgroundColor: theme.background, borderColor: theme.border }]}
                     onPress={() => setNewItemVisible(true)}
@@ -607,6 +680,21 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.25,
         shadowRadius: 4,
         borderWidth: 1,
+    },
+    homeContainer: {
+        flex: 1,
+    },
+    welcomeTitle: {
+        fontSize: 24,
+        fontWeight: '400',
+        marginTop: 16,
+        marginBottom: 16,
+        paddingHorizontal: 16,
+    },
+    sectionTitle: {
+        fontSize: 14,
+        fontWeight: '500',
+        marginBottom: 12,
     },
 });
 
