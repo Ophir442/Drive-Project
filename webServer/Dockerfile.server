@@ -7,7 +7,7 @@ WORKDIR /usr/src/app
 COPY package*.json ./
 
 # Install dependencies
-RUN npm install express dotenv body-parser cors
+RUN npm install express dotenv body-parser cors mongoose
 
 # Copy the rest of the web server code
 COPY . .

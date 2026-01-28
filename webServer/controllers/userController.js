@@ -1,72 +1,66 @@
 const User = require('../models/user');
 
 const usersController = {
+    register: async (req, res) => {
+        try {
+            const { name, gmail, password, image } = req.body;
 
-    /**
-     * Expects: { name, gmail, password, image } (from the REQUEST BODY)
-     * Return: JSON: { message }
-     */
-    register: (req, res) => {
-        const { name, gmail, password, image } = req.body;
+            if (!name || !gmail || !password || !image) {
+                return res.status(400).json({ error: "400 Bad Request" });
+            }
+            if (password.length < 8) {
+                return res.status(400).json({ error: "Password must be at least 8 characters long" });
+            }
 
-        if (!name || !gmail || !password || !image) {
-            return res.status(400).json({ error: "400 Bad Request" });
+            const existingUser = await User.findByGmail(gmail);
+            if (existingUser) {
+                return res.status(409).json({ error: "409 Conflict" });
+            }
+
+            await User.createUser({ name, gmail, password, image });
+            res.status(201).json({ message: "201 Created" });
+        } catch (error) {
+            res.status(500).json({ error: "Internal Server Error" });
         }
-
-        // Password validation: minimum 8 characters
-        if (password.length < 8) {
-            return res.status(400).json({ error: "Password must be at least 8 characters long" });
-        }
-
-        if (User.findByGmail(gmail)) {
-            return res.status(404).json({ error: "404 Not Found" });
-        }
-
-        User.create({ name, gmail, password, image });
-        res.status(201).json({ message: "201 Created" });
     },
 
-    /**
-     * Expects: param: gmail (from the URL PARAMETERS)
-     * Return: JSON: name, gmail, image
-     */
-    getUserInfo: (req, res) => {
-        const userID = req.params.id;
-        
-        const user = User.findByID(userID);
+    getUserInfo: async (req, res) => {
+        try {
+            const userID = req.params.id;
+            const user = await User.findByID(userID);
 
-        if (!user) {
-            return res.status(404).json({ error: "404 Not Found" });
+            if (!user) {
+                return res.status(404).json({ error: "404 Not Found" });
+            }
+
+            res.status(200).json({
+                name: user.name,
+                ID: user._id,
+                gmail: user.gmail,
+                image: user.image
+            });
+        } catch (error) {
+            res.status(500).json({ error: "Internal Server Error" });
         }
-
-        res.status(200).json({
-            name: user.name,
-            ID: userID,
-            gmail: user.gmail,
-            image: user.image
-        });
     },
 
-    /**
-     * Expects: { gmail, password } (from the REQUEST BODY)
-     * Return: JSON: { gmail }
-     */
-    login: (req, res) => {
-        const { gmail, password } = req.body;
+    login: async (req, res) => {
+        try {
+            const { gmail, password } = req.body;
+            if (!gmail || !password) {
+                return res.status(400).json({ error: "400 Bad Request" });
+            }
 
-        if (!gmail || !password) {
-            return res.status(400).json({ error: "400 Bad Request" });
+            const user = await User.findByGmail(gmail);
+
+            if (!user || !user.verifyPassword(password)) {
+                return res.status(404).json({ error: "404 Not Found" });
+            }
+
+            res.status(200).send(String(user._id));
+        } catch (error) {
+            res.status(500).json({ error: "Internal Server Error" });
         }
-
-        const user = User.findByGmail(gmail);
-
-        if (!user || !user.verifyPassword(password)) {
-            return res.status(404).json({ error: "404 Not Found" });
-        }
-
-        // Return the userID as plain text (to be used as token in authorization)
-        const userID = Array.from(require('../models/DataBase').users.entries()).find(([id, u]) => u.gmail === gmail)[0];
-        res.status(200).send(String(userID));
     }
 };
 
