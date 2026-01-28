@@ -66,19 +66,31 @@ const formatSize = (bytes) => {
     return `${size.toFixed(1)} ${units[unitIndex]}`;
 };
 
-const FileItem = ({ file, onPress, onLongPress, isSelected, viewMode = 'list' }) => {
+const FileItem = ({ file, onPress, onLongPress, isSelected, viewMode = 'list', theme }) => {
     const icon = getFileIcon(file);
+    const colors = theme || {
+        background: '#FFFFFF',
+        text: '#202124',
+        textSecondary: '#5F6368',
+        border: '#E8EAED',
+        primaryLight: '#E8F0FE',
+        icon: '#5F6368'
+    };
 
     if (viewMode === 'grid') {
         return (
             <TouchableOpacity
-                style={[styles.gridItem, isSelected && styles.selectedItem]}
+                style={[
+                    styles.gridItem,
+                    { backgroundColor: colors.background, borderColor: colors.border },
+                    isSelected && { backgroundColor: colors.primaryLight }
+                ]}
                 onPress={() => onPress(file)}
                 onLongPress={() => onLongPress(file)}
             >
                 <View style={styles.gridIconContainer}>
                     {file.isDir ? (
-                        <MaterialIcons name="folder" size={64} color="#5F6368" />
+                        <MaterialIcons name="folder" size={64} color={colors.icon} />
                     ) : file.mimeType?.startsWith('image/') && file.thumbnail ? (
                         <Image source={{ uri: file.thumbnail }} style={styles.gridThumbnail} />
                     ) : (
@@ -93,7 +105,7 @@ const FileItem = ({ file, onPress, onLongPress, isSelected, viewMode = 'list' })
                         />
                     )}
                 </View>
-                <Text style={styles.gridFileName} numberOfLines={2}>
+                <Text style={[styles.gridFileName, { color: colors.text }]} numberOfLines={2}>
                     {file.name}
                 </Text>
             </TouchableOpacity>
@@ -102,7 +114,11 @@ const FileItem = ({ file, onPress, onLongPress, isSelected, viewMode = 'list' })
 
     return (
         <TouchableOpacity
-            style={[styles.listItem, isSelected && styles.selectedItem]}
+            style={[
+                styles.listItem,
+                { backgroundColor: colors.background, borderBottomColor: colors.border },
+                isSelected && { backgroundColor: colors.primaryLight }
+            ]}
             onPress={() => onPress(file)}
             onLongPress={() => onLongPress(file)}
         >
@@ -110,18 +126,18 @@ const FileItem = ({ file, onPress, onLongPress, isSelected, viewMode = 'list' })
                 <MaterialIcons name={icon.name} size={24} color={icon.color} />
             </View>
             <View style={styles.fileInfo}>
-                <Text style={styles.fileName} numberOfLines={1}>
+                <Text style={[styles.fileName, { color: colors.text }]} numberOfLines={1}>
                     {file.name}
                 </Text>
                 <View style={styles.fileDetails}>
                     {file.ownerName && file.ownerID !== file.currentUserId && (
-                        <Text style={styles.ownerText}>{file.ownerName}</Text>
+                        <Text style={[styles.ownerText, { color: colors.textSecondary }]}>{file.ownerName}</Text>
                     )}
-                    <Text style={styles.dateText}>{formatDate(file.modifiedAt)}</Text>
+                    <Text style={[styles.dateText, { color: colors.textSecondary }]}>{formatDate(file.modifiedAt)}</Text>
                     {!file.isDir && file.size > 0 && (
                         <>
-                            <Text style={styles.separator}> - </Text>
-                            <Text style={styles.sizeText}>{formatSize(file.size)}</Text>
+                            <Text style={[styles.separator, { color: colors.textSecondary }]}> - </Text>
+                            <Text style={[styles.sizeText, { color: colors.textSecondary }]}>{formatSize(file.size)}</Text>
                         </>
                     )}
                 </View>
@@ -134,7 +150,7 @@ const FileItem = ({ file, onPress, onLongPress, isSelected, viewMode = 'list' })
                     style={styles.moreButton}
                     onPress={() => onLongPress(file)}
                 >
-                    <MaterialIcons name="more-vert" size={24} color="#5F6368" />
+                    <MaterialIcons name="more-vert" size={24} color={colors.icon} />
                 </TouchableOpacity>
             </View>
         </TouchableOpacity>
@@ -147,22 +163,17 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 12,
         paddingHorizontal: 16,
-        backgroundColor: '#FFFFFF',
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     gridItem: {
         width: '48%',
-        backgroundColor: '#FFFFFF',
         borderRadius: 8,
         padding: 12,
         marginBottom: 12,
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E8EAED',
     },
     selectedItem: {
-        backgroundColor: '#E8F0FE',
     },
     iconContainer: {
         width: 40,
@@ -195,12 +206,10 @@ const styles = StyleSheet.create({
     fileName: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#202124',
         marginBottom: 2,
     },
     gridFileName: {
         fontSize: 13,
-        color: '#202124',
         textAlign: 'center',
     },
     fileDetails: {
@@ -209,19 +218,15 @@ const styles = StyleSheet.create({
     },
     ownerText: {
         fontSize: 12,
-        color: '#5F6368',
         marginRight: 8,
     },
     dateText: {
         fontSize: 12,
-        color: '#5F6368',
     },
     separator: {
-        color: '#5F6368',
     },
     sizeText: {
         fontSize: 12,
-        color: '#5F6368',
     },
     rightIcons: {
         flexDirection: 'row',

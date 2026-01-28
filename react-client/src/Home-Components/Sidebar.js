@@ -138,7 +138,7 @@ export default function Sidebar({
     ];
 
     const isActive = (id) => {
-        if (id === 'myDrive') return currentView === 'myDrive' && currentPath.length === 1;
+        if (id === 'myDrive') return currentView === 'myDrive';
         return currentView === id;
     };
 

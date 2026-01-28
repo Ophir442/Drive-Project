@@ -12,7 +12,18 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
-const MoveModal = ({ visible, file, folders, onClose, onMove }) => {
+const MoveModal = ({ visible, file, folders, onClose, onMove, theme: propTheme }) => {
+    // Default theme colors if not provided
+    const theme = propTheme || {
+        background: '#FFFFFF',
+        surface: '#F8F9FA',
+        text: '#202124',
+        textSecondary: '#5F6368',
+        primary: '#1A73E8',
+        primaryLight: '#E8F0FE',
+        border: '#E8EAED',
+        icon: '#5F6368',
+    };
     const [selectedFolder, setSelectedFolder] = useState(null);
     const [loading, setLoading] = useState(false);
     const [currentPath, setCurrentPath] = useState([]);
@@ -82,28 +93,28 @@ const MoveModal = ({ visible, file, folders, onClose, onMove }) => {
             onRequestClose={onClose}
         >
             <Pressable style={styles.overlay} onPress={onClose}>
-                <Pressable style={styles.dialog}>
-                    <View style={styles.header}>
-                        <Text style={styles.title}>Move "{file?.name}"</Text>
+                <Pressable style={[styles.dialog, { backgroundColor: theme.background }]}>
+                    <View style={[styles.header, { borderBottomColor: theme.border }]}>
+                        <Text style={[styles.title, { color: theme.text }]}>Move "{file?.name}"</Text>
                     </View>
 
-                    <View style={styles.breadcrumb}>
+                    <View style={[styles.breadcrumb, { backgroundColor: theme.surface }]}>
                         {currentPath.length > 0 && (
                             <TouchableOpacity
                                 style={styles.backButton}
                                 onPress={navigateBack}
                             >
-                                <MaterialIcons name="arrow-back" size={24} color="#5F6368" />
+                                <MaterialIcons name="arrow-back" size={24} color={theme.icon} />
                             </TouchableOpacity>
                         )}
-                        <MaterialIcons name="folder" size={24} color="#5F6368" />
-                        <Text style={styles.breadcrumbText}>{currentFolderName}</Text>
+                        <MaterialIcons name="folder" size={24} color={theme.icon} />
+                        <Text style={[styles.breadcrumbText, { color: theme.text }]}>{currentFolderName}</Text>
                     </View>
 
                     <View style={styles.folderList}>
                         {currentFolders.length === 0 ? (
                             <View style={styles.emptyContainer}>
-                                <Text style={styles.emptyText}>No folders here</Text>
+                                <Text style={[styles.emptyText, { color: theme.textSecondary }]}>No folders here</Text>
                             </View>
                         ) : (
                             <FlatList
@@ -113,18 +124,19 @@ const MoveModal = ({ visible, file, folders, onClose, onMove }) => {
                                     <TouchableOpacity
                                         style={[
                                             styles.folderItem,
-                                            selectedFolder?.FID === item.FID && styles.selectedFolder
+                                            { borderBottomColor: theme.border },
+                                            selectedFolder?.FID === item.FID && { backgroundColor: theme.primaryLight }
                                         ]}
                                         onPress={() => setSelectedFolder(item)}
                                         onLongPress={() => navigateToFolder(item)}
                                     >
-                                        <MaterialIcons name="folder" size={24} color="#5F6368" />
-                                        <Text style={styles.folderName}>{item.name}</Text>
+                                        <MaterialIcons name="folder" size={24} color={theme.icon} />
+                                        <Text style={[styles.folderName, { color: theme.text }]}>{item.name}</Text>
                                         <TouchableOpacity
                                             style={styles.openButton}
                                             onPress={() => navigateToFolder(item)}
                                         >
-                                            <MaterialIcons name="chevron-right" size={24} color="#5F6368" />
+                                            <MaterialIcons name="chevron-right" size={24} color={theme.icon} />
                                         </TouchableOpacity>
                                     </TouchableOpacity>
                                 )}
@@ -132,16 +144,16 @@ const MoveModal = ({ visible, file, folders, onClose, onMove }) => {
                         )}
                     </View>
 
-                    <View style={styles.buttonRow}>
+                    <View style={[styles.buttonRow, { borderTopColor: theme.border }]}>
                         <TouchableOpacity
                             style={styles.cancelButton}
                             onPress={onClose}
                         >
-                            <Text style={styles.cancelButtonText}>Cancel</Text>
+                            <Text style={[styles.cancelButtonText, { color: theme.primary }]}>Cancel</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                            style={[styles.moveButton, loading && styles.buttonDisabled]}
+                            style={[styles.moveButton, { backgroundColor: theme.primary }, loading && styles.buttonDisabled]}
                             onPress={handleMove}
                             disabled={loading}
                         >
@@ -167,7 +179,6 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     dialog: {
-        backgroundColor: '#FFFFFF',
         borderRadius: 12,
         width: '100%',
         maxWidth: 400,
@@ -176,18 +187,15 @@ const styles = StyleSheet.create({
     header: {
         padding: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     title: {
         fontSize: 18,
         fontWeight: '500',
-        color: '#202124',
     },
     breadcrumb: {
         flexDirection: 'row',
         alignItems: 'center',
         padding: 16,
-        backgroundColor: '#F8F9FA',
     },
     backButton: {
         marginRight: 12,
@@ -195,7 +203,6 @@ const styles = StyleSheet.create({
     breadcrumbText: {
         fontSize: 16,
         fontWeight: '500',
-        color: '#202124',
         marginLeft: 12,
     },
     folderList: {
@@ -210,22 +217,18 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         fontSize: 14,
-        color: '#5F6368',
     },
     folderItem: {
         flexDirection: 'row',
         alignItems: 'center',
         padding: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     selectedFolder: {
-        backgroundColor: '#E8F0FE',
     },
     folderName: {
         flex: 1,
         fontSize: 16,
-        color: '#202124',
         marginLeft: 16,
     },
     openButton: {
@@ -236,7 +239,6 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
         padding: 16,
         borderTopWidth: 1,
-        borderTopColor: '#E8EAED',
     },
     cancelButton: {
         paddingVertical: 12,
@@ -245,17 +247,15 @@ const styles = StyleSheet.create({
     },
     cancelButtonText: {
         fontSize: 16,
-        color: '#1A73E8',
         fontWeight: '500',
     },
     moveButton: {
-        backgroundColor: '#1A73E8',
         paddingVertical: 12,
         paddingHorizontal: 24,
         borderRadius: 8,
     },
     buttonDisabled: {
-        backgroundColor: '#A8C7FA',
+        opacity: 0.6,
     },
     moveButtonText: {
         fontSize: 16,

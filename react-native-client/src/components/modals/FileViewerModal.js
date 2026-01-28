@@ -22,7 +22,19 @@ import * as Sharing from 'expo-sharing';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = false }) => {
+const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = false, theme: propTheme }) => {
+    // Default theme colors if not provided
+    const theme = propTheme || {
+        background: '#FFFFFF',
+        surface: '#F8F9FA',
+        surfaceVariant: '#F1F3F4',
+        text: '#202124',
+        textSecondary: '#5F6368',
+        primary: '#1A73E8',
+        primaryLight: '#E8F0FE',
+        border: '#E8EAED',
+        icon: '#5F6368',
+    };
     const [editedContent, setEditedContent] = useState('');
     const [isEditing, setIsEditing] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -182,8 +194,8 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
         if (loading && !editedContent) {
             return (
                 <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color="#1A73E8" />
-                    <Text style={styles.loadingText}>Loading file...</Text>
+                    <ActivityIndicator size="large" color={theme.primary} />
+                    <Text style={[styles.loadingText, { color: theme.textSecondary }]}>Loading file...</Text>
                 </View>
             );
         }
@@ -204,8 +216,8 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
             if (pdfLoading) {
                 return (
                     <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color="#1A73E8" />
-                        <Text style={styles.loadingText}>Preparing PDF...</Text>
+                        <ActivityIndicator size="large" color={theme.primary} />
+                        <Text style={[styles.loadingText, { color: theme.textSecondary }]}>Preparing PDF...</Text>
                     </View>
                 );
             }
@@ -230,18 +242,18 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
             };
 
             return (
-                <View style={styles.pdfContainer}>
+                <View style={[styles.pdfContainer, { backgroundColor: theme.surface }]}>
                     <MaterialIcons name="picture-as-pdf" size={80} color="#EA4335" />
-                    <Text style={styles.pdfFileName}>{file?.name}</Text>
+                    <Text style={[styles.pdfFileName, { color: theme.text }]}>{file?.name}</Text>
                     <TouchableOpacity
-                        style={styles.openPdfButton}
+                        style={[styles.openPdfButton, { backgroundColor: theme.primary }]}
                         onPress={openPdfInViewer}
                         disabled={!pdfUri}
                     >
                         <MaterialIcons name="open-in-new" size={24} color="#FFFFFF" />
                         <Text style={styles.openPdfButtonText}>Open PDF</Text>
                     </TouchableOpacity>
-                    <Text style={styles.pdfHint}>
+                    <Text style={[styles.pdfHint, { color: theme.textSecondary }]}>
                         Tap to open in your device's PDF viewer
                     </Text>
                 </View>
@@ -252,7 +264,7 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
             if (isEditing) {
                 return (
                     <TextInput
-                        style={styles.textEditor}
+                        style={[styles.textEditor, { color: theme.text, backgroundColor: theme.background }]}
                         value={editedContent}
                         onChangeText={updateContent}
                         multiline
@@ -264,7 +276,7 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
 
             return (
                 <ScrollView style={styles.textContainer}>
-                    <Text style={styles.textContent}>
+                    <Text style={[styles.textContent, { color: theme.text }]}>
                         {editedContent || 'No content'}
                     </Text>
                 </ScrollView>
@@ -273,8 +285,8 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
 
         return (
             <View style={styles.unsupportedContainer}>
-                <MaterialIcons name="insert-drive-file" size={64} color="#5F6368" />
-                <Text style={styles.unsupportedText}>
+                <MaterialIcons name="insert-drive-file" size={64} color={theme.icon} />
+                <Text style={[styles.unsupportedText, { color: theme.textSecondary }]}>
                     This file type cannot be previewed.
                 </Text>
             </View>
@@ -287,14 +299,14 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
             animationType="slide"
             onRequestClose={handleClose}
         >
-            <View style={styles.container}>
-                <View style={styles.header}>
+            <View style={[styles.container, { backgroundColor: theme.background }]}>
+                <View style={[styles.header, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
                     <TouchableOpacity onPress={handleClose} style={styles.headerButton}>
-                        <MaterialIcons name="close" size={24} color="#5F6368" />
+                        <MaterialIcons name="close" size={24} color={theme.icon} />
                     </TouchableOpacity>
 
                     <View style={styles.headerTitle}>
-                        <Text style={styles.fileName} numberOfLines={1}>
+                        <Text style={[styles.fileName, { color: theme.text }]} numberOfLines={1}>
                             {file?.name}
                         </Text>
                         {hasUnsavedChanges && <Text style={styles.unsavedBadge}>Unsaved</Text>}
@@ -312,7 +324,7 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
                                     <MaterialIcons
                                         name="undo"
                                         size={24}
-                                        color={canUndo ? "#5F6368" : "#DADCE0"}
+                                        color={canUndo ? theme.icon : theme.border}
                                     />
                                 </TouchableOpacity>
 
@@ -325,7 +337,7 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
                                     <MaterialIcons
                                         name="redo"
                                         size={24}
-                                        color={canRedo ? "#5F6368" : "#DADCE0"}
+                                        color={canRedo ? theme.icon : theme.border}
                                     />
                                 </TouchableOpacity>
 
@@ -336,9 +348,9 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
                                     disabled={loading}
                                 >
                                     {loading ? (
-                                        <ActivityIndicator color="#1A73E8" size="small" />
+                                        <ActivityIndicator color={theme.primary} size="small" />
                                     ) : (
-                                        <MaterialIcons name="check" size={24} color="#1A73E8" />
+                                        <MaterialIcons name="check" size={24} color={theme.primary} />
                                     )}
                                 </TouchableOpacity>
                             </View>
@@ -347,13 +359,13 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
                                 onPress={() => setIsEditing(true)}
                                 style={styles.headerButton}
                             >
-                                <MaterialIcons name="edit" size={24} color="#5F6368" />
+                                <MaterialIcons name="edit" size={24} color={theme.icon} />
                             </TouchableOpacity>
                         )
                     )}
                 </View>
 
-                <View style={styles.content}>
+                <View style={[styles.content, { backgroundColor: theme.background }]}>
                     {renderContent()}
                 </View>
             </View>
@@ -364,7 +376,6 @@ const FileViewerModal = ({ visible, file, content, onClose, onSave, canEdit = fa
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
     },
     header: {
         flexDirection: 'row',
@@ -373,8 +384,6 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingTop: Platform.OS === 'ios' ? Constants.statusBarHeight + 12 : (StatusBar.currentHeight || 0) + 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
-        backgroundColor: '#FFFFFF',
     },
     headerButton: {
         padding: 8,
@@ -391,7 +400,6 @@ const styles = StyleSheet.create({
     fileName: {
         fontSize: 18,
         fontWeight: '500',
-        color: '#202124',
         flex: 1,
     },
     unsavedBadge: {
@@ -419,7 +427,6 @@ const styles = StyleSheet.create({
     loadingText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#5F6368',
     },
     imageContainer: {
         flex: 1,
@@ -440,12 +447,10 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         padding: 32,
-        backgroundColor: '#F5F5F5',
     },
     pdfFileName: {
         fontSize: 18,
         fontWeight: '500',
-        color: '#202124',
         marginTop: 16,
         marginBottom: 24,
         textAlign: 'center',
@@ -453,7 +458,6 @@ const styles = StyleSheet.create({
     openPdfButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#1A73E8',
         paddingVertical: 14,
         paddingHorizontal: 28,
         borderRadius: 24,
@@ -467,7 +471,6 @@ const styles = StyleSheet.create({
     pdfHint: {
         marginTop: 16,
         fontSize: 14,
-        color: '#5F6368',
         textAlign: 'center',
     },
     textContainer: {
@@ -477,7 +480,6 @@ const styles = StyleSheet.create({
     textContent: {
         fontSize: 14,
         lineHeight: 22,
-        color: '#202124',
         fontFamily: 'monospace',
     },
     textEditor: {
@@ -485,7 +487,6 @@ const styles = StyleSheet.create({
         padding: 16,
         fontSize: 14,
         lineHeight: 22,
-        color: '#202124',
         fontFamily: 'monospace',
         textAlignVertical: 'top',
     },
@@ -498,7 +499,6 @@ const styles = StyleSheet.create({
     unsupportedText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#5F6368',
         textAlign: 'center',
     },
 });
