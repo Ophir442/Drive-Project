@@ -274,16 +274,6 @@ const HomeScreen = ({ navigation, route }) => {
         );
     };
 
-    const handleRemoveAccess = async () => {
-        if (!selectedFile) return;
-        try {
-            await api.removeAccess(selectedFile.FID);
-            fetchFiles();
-        } catch (error) {
-            Alert.alert('Error', 'Failed to remove access');
-        }
-    };
-
     const handleCopy = async () => {
         if (!selectedFile) return;
         try {
@@ -530,7 +520,6 @@ const HomeScreen = ({ navigation, route }) => {
                 onDelete={handleDelete}
                 onRestore={handleRestore}
                 onPermanentDelete={handlePermanentDelete}
-                onRemoveAccess={handleRemoveAccess}
                 isTrash={viewType === 'trash'}
                 isOwner={isOwner(selectedFile)}
             />

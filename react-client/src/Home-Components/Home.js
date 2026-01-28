@@ -435,17 +435,6 @@ export default function Home() {
         }
     };
 
-    const removeAccess = async (f) => {
-        if (!window.confirm(`Remove "${f.name || f.fileName}" from your shared files?`)) return;
-        try {
-            await api.removeAccess(getId(f));
-            load();
-            setMenu(null);
-        } catch (e) {
-            alert('Failed to remove access');
-        }
-    };
-
     const emptyTrash = async () => {
         if (!window.confirm('Empty trash?')) return;
         try {
@@ -790,7 +779,6 @@ export default function Home() {
                 onDelete={trash}
                 onRestore={restore}
                 onPermanentDelete={permDelete}
-                onRemoveAccess={removeAccess}
             />
 
             <NewItemModal

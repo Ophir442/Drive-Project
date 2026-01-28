@@ -22,7 +22,6 @@ const FileActionSheet = ({
     onDelete,
     onRestore,
     onPermanentDelete,
-    onRemoveAccess,
     isTrash = false,
     isOwner = true
 }) => {
@@ -55,11 +54,7 @@ const FileActionSheet = ({
             onPress: onToggleStar
         });
 
-        if (isOwner) {
-            actions.push({ icon: 'delete', label: 'Remove', onPress: onDelete, destructive: true });
-        } else {
-            actions.push({ icon: 'remove-circle-outline', label: 'Remove access', onPress: onRemoveAccess, destructive: true });
-        }
+        actions.push({ icon: 'delete', label: 'Move to Trash', onPress: onDelete, destructive: true });
     }
 
     return (
