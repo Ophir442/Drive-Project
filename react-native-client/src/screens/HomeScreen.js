@@ -10,7 +10,6 @@ import {
     StatusBar
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { CommonActions } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -461,13 +460,8 @@ const HomeScreen = ({ navigation, route }) => {
     const isSpecialView = viewType === 'recent' || viewType === 'trash';
 
     const handleBackToHome = () => {
-        // Reset the Home stack to show home view
-        navigation.dispatch(
-            CommonActions.reset({
-                index: 0,
-                routes: [{ name: 'HomeMain', params: { viewType: 'home' } }],
-            })
-        );
+        // Replace current screen with home view to force re-render
+        navigation.replace('HomeMain', { viewType: 'home' });
     };
 
     return (
