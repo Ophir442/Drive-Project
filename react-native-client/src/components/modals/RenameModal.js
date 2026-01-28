@@ -12,8 +12,10 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { validateFileName } from '../../utils/validation';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const RenameModal = ({ visible, file, onClose, onRename }) => {
+    const { theme } = useTheme();
     const [name, setName] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -56,16 +58,17 @@ const RenameModal = ({ visible, file, onClose, onRename }) => {
             onRequestClose={onClose}
         >
             <Pressable style={styles.overlay} onPress={onClose}>
-                <Pressable style={styles.dialog}>
-                    <Text style={styles.title}>Rename</Text>
+                <Pressable style={[styles.dialog, { backgroundColor: theme.surface }]}>
+                    <Text style={[styles.title, { color: theme.text }]}>Rename</Text>
 
                     <TextInput
-                        style={[styles.input, error && styles.inputError]}
+                        style={[styles.input, { backgroundColor: theme.surfaceVariant, color: theme.text }, error && styles.inputError]}
                         value={name}
                         onChangeText={(text) => {
                             setName(text);
                             setError('');
                         }}
+                        placeholderTextColor={theme.textSecondary}
                         autoFocus
                         selectTextOnFocus
                     />
@@ -76,11 +79,11 @@ const RenameModal = ({ visible, file, onClose, onRename }) => {
                             style={styles.cancelButton}
                             onPress={onClose}
                         >
-                            <Text style={styles.cancelButtonText}>Cancel</Text>
+                            <Text style={[styles.cancelButtonText, { color: theme.primary }]}>Cancel</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                            style={[styles.renameButton, loading && styles.buttonDisabled]}
+                            style={[styles.renameButton, { backgroundColor: theme.primary }, loading && { opacity: 0.5 }]}
                             onPress={handleRename}
                             disabled={loading}
                         >
@@ -106,7 +109,6 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     dialog: {
-        backgroundColor: '#FFFFFF',
         borderRadius: 12,
         padding: 24,
         width: '100%',
@@ -115,16 +117,13 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 20,
         fontWeight: '500',
-        color: '#202124',
         marginBottom: 16,
     },
     input: {
-        backgroundColor: '#F1F3F4',
         borderRadius: 8,
         paddingHorizontal: 16,
         paddingVertical: 12,
         fontSize: 16,
-        color: '#202124',
     },
     inputError: {
         borderColor: '#D93025',
@@ -147,17 +146,12 @@ const styles = StyleSheet.create({
     },
     cancelButtonText: {
         fontSize: 16,
-        color: '#1A73E8',
         fontWeight: '500',
     },
     renameButton: {
-        backgroundColor: '#1A73E8',
         paddingVertical: 12,
         paddingHorizontal: 24,
         borderRadius: 8,
-    },
-    buttonDisabled: {
-        backgroundColor: '#A8C7FA',
     },
     renameButtonText: {
         fontSize: 16,

@@ -28,8 +28,7 @@ export default function ContextMenu({
     onCopy,
     onDelete,
     onRestore,
-    onPermanentDelete,
-    onRemoveAccess
+    onPermanentDelete
 }) {
     if (!contextMenu) return null;
 
@@ -37,7 +36,6 @@ export default function ContextMenu({
     const owner = isOwner(file);
     const dark = theme === 'dark';
     const inTrash = currentView === 'trash';
-    const isShared = currentView === 'shared' || (!owner && !inTrash);
 
     // Calculate menu height based on number of items
     // Each menu item is ~36px, each hr is ~8px
@@ -135,15 +133,15 @@ export default function ContextMenu({
                             />
                         </>
                     )}
-                    {isShared && !owner && (
+                    {!owner && (
                         <>
                             <hr className="my-1 mx-3" />
                             <MenuItem
-                                icon="remove_circle"
-                                label="Remove"
+                                icon="delete"
+                                label="Trash"
                                 dark={dark}
                                 danger
-                                onClick={() => onRemoveAccess(file)}
+                                onClick={() => onDelete(file)}
                             />
                         </>
                     )}

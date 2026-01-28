@@ -34,31 +34,55 @@ const DrawerContent = ({ navigation, state }) => {
         const currentTabIndex = tabState?.index ?? 0;
         const currentTabName = tabState?.routes?.[currentTabIndex]?.name;
 
-        if (item.tab) {
-            return currentTabName === item.tab;
-        }
-
-        // For items without tabs (recent, trash), check the nested viewType
+        // Get the current viewType from the nested stack
         const currentRoute = tabState?.routes?.[currentTabIndex];
         const stackState = currentRoute?.state;
         const currentScreen = stackState?.routes?.[stackState?.index ?? 0];
         const currentViewType = currentScreen?.params?.viewType;
 
-        return item.viewType === currentViewType;
+        // For items with viewType (recent, trash), check if viewType matches
+        if (item.viewType) {
+            return currentTabName === 'Home' && item.viewType === currentViewType;
+        }
+
+        // For tab items
+        if (item.tab) {
+            if (item.tab === 'Home') {
+                // Home tab is only active if viewType is 'home' or undefined (not recent/trash)
+                return currentTabName === 'Home' && (!currentViewType || currentViewType === 'home');
+            }
+            return currentTabName === item.tab;
+        }
+
+        return false;
     };
 
     const handleNavigation = (item) => {
         navigation.closeDrawer();
         if (item.tab) {
             // Navigate to a bottom tab
-            navigation.navigate('MainTabs', { screen: item.tab });
+            if (item.tab === 'Home') {
+                // For Home tab, explicitly set viewType to 'home' to reset state
+                // First navigate to Home tab, then reset the stack inside it
+                navigation.navigate('MainTabs', {
+                    screen: 'Home',
+                    params: {
+                        screen: 'HomeMain',
+                        params: { viewType: 'home' },
+                        initial: false
+                    }
+                });
+            } else {
+                navigation.navigate('MainTabs', { screen: item.tab });
+            }
         } else if (item.viewType) {
             // Navigate to Home tab with specific viewType (for recent, trash)
             navigation.navigate('MainTabs', {
                 screen: 'Home',
                 params: {
                     screen: 'HomeMain',
-                    params: { viewType: item.viewType }
+                    params: { viewType: item.viewType },
+                    initial: false
                 }
             });
         }

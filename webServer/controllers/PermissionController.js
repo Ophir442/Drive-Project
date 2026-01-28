@@ -1,21 +1,39 @@
+const mongoose = require('mongoose');
 const Permission = require('../models/Permission');
 const User = require('../models/user');
 const FileInfo = require('../models/FileInfo');
 
-// Returns all permissions for a specific file
+// Returns all permissions for a specific file with user details
 exports.getPermissions = async (req, res) => {
     try {
         const fileID = req.params.id;
 
         // Check if file exists using Mongoose
         const fileExists = await FileInfo.findInFiles(fileID);
-        if (fileExists) {
-            const permissionsOfFile = await Permission.getPermissionsByFileID(fileID);
-            res.status(200).json(permissionsOfFile);
-        } else {
-            res.status(404).json({ message: 'File not found' });
+        if (!fileExists) {
+            return res.status(404).json({ message: 'File not found' });
         }
+
+        const permissionsOfFile = await Permission.getPermissionsByFileID(fileID);
+
+        // Enrich permissions with user details
+        const enrichedPermissions = await Promise.all(
+            permissionsOfFile.map(async (perm) => {
+                const user = await User.findByID(perm.userID);
+                return {
+                    pid: perm.pid || perm._id,
+                    fileID: perm.fileID,
+                    userID: perm.userID,
+                    role: perm.role,
+                    userName: user ? user.name : 'Unknown',
+                    userEmail: user ? user.gmail : ''
+                };
+            })
+        );
+
+        res.status(200).json(enrichedPermissions);
     } catch (error) {
+        console.error('Get permissions error:', error);
         res.status(500).json({ message: 'Server Error' });
     }
 };
@@ -75,7 +93,7 @@ exports.createPermission = async (req, res) => {
             if (!targetUser) {
                 return res.status(404).json({ message: 'User not found' });
             }
-            PuserID = String(targetUser._id);
+            PuserID = targetUser._id; // Keep as ObjectId, not string
         }
 
         // Normalize Role

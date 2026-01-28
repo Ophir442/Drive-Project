@@ -144,7 +144,7 @@ export default function Sidebar({
 
     const handleNav = (id) => {
         setCurrentView(id);
-        if (id === 'myDrive') {
+        if (id === 'myDrive' || id === 'home') {
             setCurrentPath([{ id: '', name: 'My Drive' }]);
         }
     };

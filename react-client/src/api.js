@@ -172,7 +172,7 @@ export const api = {
         const res = await fetch(`${BASE_URL}/files/${fileID}/permissions`, {
             method: 'POST',
             headers: api.getHeaders(),
-            body: JSON.stringify({ email: email, privilege: permission.toUpperCase() })
+            body: JSON.stringify({ email: email, privilege: permission })
         });
 
         if (!res.ok) {
@@ -180,6 +180,33 @@ export const api = {
             console.error("Share Error:", errorData);
             throw new Error(errorData.message || 'Failed to share file');
         }
+        return res.json();
+    },
+
+    getPermissions: async (fileID) => {
+        const res = await fetch(`${BASE_URL}/files/${fileID}/permissions`, {
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to get permissions');
+        return res.json();
+    },
+
+    updatePermission: async (fileID, permissionId, role) => {
+        const res = await fetch(`${BASE_URL}/files/${fileID}/permissions/${permissionId}`, {
+            method: 'PATCH',
+            headers: api.getHeaders(),
+            body: JSON.stringify({ role })
+        });
+        if (!res.ok) throw new Error('Failed to update permission');
+        return res.json();
+    },
+
+    deletePermission: async (fileID, permissionId) => {
+        const res = await fetch(`${BASE_URL}/files/${fileID}/permissions/${permissionId}`, {
+            method: 'DELETE',
+            headers: api.getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to delete permission');
     },
 
     copyFile: async (fileId) => {
