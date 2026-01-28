@@ -1,92 +1,103 @@
-const dataBase = require('./DataBase')
+const mongoose = require('mongoose');
 
-class FileInfo {
+const fileInfoSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    storageNameOfFile: { type: String, required: true },
+    ownerID: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    isDir: { type: Boolean, default: false },
+    parentID: { type: String, default: '/' }, 
+    starredBy: [{ type: String }],
+    trashed: { type: Boolean, default: false },
+    trashedAt: { type: Date, default: null },
+    lastAccessed: { type: Date, default: Date.now },
+    createdAt: { type: Date, default: Date.now },
+    modifiedAt: { type: Date, default: Date.now },
+    mimeType: { type: String, default: null },
+    size: { type: Number, default: 0 }
+});
 
-    constructor(fileID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/', mimeType = null, size = 0) {
-        this.FID = fileID;
-        this.name = nameOfFile;
-        this.ownerID = ownerOfFileID;
-        this.isDir = isDir;
-        this.parentID = parentID;
-        this.storageNameOfFile = storageNameOfFile;
-        this.starredBy = []; // Array of userIDs who starred this file
-        this.trashed = false; // Whether file is in trash
-        this.trashedAt = null; // Timestamp when trashed
-        this.lastAccessed = Date.now(); // Track last access time
-        this.createdAt = Date.now(); // Track creation time
-        this.modifiedAt = Date.now(); // Track last modification time
-        this.mimeType = mimeType; // File MIME type (e.g., 'image/png', 'application/pdf')
-        this.size = size; // File size in bytes
-    }
+fileInfoSchema.virtual('FID').get(function() {
+    return this._id.toHexString();
+});
+fileInfoSchema.set('toJSON', { virtuals: true });
 
-    updateLastAccessed() {
-        this.lastAccessed = Date.now();
-    }
+// Instance Methods
 
-    moveToTrash() {
-        this.trashed = true;
-        this.trashedAt = Date.now();
-    }
+fileInfoSchema.methods.updateLastAccessed = function() {
+    this.lastAccessed = Date.now();
+    return this.save();
+};
 
-    restore() {
-        this.trashed = false;
-        this.trashedAt = null;
-    }
+fileInfoSchema.methods.moveToTrash = function() {
+    this.trashed = true;
+    this.trashedAt = Date.now();
+    return this.save();
+};
 
-    isStarredBy(userID) {
-        return this.starredBy.includes(String(userID));
-    }
+fileInfoSchema.methods.restore = function() {
+    this.trashed = false;
+    this.trashedAt = null;
+    return this.save();
+};
 
-    toggleStar(userID) {
-        const uid = String(userID);
-        if (this.starredBy.includes(uid)) {
-            this.starredBy = this.starredBy.filter(id => id !== uid);
-            return false; // unstarred
-        } else {
-            this.starredBy.push(uid);
-            return true; // starred
-        }
-    }
+fileInfoSchema.methods.isStarredBy = function(userID) {
+    return this.starredBy.includes(String(userID));
+};
 
-    static create(nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/', mimeType = null, size = 0) {
-        const fileID = dataBase.generateFID();
-        const newFileInfo = new FileInfo(fileID, nameOfFile, storageNameOfFile, ownerOfFileID, isDir, parentID, mimeType, size);
-        dataBase.saveInFiles(fileID, newFileInfo);
-        return newFileInfo;
+fileInfoSchema.methods.toggleStar = async function(userID) {
+    const uid = String(userID);
+    const index = this.starredBy.indexOf(uid);
+    let isStarred = false;
+    if (index !== -1) {
+        this.starredBy.splice(index, 1);
+        isStarred = false;
+    } else {
+        this.starredBy.push(uid);
+        isStarred = true;
     }
-    
-    static update(fileID, newNameOfFile, newParentID, newSize = null) {
-        const fileToUpdate = dataBase.findInFiles(fileID);
-        if (fileToUpdate) {
-            if (newNameOfFile) {
-                fileToUpdate.name = newNameOfFile;
-            }
-            if (newParentID !== undefined) {
-                fileToUpdate.parentID = newParentID;
-            }
-            if (newSize !== null) {
-                fileToUpdate.size = newSize;
-            }
-            fileToUpdate.modifiedAt = Date.now();
-            dataBase.saveInFiles(fileID, fileToUpdate);
-            return fileToUpdate;
-        }
-        return null;
-    }
-    
-    static delete(fileID) {
-        return dataBase.deleteFromFiles(fileID);
-    }
-    
-    // static fileByOwnerID(ownerID) {
-    //     const files = [];
-    //     for (const file of dataBase.getAllFiles()) {
-    //         if (file.ownerID === ownerID) {
-    //             files.push(file);
-    //         }
-    //     }
-    //     return files;
-    // }
-}
+    await this.save();
+    return isStarred;
+};
 
+// Static Methods
+
+// Use 'new this' + 'save()' to avoid recursive loop on 'create'
+fileInfoSchema.statics.create = function(nameOfFile, storageNameOfFile, ownerOfFileID, isDir = false, parentID = '/', mimeType = null, size = 0) {
+    const newFile = new this({
+        name: nameOfFile,
+        storageNameOfFile,
+        ownerID: ownerOfFileID,
+        isDir,
+        parentID,
+        mimeType,
+        size
+    });
+    return newFile.save();
+};
+
+fileInfoSchema.statics.update = async function(fileID, newNameOfFile, newParentID, newSize = null) {
+    const file = await this.findById(fileID);
+    if (file) {
+        if (newNameOfFile) file.name = newNameOfFile;
+        if (newParentID !== undefined) file.parentID = newParentID;
+        if (newSize !== null) file.size = newSize;
+        file.modifiedAt = Date.now();
+        return file.save();
+    }
+    return null;
+};
+
+fileInfoSchema.statics.delete = function(fileID) {
+    return this.findByIdAndDelete(fileID);
+};
+
+fileInfoSchema.statics.getAllFiles = function() {
+    return this.find({});
+};
+
+fileInfoSchema.statics.findInFiles = function(fileID) {
+    return this.findById(fileID);
+};
+
+const FileInfo = mongoose.model('FileInfo', fileInfoSchema);
 module.exports = FileInfo;

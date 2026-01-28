@@ -1,60 +1,38 @@
-const db = require('./DataBase');
+const mongoose = require('mongoose');
 
-class User {
-    #password;
+const userSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    gmail: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+    image: { type: String, required: true }
+});
 
-    constructor(name, gmail, password, image) {
-        this.name = name;
-        this.gmail = gmail;
-        this.#password = password;
-        this.image = image;
-    }
+userSchema.methods.verifyPassword = function(inputPassword) {
+    return this.password === inputPassword;
+};
 
-    /**
-     * @param {string} inputPassword 
-     * @returns {boolean}
-     */
-    verifyPassword(inputPassword) {
-        return this.#password === inputPassword;
-    }
+// --- Restored Static Functions ---
 
-    /**
-     * @param {object} userData 
-     * @returns {User}
-     */
-    static create(userData) {
-        const newUser = new User(
-            userData.name,
-            userData.gmail,
-            userData.password,
-            userData.image
-        );
-        
-        const newUserId = db.generateUID();
-        db.users.set(newUserId, newUser);
-        return newUser;
-    }
+userSchema.statics.getAllUsers = function() {
+    return this.find({});
+};
 
-    static getAllUsers() {
-        return Array.from(db.users.values());
-    }
+userSchema.statics.findByGmail = function(gmail) {
+    return this.findOne({ gmail: gmail });
+};
 
-    static findByGmail(gmail) {
-        return Array.from(db.users.values()).find(u => u.gmail === gmail);
-    }
+userSchema.statics.findByID = function(userID) {
+    // Mongoose findById handles string/ObjectId casting automatically
+    return this.findById(userID);
+};
 
+// Wrapper for create to match original static style
+userSchema.statics.createUser = function(userData) {
+    return this.create(userData);
+};
 
-    static findByID(userID) {
-        // go through Map values to find the user
-        // Handle both string and number IDs
-        const searchId = String(userID);
-        for (const [id, user] of db.users.entries()) {
-            if (String(id) === searchId) {
-                return user;
-            }
-        }
-        return null;
-    }
-}
+// Ensure virtuals (like _id to id) are included. (_id, ...)
+userSchema.set('toJSON', { virtuals: true });
 
+const User = mongoose.model('User', userSchema);
 module.exports = User;
