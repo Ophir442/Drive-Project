@@ -12,9 +12,11 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 const DrawerContent = ({ navigation, state }) => {
     const { user } = useAuth();
+    const { theme, isDark, toggleTheme } = useTheme();
 
     const menuItems = [
         { icon: 'home', label: 'Home', route: 'HomeStack', params: { screen: 'Home', params: { viewType: 'my-drive' } } },
@@ -46,13 +48,23 @@ const DrawerContent = ({ navigation, state }) => {
     };
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: theme.background }]}>
             {/* Header */}
             <View style={styles.header}>
                 <View style={styles.logoContainer}>
-                    <MaterialIcons name="cloud" size={32} color="#4285F4" />
-                    <Text style={styles.logoText}>Drive</Text>
+                    <MaterialIcons name="cloud" size={32} color={theme.primary} />
+                    <Text style={[styles.logoText, { color: theme.text }]}>Drive</Text>
                 </View>
+                <TouchableOpacity
+                    style={[styles.themeToggle, { backgroundColor: theme.surfaceVariant }]}
+                    onPress={toggleTheme}
+                >
+                    <MaterialIcons
+                        name={isDark ? 'light-mode' : 'dark-mode'}
+                        size={20}
+                        color={isDark ? '#FDD835' : theme.icon}
+                    />
+                </TouchableOpacity>
             </View>
 
             {/* User Info */}
@@ -60,19 +72,19 @@ const DrawerContent = ({ navigation, state }) => {
                 {user?.image ? (
                     <Image source={{ uri: user.image }} style={styles.avatar} />
                 ) : (
-                    <View style={styles.avatarPlaceholder}>
+                    <View style={[styles.avatarPlaceholder, { backgroundColor: theme.primary }]}>
                         <Text style={styles.avatarText}>
                             {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                         </Text>
                     </View>
                 )}
                 <View style={styles.userInfo}>
-                    <Text style={styles.userName}>{user?.name || 'User'}</Text>
-                    <Text style={styles.userEmail}>{user?.gmail || ''}</Text>
+                    <Text style={[styles.userName, { color: theme.text }]}>{user?.name || 'User'}</Text>
+                    <Text style={[styles.userEmail, { color: theme.textSecondary }]}>{user?.gmail || ''}</Text>
                 </View>
             </View>
 
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
             {/* Menu Items */}
             <ScrollView style={styles.menuContainer}>
@@ -81,18 +93,19 @@ const DrawerContent = ({ navigation, state }) => {
                         key={index}
                         style={[
                             styles.menuItem,
-                            isActive(item) && styles.menuItemActive
+                            isActive(item) && [styles.menuItemActive, { backgroundColor: theme.primaryLight }]
                         ]}
                         onPress={() => handleNavigation(item)}
                     >
                         <MaterialIcons
                             name={item.icon}
                             size={24}
-                            color={isActive(item) ? '#1A73E8' : '#5F6368'}
+                            color={isActive(item) ? theme.primary : theme.icon}
                         />
                         <Text style={[
                             styles.menuLabel,
-                            isActive(item) && styles.menuLabelActive
+                            { color: theme.text },
+                            isActive(item) && [styles.menuLabelActive, { color: theme.primary }]
                         ]}>
                             {item.label}
                         </Text>
@@ -102,15 +115,15 @@ const DrawerContent = ({ navigation, state }) => {
 
             {/* Storage Info */}
             <View style={styles.storageSection}>
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: theme.border }]} />
                 <View style={styles.storageInfo}>
-                    <MaterialIcons name="cloud-queue" size={20} color="#5F6368" />
+                    <MaterialIcons name="cloud-queue" size={20} color={theme.icon} />
                     <View style={styles.storageText}>
-                        <Text style={styles.storageTitle}>Storage</Text>
-                        <View style={styles.progressBar}>
-                            <View style={[styles.progressFill, { width: '25%' }]} />
+                        <Text style={[styles.storageTitle, { color: theme.text }]}>Storage</Text>
+                        <View style={[styles.progressBar, { backgroundColor: theme.surfaceVariant }]}>
+                            <View style={[styles.progressFill, { width: '25%', backgroundColor: theme.primary }]} />
                         </View>
-                        <Text style={styles.storageUsed}>2.5 GB of 15 GB used</Text>
+                        <Text style={[styles.storageUsed, { color: theme.textSecondary }]}>2.5 GB of 15 GB used</Text>
                     </View>
                 </View>
             </View>
@@ -121,9 +134,11 @@ const DrawerContent = ({ navigation, state }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
     },
     header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         paddingTop: Platform.OS === 'ios' ? Constants.statusBarHeight + 16 : (StatusBar.currentHeight || 0) + 16,
         paddingHorizontal: 16,
         paddingBottom: 8,
@@ -135,8 +150,14 @@ const styles = StyleSheet.create({
     logoText: {
         fontSize: 22,
         fontWeight: '500',
-        color: '#202124',
         marginLeft: 12,
+    },
+    themeToggle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     userSection: {
         flexDirection: 'row',
@@ -153,7 +174,6 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: '#1A73E8',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -169,16 +189,13 @@ const styles = StyleSheet.create({
     userName: {
         fontSize: 16,
         fontWeight: '500',
-        color: '#202124',
     },
     userEmail: {
         fontSize: 14,
-        color: '#5F6368',
         marginTop: 2,
     },
     divider: {
         height: 1,
-        backgroundColor: '#E8EAED',
         marginHorizontal: 16,
     },
     menuContainer: {
@@ -194,16 +211,13 @@ const styles = StyleSheet.create({
         borderRadius: 24,
     },
     menuItemActive: {
-        backgroundColor: '#E8F0FE',
     },
     menuLabel: {
         fontSize: 14,
-        color: '#202124',
         marginLeft: 20,
         fontWeight: '500',
     },
     menuLabelActive: {
-        color: '#1A73E8',
     },
     storageSection: {
         paddingBottom: 24,
@@ -221,23 +235,19 @@ const styles = StyleSheet.create({
     storageTitle: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#202124',
         marginBottom: 8,
     },
     progressBar: {
         height: 4,
-        backgroundColor: '#E8EAED',
         borderRadius: 2,
         marginBottom: 8,
     },
     progressFill: {
         height: '100%',
-        backgroundColor: '#1A73E8',
         borderRadius: 2,
     },
     storageUsed: {
         fontSize: 12,
-        color: '#5F6368',
     },
 });
 

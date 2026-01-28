@@ -12,6 +12,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { api } from '../services/api';
 import FileList from '../components/FileList';
 import FileActionSheet from '../components/FileActionSheet';
@@ -23,6 +24,7 @@ import FileViewerModal from '../components/modals/FileViewerModal';
 
 const HomeScreen = ({ navigation, route }) => {
     const { user, logout } = useAuth();
+    const { theme } = useTheme();
     const [files, setFiles] = useState([]);
     const [allFiles, setAllFiles] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -37,6 +39,7 @@ const HomeScreen = ({ navigation, route }) => {
     const [newItemVisible, setNewItemVisible] = useState(false);
     const [renameVisible, setRenameVisible] = useState(false);
     const [moveVisible, setMoveVisible] = useState(false);
+    const [moveFolders, setMoveFolders] = useState([]);
     const [shareVisible, setShareVisible] = useState(false);
     const [fileViewerVisible, setFileViewerVisible] = useState(false);
     const [fileContent, setFileContent] = useState('');
@@ -148,6 +151,18 @@ const HomeScreen = ({ navigation, route }) => {
     const handleMove = async (fileId, parentId) => {
         await api.updateFile(fileId, { newParentID: parentId });
         fetchFiles();
+    };
+
+    const openMoveModal = async () => {
+        try {
+            // Always fetch all files to get complete folder list
+            const allFilesData = await api.getFiles();
+            const folders = allFilesData.filter(f => f.isDir);
+            setMoveFolders(folders);
+            setMoveVisible(true);
+        } catch (error) {
+            Alert.alert('Error', 'Failed to load folders');
+        }
     };
 
     const handleShare = async (fileId, email, permission) => {
@@ -311,25 +326,24 @@ const HomeScreen = ({ navigation, route }) => {
     };
 
     const isOwner = (file) => file?.ownerID === user?.id;
-    const folders = allFiles.filter(f => f.isDir);
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: theme.background }]}>
             {/* Header */}
-            <View style={styles.header}>
+            <View style={[styles.header, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
                 <TouchableOpacity
                     style={styles.menuButton}
                     onPress={() => navigation.openDrawer()}
                 >
-                    <MaterialIcons name="menu" size={24} color="#5F6368" />
+                    <MaterialIcons name="menu" size={24} color={theme.icon} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                    style={styles.searchBar}
+                    style={[styles.searchBar, { backgroundColor: theme.surfaceVariant }]}
                     onPress={() => navigation.navigate('Search')}
                 >
-                    <MaterialIcons name="search" size={20} color="#5F6368" />
-                    <Text style={styles.searchPlaceholder}>Search in Drive</Text>
+                    <MaterialIcons name="search" size={20} color={theme.icon} />
+                    <Text style={[styles.searchPlaceholder, { color: theme.textSecondary }]}>Search in Drive</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -339,7 +353,7 @@ const HomeScreen = ({ navigation, route }) => {
                     <MaterialIcons
                         name={viewMode === 'list' ? 'grid-view' : 'view-list'}
                         size={24}
-                        color="#5F6368"
+                        color={theme.icon}
                     />
                 </TouchableOpacity>
 
@@ -350,7 +364,7 @@ const HomeScreen = ({ navigation, route }) => {
                     {user?.image ? (
                         <Image source={{ uri: user.image }} style={styles.avatar} />
                     ) : (
-                        <View style={styles.avatarPlaceholder}>
+                        <View style={[styles.avatarPlaceholder, { backgroundColor: theme.primary }]}>
                             <Text style={styles.avatarText}>
                                 {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                             </Text>
@@ -361,13 +375,13 @@ const HomeScreen = ({ navigation, route }) => {
 
             {/* Breadcrumb for My Drive */}
             {viewType === 'my-drive' && folderPath.length > 0 && (
-                <View style={styles.breadcrumb}>
+                <View style={[styles.breadcrumb, { backgroundColor: theme.surface }]}>
                     <TouchableOpacity onPress={navigateToRoot} style={styles.breadcrumbItem}>
-                        <MaterialIcons name="home" size={20} color="#1A73E8" />
+                        <MaterialIcons name="home" size={20} color={theme.primary} />
                     </TouchableOpacity>
                     {folderPath.map((folder, index) => (
                         <React.Fragment key={folder.FID}>
-                            <MaterialIcons name="chevron-right" size={20} color="#5F6368" />
+                            <MaterialIcons name="chevron-right" size={20} color={theme.icon} />
                             <TouchableOpacity
                                 onPress={() => {
                                     const newPath = folderPath.slice(0, index + 1);
@@ -378,7 +392,8 @@ const HomeScreen = ({ navigation, route }) => {
                             >
                                 <Text style={[
                                     styles.breadcrumbText,
-                                    index === folderPath.length - 1 && styles.breadcrumbTextActive
+                                    { color: theme.primary },
+                                    index === folderPath.length - 1 && { color: theme.text, fontWeight: '500' }
                                 ]}>
                                     {folder.name}
                                 </Text>
@@ -392,13 +407,13 @@ const HomeScreen = ({ navigation, route }) => {
             <View style={styles.titleBar}>
                 {viewType === 'my-drive' && folderPath.length > 0 ? (
                     <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
-                        <MaterialIcons name="arrow-back" size={24} color="#5F6368" />
+                        <MaterialIcons name="arrow-back" size={24} color={theme.icon} />
                     </TouchableOpacity>
                 ) : null}
-                <Text style={styles.title}>{getViewTitle()}</Text>
+                <Text style={[styles.title, { color: theme.text }]}>{getViewTitle()}</Text>
                 {viewType === 'trash' && files.length > 0 && (
                     <TouchableOpacity onPress={handleEmptyTrash} style={styles.emptyTrashButton}>
-                        <Text style={styles.emptyTrashText}>Empty trash</Text>
+                        <Text style={[styles.emptyTrashText, { color: theme.primary }]}>Empty trash</Text>
                     </TouchableOpacity>
                 )}
             </View>
@@ -415,15 +430,16 @@ const HomeScreen = ({ navigation, route }) => {
                 onRefresh={handleRefresh}
                 emptyMessage={getEmptyMessage()}
                 emptyIcon={getEmptyIcon()}
+                theme={theme}
             />
 
             {/* FAB for creating new items */}
             {viewType === 'my-drive' && (
                 <TouchableOpacity
-                    style={styles.fab}
+                    style={[styles.fab, { backgroundColor: theme.background, borderColor: theme.border }]}
                     onPress={() => setNewItemVisible(true)}
                 >
-                    <MaterialIcons name="add" size={24} color="#1A73E8" />
+                    <MaterialIcons name="add" size={24} color={theme.primary} />
                 </TouchableOpacity>
             )}
 
@@ -434,7 +450,7 @@ const HomeScreen = ({ navigation, route }) => {
                 onClose={() => setActionSheetVisible(false)}
                 onOpen={() => handleFilePress(selectedFile)}
                 onRename={() => setRenameVisible(true)}
-                onMove={() => setMoveVisible(true)}
+                onMove={openMoveModal}
                 onCopy={handleCopy}
                 onShare={() => setShareVisible(true)}
                 onToggleStar={handleToggleStar}
@@ -463,9 +479,10 @@ const HomeScreen = ({ navigation, route }) => {
             <MoveModal
                 visible={moveVisible}
                 file={selectedFile}
-                folders={folders}
+                folders={moveFolders}
                 onClose={() => setMoveVisible(false)}
                 onMove={handleMove}
+                theme={theme}
             />
 
             <ShareModal
@@ -482,6 +499,7 @@ const HomeScreen = ({ navigation, route }) => {
                 onClose={() => setFileViewerVisible(false)}
                 onSave={handleSaveFile}
                 canEdit={isOwner(selectedFile) || selectedFile?.role === 'edit'}
+                theme={theme}
             />
         </View>
     );
@@ -490,7 +508,6 @@ const HomeScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
     },
     header: {
         flexDirection: 'row',
@@ -498,9 +515,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 8,
         paddingTop: Platform.OS === 'ios' ? Constants.statusBarHeight + 8 : StatusBar.currentHeight + 8,
-        backgroundColor: '#FFFFFF',
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     menuButton: {
         padding: 8,
@@ -509,7 +524,6 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F1F3F4',
         borderRadius: 24,
         paddingHorizontal: 16,
         paddingVertical: 10,
@@ -518,7 +532,6 @@ const styles = StyleSheet.create({
     searchPlaceholder: {
         marginLeft: 12,
         fontSize: 16,
-        color: '#5F6368',
     },
     viewToggle: {
         padding: 8,
@@ -535,7 +548,6 @@ const styles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 16,
-        backgroundColor: '#1A73E8',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -549,17 +561,14 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 16,
         paddingVertical: 8,
-        backgroundColor: '#F8F9FA',
     },
     breadcrumbItem: {
         paddingHorizontal: 4,
     },
     breadcrumbText: {
         fontSize: 14,
-        color: '#1A73E8',
     },
     breadcrumbTextActive: {
-        color: '#202124',
         fontWeight: '500',
     },
     titleBar: {
@@ -575,13 +584,11 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 20,
         fontWeight: '500',
-        color: '#202124',
     },
     emptyTrashButton: {
         padding: 8,
     },
     emptyTrashText: {
-        color: '#1A73E8',
         fontSize: 14,
         fontWeight: '500',
     },
@@ -592,7 +599,6 @@ const styles = StyleSheet.create({
         width: 56,
         height: 56,
         borderRadius: 16,
-        backgroundColor: '#FFFFFF',
         justifyContent: 'center',
         alignItems: 'center',
         elevation: 4,
@@ -601,7 +607,6 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.25,
         shadowRadius: 4,
         borderWidth: 1,
-        borderColor: '#E8EAED',
     },
 });
 

@@ -17,9 +17,11 @@ import FileList from '../components/FileList';
 import FileActionSheet from '../components/FileActionSheet';
 import FileViewerModal from '../components/modals/FileViewerModal';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 const SearchScreen = ({ navigation }) => {
     const { user } = useAuth();
+    const { theme } = useTheme();
     const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -119,21 +121,21 @@ const SearchScreen = ({ navigation }) => {
     const isOwner = (file) => file?.ownerID === user?.id;
 
     return (
-        <View style={styles.container}>
-            <View style={styles.header}>
+        <View style={[styles.container, { backgroundColor: theme.background }]}>
+            <View style={[styles.header, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
                 <TouchableOpacity
                     style={styles.backButton}
                     onPress={() => navigation.goBack()}
                 >
-                    <MaterialIcons name="arrow-back" size={24} color="#5F6368" />
+                    <MaterialIcons name="arrow-back" size={24} color={theme.icon} />
                 </TouchableOpacity>
 
-                <View style={styles.searchInputContainer}>
-                    <MaterialIcons name="search" size={20} color="#5F6368" />
+                <View style={[styles.searchInputContainer, { backgroundColor: theme.surfaceVariant }]}>
+                    <MaterialIcons name="search" size={20} color={theme.icon} />
                     <TextInput
-                        style={styles.searchInput}
+                        style={[styles.searchInput, { color: theme.text }]}
                         placeholder="Search in Drive"
-                        placeholderTextColor="#9AA0A6"
+                        placeholderTextColor={theme.textSecondary}
                         value={query}
                         onChangeText={setQuery}
                         autoFocus
@@ -141,7 +143,7 @@ const SearchScreen = ({ navigation }) => {
                     />
                     {query.length > 0 && (
                         <TouchableOpacity onPress={() => setQuery('')}>
-                            <MaterialIcons name="close" size={20} color="#5F6368" />
+                            <MaterialIcons name="close" size={20} color={theme.icon} />
                         </TouchableOpacity>
                     )}
                 </View>
@@ -150,28 +152,28 @@ const SearchScreen = ({ navigation }) => {
             <View style={styles.content}>
                 {loading ? (
                     <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color="#1A73E8" />
-                        <Text style={styles.loadingText}>Searching...</Text>
+                        <ActivityIndicator size="large" color={theme.primary} />
+                        <Text style={[styles.loadingText, { color: theme.textSecondary }]}>Searching...</Text>
                     </View>
                 ) : searched && results.length === 0 ? (
                     <View style={styles.emptyContainer}>
-                        <MaterialIcons name="search-off" size={64} color="#DADCE0" />
-                        <Text style={styles.emptyTitle}>No results found</Text>
-                        <Text style={styles.emptySubtitle}>
+                        <MaterialIcons name="search-off" size={64} color={theme.border} />
+                        <Text style={[styles.emptyTitle, { color: theme.text }]}>No results found</Text>
+                        <Text style={[styles.emptySubtitle, { color: theme.textSecondary }]}>
                             Try different keywords or check the spelling
                         </Text>
                     </View>
                 ) : !searched ? (
                     <View style={styles.emptyContainer}>
-                        <MaterialIcons name="search" size={64} color="#DADCE0" />
-                        <Text style={styles.emptyTitle}>Search your Drive</Text>
-                        <Text style={styles.emptySubtitle}>
+                        <MaterialIcons name="search" size={64} color={theme.border} />
+                        <Text style={[styles.emptyTitle, { color: theme.text }]}>Search your Drive</Text>
+                        <Text style={[styles.emptySubtitle, { color: theme.textSecondary }]}>
                             Search by file name or content
                         </Text>
                     </View>
                 ) : (
                     <>
-                        <Text style={styles.resultsCount}>
+                        <Text style={[styles.resultsCount, { color: theme.textSecondary }]}>
                             {results.length} result{results.length !== 1 ? 's' : ''}
                         </Text>
                         <FileList
@@ -180,6 +182,7 @@ const SearchScreen = ({ navigation }) => {
                             onFileLongPress={handleFileLongPress}
                             selectedFile={selectedFile}
                             viewMode="list"
+                            theme={theme}
                         />
                     </>
                 )}
@@ -201,6 +204,7 @@ const SearchScreen = ({ navigation }) => {
                 content={fileContent}
                 onClose={() => setFileViewerVisible(false)}
                 canEdit={false}
+                theme={theme}
             />
         </View>
     );
@@ -209,7 +213,6 @@ const SearchScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
     },
     header: {
         flexDirection: 'row',
@@ -217,9 +220,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 8,
         paddingTop: Platform.OS === 'ios' ? Constants.statusBarHeight + 8 : StatusBar.currentHeight + 8,
-        backgroundColor: '#FFFFFF',
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     backButton: {
         padding: 8,
@@ -228,7 +229,6 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F1F3F4',
         borderRadius: 24,
         paddingHorizontal: 16,
         paddingVertical: 10,
@@ -237,7 +237,6 @@ const styles = StyleSheet.create({
     searchInput: {
         flex: 1,
         fontSize: 16,
-        color: '#202124',
         marginLeft: 12,
         marginRight: 8,
     },
@@ -252,7 +251,6 @@ const styles = StyleSheet.create({
     loadingText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#5F6368',
     },
     emptyContainer: {
         flex: 1,
@@ -264,19 +262,16 @@ const styles = StyleSheet.create({
         marginTop: 16,
         fontSize: 18,
         fontWeight: '500',
-        color: '#202124',
     },
     emptySubtitle: {
         marginTop: 8,
         fontSize: 14,
-        color: '#5F6368',
         textAlign: 'center',
     },
     resultsCount: {
         paddingHorizontal: 16,
         paddingVertical: 12,
         fontSize: 14,
-        color: '#5F6368',
     },
 });
 

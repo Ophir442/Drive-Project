@@ -20,13 +20,16 @@ const FileList = ({
     refreshing = false,
     onRefresh,
     emptyMessage = 'No files found',
-    emptyIcon = 'folder-open'
+    emptyIcon = 'folder-open',
+    theme
 }) => {
+    const colors = theme || { primary: '#1A73E8', textSecondary: '#5F6368', border: '#DADCE0' };
+
     if (loading && !refreshing) {
         return (
             <View style={styles.centerContainer}>
-                <ActivityIndicator size="large" color="#1A73E8" />
-                <Text style={styles.loadingText}>Loading files...</Text>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading files...</Text>
             </View>
         );
     }
@@ -34,8 +37,8 @@ const FileList = ({
     if (!files || files.length === 0) {
         return (
             <View style={styles.centerContainer}>
-                <MaterialIcons name={emptyIcon} size={80} color="#DADCE0" />
-                <Text style={styles.emptyText}>{emptyMessage}</Text>
+                <MaterialIcons name={emptyIcon} size={80} color={colors.border} />
+                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{emptyMessage}</Text>
             </View>
         );
     }
@@ -47,6 +50,7 @@ const FileList = ({
             onLongPress={onFileLongPress}
             isSelected={selectedFile?.FID === item.FID}
             viewMode={viewMode}
+            theme={theme}
         />
     );
 
@@ -67,8 +71,8 @@ const FileList = ({
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#1A73E8']}
-                        tintColor="#1A73E8"
+                        colors={[colors.primary]}
+                        tintColor={colors.primary}
                     />
                 ) : undefined
             }
@@ -87,12 +91,10 @@ const styles = StyleSheet.create({
     loadingText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#5F6368',
     },
     emptyText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#5F6368',
         textAlign: 'center',
     },
     listContent: {

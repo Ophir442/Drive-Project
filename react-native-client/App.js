@@ -7,6 +7,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
+import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import HomeScreen from './src/screens/HomeScreen';
@@ -33,29 +34,34 @@ const HomeStack = () => (
 );
 
 // Main Drawer Navigator
-const MainDrawer = () => (
-    <Drawer.Navigator
-        drawerContent={(props) => <DrawerContent {...props} />}
-        screenOptions={{
-            headerShown: false,
-            drawerType: 'front',
-            drawerStyle: {
-                width: 280,
-            },
-        }}
-    >
-        <Drawer.Screen name="HomeStack" component={HomeStack} />
-    </Drawer.Navigator>
-);
+const MainDrawer = () => {
+    const { theme } = useTheme();
+    return (
+        <Drawer.Navigator
+            drawerContent={(props) => <DrawerContent {...props} />}
+            screenOptions={{
+                headerShown: false,
+                drawerType: 'front',
+                drawerStyle: {
+                    width: 280,
+                    backgroundColor: theme.background,
+                },
+            }}
+        >
+            <Drawer.Screen name="HomeStack" component={HomeStack} />
+        </Drawer.Navigator>
+    );
+};
 
 // Root Navigator - switches between Auth and Main based on auth state
 const RootNavigator = () => {
-    const { isAuthenticated, loading } = useAuth();
+    const { isAuthenticated, loading: authLoading } = useAuth();
+    const { theme, loading: themeLoading } = useTheme();
 
-    if (loading) {
+    if (authLoading || themeLoading) {
         return (
-            <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color="#1A73E8" />
+            <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
+                <ActivityIndicator size="large" color={theme.primary} />
             </View>
         );
     }
@@ -71,15 +77,24 @@ const RootNavigator = () => {
     );
 };
 
+const AppContent = () => {
+    const { isDark } = useTheme();
+    return (
+        <NavigationContainer>
+            <StatusBar style={isDark ? 'light' : 'dark'} />
+            <RootNavigator />
+        </NavigationContainer>
+    );
+};
+
 export default function App() {
     return (
         <GestureHandlerRootView style={styles.container}>
-            <AuthProvider>
-                <NavigationContainer>
-                    <StatusBar style="dark" />
-                    <RootNavigator />
-                </NavigationContainer>
-            </AuthProvider>
+            <ThemeProvider>
+                <AuthProvider>
+                    <AppContent />
+                </AuthProvider>
+            </ThemeProvider>
         </GestureHandlerRootView>
     );
 }
