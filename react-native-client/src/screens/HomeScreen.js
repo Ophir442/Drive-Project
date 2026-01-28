@@ -10,7 +10,10 @@ import {
     StatusBar
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { CommonActions } from '@react-navigation/native';
 import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { api } from '../services/api';
@@ -234,6 +237,29 @@ const HomeScreen = ({ navigation, route }) => {
         );
     };
 
+    const handleRemoveAccess = async () => {
+        if (!selectedFile) return;
+        Alert.alert(
+            'Remove',
+            `Remove "${selectedFile.name}" from your shared files? This won't delete the original file.`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Remove',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await api.removeAccess(selectedFile.FID);
+                            fetchFiles();
+                        } catch (error) {
+                            Alert.alert('Error', 'Failed to remove file');
+                        }
+                    }
+                }
+            ]
+        );
+    };
+
     const handleRestore = async () => {
         if (!selectedFile) return;
         try {
@@ -275,6 +301,78 @@ const HomeScreen = ({ navigation, route }) => {
         } catch (error) {
             Alert.alert('Error', 'Failed to copy file');
         }
+    };
+
+    const handleDownload = async () => {
+        if (!selectedFile || selectedFile.isDir) return;
+        try {
+            const result = await api.getFileContent(selectedFile.FID);
+            const content = result.content ?? '';
+
+            // Sanitize filename for file system compatibility
+            const sanitizedName = selectedFile.name.replace(/[/\\?%*:|"<>]/g, '_');
+            const fileUri = FileSystem.cacheDirectory + sanitizedName;
+
+            await FileSystem.writeAsStringAsync(fileUri, content);
+
+            const canShare = await Sharing.isAvailableAsync();
+            if (canShare) {
+                Alert.alert(
+                    'File Ready',
+                    `"${sanitizedName}" is ready. Tap Save to choose where to save it.`,
+                    [
+                        {
+                            text: 'Save',
+                            onPress: async () => {
+                                await Sharing.shareAsync(fileUri, {
+                                    UTI: getUTIForFile(sanitizedName),
+                                    mimeType: selectedFile.mimeType || getMimeType(sanitizedName)
+                                });
+                            }
+                        },
+                        { text: 'Cancel', style: 'cancel' }
+                    ]
+                );
+            } else {
+                Alert.alert('Downloaded', `File saved to app storage: ${sanitizedName}`);
+            }
+        } catch (error) {
+            Alert.alert('Error', 'Failed to download file');
+        }
+    };
+
+    const getUTIForFile = (filename) => {
+        const ext = filename.split('.').pop()?.toLowerCase();
+        const utiMap = {
+            'txt': 'public.plain-text',
+            'pdf': 'com.adobe.pdf',
+            'jpg': 'public.jpeg',
+            'jpeg': 'public.jpeg',
+            'png': 'public.png',
+            'json': 'public.json',
+            'js': 'public.source-code',
+            'html': 'public.html',
+            'css': 'public.source-code',
+            'md': 'public.plain-text'
+        };
+        return utiMap[ext] || 'public.data';
+    };
+
+    const getMimeType = (filename) => {
+        const ext = filename.split('.').pop()?.toLowerCase();
+        const mimeMap = {
+            'txt': 'text/plain',
+            'pdf': 'application/pdf',
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'png': 'image/png',
+            'json': 'application/json',
+            'js': 'text/javascript',
+            'html': 'text/html',
+            'css': 'text/css',
+            'md': 'text/markdown'
+        };
+        return mimeMap[ext] || 'application/octet-stream';
     };
 
     const handleSaveFile = async (fileId, content) => {
@@ -360,16 +458,37 @@ const HomeScreen = ({ navigation, route }) => {
         return String(file?.ownerID) === String(userId);
     };
 
+    const isSpecialView = viewType === 'recent' || viewType === 'trash';
+
+    const handleBackToHome = () => {
+        // Reset the Home stack to show home view
+        navigation.dispatch(
+            CommonActions.reset({
+                index: 0,
+                routes: [{ name: 'HomeMain', params: { viewType: 'home' } }],
+            })
+        );
+    };
+
     return (
         <View style={[styles.container, { backgroundColor: theme.background }]}>
             {/* Header */}
             <View style={[styles.header, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
-                <TouchableOpacity
-                    style={styles.menuButton}
-                    onPress={() => navigation.openDrawer()}
-                >
-                    <MaterialIcons name="menu" size={24} color={theme.icon} />
-                </TouchableOpacity>
+                {isSpecialView ? (
+                    <TouchableOpacity
+                        style={styles.menuButton}
+                        onPress={handleBackToHome}
+                    >
+                        <MaterialIcons name="arrow-back" size={24} color={theme.icon} />
+                    </TouchableOpacity>
+                ) : (
+                    <TouchableOpacity
+                        style={styles.menuButton}
+                        onPress={() => navigation.openDrawer()}
+                    >
+                        <MaterialIcons name="menu" size={24} color={theme.icon} />
+                    </TouchableOpacity>
+                )}
 
                 <TouchableOpacity
                     style={[styles.searchBar, { backgroundColor: theme.surfaceVariant }]}
@@ -508,13 +627,16 @@ const HomeScreen = ({ navigation, route }) => {
                 onRename={() => setRenameVisible(true)}
                 onMove={openMoveModal}
                 onCopy={handleCopy}
+                onDownload={handleDownload}
                 onShare={() => setShareVisible(true)}
                 onToggleStar={handleToggleStar}
                 onDelete={handleDelete}
                 onRestore={handleRestore}
                 onPermanentDelete={handlePermanentDelete}
+                onRemoveAccess={handleRemoveAccess}
                 isTrash={viewType === 'trash'}
                 isOwner={isOwner(selectedFile)}
+                canEdit={selectedFile?.role === 'edit'}
             />
 
             <NewItemModal

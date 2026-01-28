@@ -34,17 +34,27 @@ const DrawerContent = ({ navigation, state }) => {
         const currentTabIndex = tabState?.index ?? 0;
         const currentTabName = tabState?.routes?.[currentTabIndex]?.name;
 
-        if (item.tab) {
-            return currentTabName === item.tab;
-        }
-
-        // For items without tabs (recent, trash), check the nested viewType
+        // Get the current viewType from the nested stack
         const currentRoute = tabState?.routes?.[currentTabIndex];
         const stackState = currentRoute?.state;
         const currentScreen = stackState?.routes?.[stackState?.index ?? 0];
         const currentViewType = currentScreen?.params?.viewType;
 
-        return item.viewType === currentViewType;
+        // For items with viewType (recent, trash), check if viewType matches
+        if (item.viewType) {
+            return currentTabName === 'Home' && item.viewType === currentViewType;
+        }
+
+        // For tab items
+        if (item.tab) {
+            if (item.tab === 'Home') {
+                // Home tab is only active if viewType is 'home' or undefined (not recent/trash)
+                return currentTabName === 'Home' && (!currentViewType || currentViewType === 'home');
+            }
+            return currentTabName === item.tab;
+        }
+
+        return false;
     };
 
     const handleNavigation = (item) => {

@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import { api } from '../services/api';
 import FileList from '../components/FileList';
 import FileActionSheet from '../components/FileActionSheet';
@@ -125,6 +127,29 @@ const SearchScreen = ({ navigation }) => {
         );
     };
 
+    const handleRemoveAccess = async () => {
+        if (!selectedFile) return;
+        Alert.alert(
+            'Remove',
+            `Remove "${selectedFile.name}" from your shared files? This won't delete the original file.`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Remove',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await api.removeAccess(selectedFile.FID);
+                            performSearch(query);
+                        } catch (error) {
+                            Alert.alert('Error', 'Failed to remove file');
+                        }
+                    }
+                }
+            ]
+        );
+    };
+
     const handleRename = async (fileId, newName) => {
         await api.updateFile(fileId, { newNameOfFile: newName });
         performSearch(query);
@@ -154,6 +179,78 @@ const SearchScreen = ({ navigation }) => {
         } catch (error) {
             Alert.alert('Error', 'Failed to copy file');
         }
+    };
+
+    const handleDownload = async () => {
+        if (!selectedFile || selectedFile.isDir) return;
+        try {
+            const result = await api.getFileContent(selectedFile.FID);
+            const content = result.content ?? '';
+
+            // Sanitize filename for file system compatibility
+            const sanitizedName = selectedFile.name.replace(/[/\\?%*:|"<>]/g, '_');
+            const fileUri = FileSystem.cacheDirectory + sanitizedName;
+
+            await FileSystem.writeAsStringAsync(fileUri, content);
+
+            const canShare = await Sharing.isAvailableAsync();
+            if (canShare) {
+                Alert.alert(
+                    'File Ready',
+                    `"${sanitizedName}" is ready. Tap Save to choose where to save it.`,
+                    [
+                        {
+                            text: 'Save',
+                            onPress: async () => {
+                                await Sharing.shareAsync(fileUri, {
+                                    UTI: getUTIForFile(sanitizedName),
+                                    mimeType: selectedFile.mimeType || getMimeType(sanitizedName)
+                                });
+                            }
+                        },
+                        { text: 'Cancel', style: 'cancel' }
+                    ]
+                );
+            } else {
+                Alert.alert('Downloaded', `File saved to app storage: ${sanitizedName}`);
+            }
+        } catch (error) {
+            Alert.alert('Error', 'Failed to download file');
+        }
+    };
+
+    const getUTIForFile = (filename) => {
+        const ext = filename.split('.').pop()?.toLowerCase();
+        const utiMap = {
+            'txt': 'public.plain-text',
+            'pdf': 'com.adobe.pdf',
+            'jpg': 'public.jpeg',
+            'jpeg': 'public.jpeg',
+            'png': 'public.png',
+            'json': 'public.json',
+            'js': 'public.source-code',
+            'html': 'public.html',
+            'css': 'public.source-code',
+            'md': 'public.plain-text'
+        };
+        return utiMap[ext] || 'public.data';
+    };
+
+    const getMimeType = (filename) => {
+        const ext = filename.split('.').pop()?.toLowerCase();
+        const mimeMap = {
+            'txt': 'text/plain',
+            'pdf': 'application/pdf',
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'png': 'image/png',
+            'json': 'application/json',
+            'js': 'text/javascript',
+            'html': 'text/html',
+            'css': 'text/css',
+            'md': 'text/markdown'
+        };
+        return mimeMap[ext] || 'application/octet-stream';
     };
 
     const isOwner = (file) => {
@@ -242,10 +339,13 @@ const SearchScreen = ({ navigation }) => {
                 onRename={() => setRenameVisible(true)}
                 onMove={openMoveModal}
                 onCopy={handleCopy}
+                onDownload={handleDownload}
                 onShare={() => setShareVisible(true)}
                 onToggleStar={handleToggleStar}
                 onDelete={handleDelete}
+                onRemoveAccess={handleRemoveAccess}
                 isOwner={isOwner(selectedFile)}
+                canEdit={selectedFile?.role === 'edit'}
             />
 
             <FileViewerModal

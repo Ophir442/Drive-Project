@@ -18,8 +18,10 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { validateFileName } from '../../utils/validation';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
+    const { theme } = useTheme();
     const [itemType, setItemType] = useState(null); // 'folder', 'file', 'upload'
     const [name, setName] = useState('');
     const [content, setContent] = useState('');
@@ -112,10 +114,10 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
                 onRequestClose={handleClose}
             >
                 <Pressable style={styles.overlay} onPress={handleClose}>
-                    <Pressable style={styles.sheet}>
-                        <View style={styles.header}>
-                            <View style={styles.handle} />
-                            <Text style={styles.title}>Create new</Text>
+                    <Pressable style={[styles.sheet, { backgroundColor: theme.surface }]}>
+                        <View style={[styles.header, { borderBottomColor: theme.border }]}>
+                            <View style={[styles.handle, { backgroundColor: theme.border }]} />
+                            <Text style={[styles.title, { color: theme.text }]}>Create new</Text>
                         </View>
 
                         <View style={styles.options}>
@@ -123,20 +125,20 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
                                 style={styles.optionItem}
                                 onPress={() => setItemType('folder')}
                             >
-                                <View style={[styles.optionIcon, { backgroundColor: '#E8EAED' }]}>
-                                    <MaterialIcons name="create-new-folder" size={24} color="#5F6368" />
+                                <View style={[styles.optionIcon, { backgroundColor: theme.surfaceVariant }]}>
+                                    <MaterialIcons name="create-new-folder" size={24} color={theme.icon} />
                                 </View>
-                                <Text style={styles.optionLabel}>Folder</Text>
+                                <Text style={[styles.optionLabel, { color: theme.text }]}>Folder</Text>
                             </TouchableOpacity>
 
                             <TouchableOpacity
                                 style={styles.optionItem}
                                 onPress={handleUpload}
                             >
-                                <View style={[styles.optionIcon, { backgroundColor: '#E8F0FE' }]}>
-                                    <MaterialIcons name="upload-file" size={24} color="#1A73E8" />
+                                <View style={[styles.optionIcon, { backgroundColor: theme.primaryLight }]}>
+                                    <MaterialIcons name="upload-file" size={24} color={theme.primary} />
                                 </View>
-                                <Text style={styles.optionLabel}>Upload</Text>
+                                <Text style={[styles.optionLabel, { color: theme.text }]}>Upload</Text>
                             </TouchableOpacity>
 
                             <TouchableOpacity
@@ -146,14 +148,14 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
                                 <View style={[styles.optionIcon, { backgroundColor: '#E6F4EA' }]}>
                                     <MaterialIcons name="note-add" size={24} color="#34A853" />
                                 </View>
-                                <Text style={styles.optionLabel}>Text File</Text>
+                                <Text style={[styles.optionLabel, { color: theme.text }]}>Text File</Text>
                             </TouchableOpacity>
                         </View>
 
                         {loading && (
-                            <View style={styles.loadingOverlay}>
-                                <ActivityIndicator size="large" color="#1A73E8" />
-                                <Text style={styles.loadingText}>Uploading...</Text>
+                            <View style={[styles.loadingOverlay, { backgroundColor: theme.surface + 'E6' }]}>
+                                <ActivityIndicator size="large" color={theme.primary} />
+                                <Text style={[styles.loadingText, { color: theme.textSecondary }]}>Uploading...</Text>
                             </View>
                         )}
                     </Pressable>
@@ -174,24 +176,24 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
                     behavior={Platform.OS === "ios" ? "padding" : "height"}
                     style={{ width: '100%' }}
                 >
-                    <Pressable style={styles.sheet}>
+                    <Pressable style={[styles.sheet, { backgroundColor: theme.surface }]}>
                         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                             <View>
-                                <View style={styles.header}>
+                                <View style={[styles.header, { borderBottomColor: theme.border }]}>
                                     <TouchableOpacity onPress={reset} style={styles.backButton}>
-                                        <MaterialIcons name="arrow-back" size={24} color="#5F6368" />
+                                        <MaterialIcons name="arrow-back" size={24} color={theme.icon} />
                                     </TouchableOpacity>
-                                    <Text style={styles.title}>
+                                    <Text style={[styles.title, { color: theme.text }]}>
                                         {itemType === 'folder' ? 'New folder' : 'New text file'}
                                     </Text>
                                 </View>
 
                                 <View style={styles.form}>
-                                    <Text style={styles.label}>Name</Text>
+                                    <Text style={[styles.label, { color: theme.text }]}>Name</Text>
                                     <TextInput
-                                        style={[styles.input, error && styles.inputError]}
+                                        style={[styles.input, { backgroundColor: theme.surfaceVariant, color: theme.text }, error && styles.inputError]}
                                         placeholder={itemType === 'folder' ? 'Folder name' : 'File name'}
-                                        placeholderTextColor="#9AA0A6"
+                                        placeholderTextColor={theme.textSecondary}
                                         value={name}
                                         onChangeText={(text) => {
                                             setName(text);
@@ -203,11 +205,11 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
 
                                     {itemType === 'file' && (
                                         <>
-                                            <Text style={styles.label}>Content (optional)</Text>
+                                            <Text style={[styles.label, { color: theme.text }]}>Content (optional)</Text>
                                             <TextInput
-                                                style={[styles.input, styles.contentInput]}
+                                                style={[styles.input, styles.contentInput, { backgroundColor: theme.surfaceVariant, color: theme.text }]}
                                                 placeholder="Enter file content..."
-                                                placeholderTextColor="#9AA0A6"
+                                                placeholderTextColor={theme.textSecondary}
                                                 value={content}
                                                 onChangeText={setContent}
                                                 multiline
@@ -221,11 +223,11 @@ const NewItemModal = ({ visible, onClose, onCreate, parentId }) => {
                                             style={styles.cancelButton}
                                             onPress={handleClose}
                                         >
-                                            <Text style={styles.cancelButtonText}>Cancel</Text>
+                                            <Text style={[styles.cancelButtonText, { color: theme.primary }]}>Cancel</Text>
                                         </TouchableOpacity>
 
                                         <TouchableOpacity
-                                            style={[styles.createButton, loading && styles.buttonDisabled]}
+                                            style={[styles.createButton, { backgroundColor: theme.primary }, loading && { opacity: 0.5 }]}
                                             onPress={handleCreate}
                                             disabled={loading}
                                         >
@@ -253,7 +255,6 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     sheet: {
-        backgroundColor: '#FFFFFF',
         borderTopLeftRadius: 16,
         borderTopRightRadius: 16,
         paddingBottom: 24,
@@ -265,7 +266,6 @@ const styles = StyleSheet.create({
         paddingBottom: 16,
         paddingHorizontal: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     handle: {
         position: 'absolute',
@@ -274,7 +274,6 @@ const styles = StyleSheet.create({
         marginLeft: -20,
         width: 40,
         height: 4,
-        backgroundColor: '#DADCE0',
         borderRadius: 2,
     },
     backButton: {
@@ -283,7 +282,6 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 18,
         fontWeight: '500',
-        color: '#202124',
     },
     options: {
         flexDirection: 'row',
@@ -304,7 +302,6 @@ const styles = StyleSheet.create({
     },
     optionLabel: {
         fontSize: 14,
-        color: '#202124',
     },
     form: {
         padding: 16,
@@ -312,16 +309,13 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#202124',
         marginBottom: 8,
     },
     input: {
-        backgroundColor: '#F1F3F4',
         borderRadius: 8,
         paddingHorizontal: 16,
         paddingVertical: 12,
         fontSize: 16,
-        color: '#202124',
         marginBottom: 16,
     },
     inputError: {
@@ -350,17 +344,12 @@ const styles = StyleSheet.create({
     },
     cancelButtonText: {
         fontSize: 16,
-        color: '#1A73E8',
         fontWeight: '500',
     },
     createButton: {
-        backgroundColor: '#1A73E8',
         paddingVertical: 12,
         paddingHorizontal: 24,
         borderRadius: 8,
-    },
-    buttonDisabled: {
-        backgroundColor: '#A8C7FA',
     },
     createButtonText: {
         fontSize: 16,
@@ -373,7 +362,6 @@ const styles = StyleSheet.create({
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: 'rgba(255, 255, 255, 0.9)',
         justifyContent: 'center',
         alignItems: 'center',
         borderTopLeftRadius: 16,
@@ -382,7 +370,6 @@ const styles = StyleSheet.create({
     loadingText: {
         marginTop: 12,
         fontSize: 16,
-        color: '#5F6368',
     },
 });
 

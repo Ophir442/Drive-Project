@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Permission = require('../models/Permission');
 const User = require('../models/user');
 const FileInfo = require('../models/FileInfo');
@@ -92,7 +93,7 @@ exports.createPermission = async (req, res) => {
             if (!targetUser) {
                 return res.status(404).json({ message: 'User not found' });
             }
-            PuserID = String(targetUser._id);
+            PuserID = targetUser._id; // Keep as ObjectId, not string
         }
 
         // Normalize Role

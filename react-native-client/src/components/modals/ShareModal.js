@@ -14,8 +14,10 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { validateEmail } from '../../utils/validation';
 import { api } from '../../services/api';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const ShareModal = ({ visible, file, onClose, onShared }) => {
+    const { theme } = useTheme();
     const [permissions, setPermissions] = useState([]);
     const [loading, setLoading] = useState(false);
     const [email, setEmail] = useState('');
@@ -41,7 +43,6 @@ const ShareModal = ({ visible, file, onClose, onShared }) => {
             const perms = await api.getPermissions(file.FID || file._id);
             setPermissions(perms || []);
         } catch (e) {
-            console.error('Failed to load permissions:', e);
             setPermissions([]);
         }
         setLoading(false);
@@ -120,24 +121,24 @@ const ShareModal = ({ visible, file, onClose, onShared }) => {
             onRequestClose={handleClose}
         >
             <Pressable style={styles.overlay} onPress={handleClose}>
-                <Pressable style={styles.dialog} onPress={e => e.stopPropagation()}>
-                    <View style={styles.header}>
-                        <MaterialIcons name="person-add" size={24} color="#1A73E8" />
-                        <Text style={styles.title} numberOfLines={1}>Share "{file?.name}"</Text>
+                <Pressable style={[styles.dialog, { backgroundColor: theme.surface }]} onPress={e => e.stopPropagation()}>
+                    <View style={[styles.header, { borderBottomColor: theme.border }]}>
+                        <MaterialIcons name="person-add" size={24} color={theme.primary} />
+                        <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>Share "{file?.name}"</Text>
                         <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-                            <MaterialIcons name="close" size={24} color="#5F6368" />
+                            <MaterialIcons name="close" size={24} color={theme.icon} />
                         </TouchableOpacity>
                     </View>
 
                     <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
                         {/* Add new person section */}
-                        <View style={styles.section}>
-                            <Text style={styles.label}>Add people</Text>
+                        <View style={[styles.section, { borderBottomColor: theme.border }]}>
+                            <Text style={[styles.label, { color: theme.textSecondary }]}>Add people</Text>
                             <View style={styles.addRow}>
                                 <TextInput
-                                    style={[styles.input, { flex: 1 }, error && styles.inputError]}
+                                    style={[styles.input, { flex: 1, backgroundColor: theme.surfaceVariant, color: theme.text }, error && styles.inputError]}
                                     placeholder="Enter email"
-                                    placeholderTextColor="#9AA0A6"
+                                    placeholderTextColor={theme.textSecondary}
                                     value={email}
                                     onChangeText={(text) => { setEmail(text); setError(''); }}
                                     keyboardType="email-address"
@@ -145,20 +146,20 @@ const ShareModal = ({ visible, file, onClose, onShared }) => {
                                     autoCorrect={false}
                                 />
                                 <TouchableOpacity
-                                    style={[styles.roleButton, permission === 'view' && styles.roleSelected]}
+                                    style={[styles.roleButton, { backgroundColor: theme.primaryLight }]}
                                     onPress={() => setPermission(permission === 'view' ? 'edit' : 'view')}
                                 >
                                     <MaterialIcons
                                         name={permission === 'view' ? 'visibility' : 'edit'}
                                         size={18}
-                                        color={permission === 'view' ? '#1A73E8' : '#1A73E8'}
+                                        color={theme.primary}
                                     />
-                                    <Text style={styles.roleButtonText}>
+                                    <Text style={[styles.roleButtonText, { color: theme.primary }]}>
                                         {permission === 'view' ? 'View' : 'Edit'}
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
-                                    style={[styles.addButton, (!email.trim() || adding) && styles.addButtonDisabled]}
+                                    style={[styles.addButton, { backgroundColor: theme.primary }, (!email.trim() || adding) && { opacity: 0.5 }]}
                                     onPress={handleShare}
                                     disabled={!email.trim() || adding}
                                 >
@@ -173,61 +174,61 @@ const ShareModal = ({ visible, file, onClose, onShared }) => {
                         </View>
 
                         {/* People with access section */}
-                        <View style={styles.section}>
-                            <Text style={styles.label}>People with access</Text>
+                        <View style={[styles.section, { borderBottomColor: theme.border }]}>
+                            <Text style={[styles.label, { color: theme.textSecondary }]}>People with access</Text>
 
                             {loading ? (
                                 <View style={styles.loadingContainer}>
-                                    <ActivityIndicator size="small" color="#1A73E8" />
+                                    <ActivityIndicator size="small" color={theme.primary} />
                                 </View>
                             ) : (
                                 <View style={styles.permissionsList}>
                                     {/* Owner */}
                                     <View style={styles.permissionItem}>
-                                        <View style={[styles.avatar, { backgroundColor: '#1A73E8' }]}>
+                                        <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
                                             <Text style={styles.avatarText}>
                                                 {(file.ownerName || 'O').charAt(0).toUpperCase()}
                                             </Text>
                                         </View>
                                         <View style={styles.userInfo}>
-                                            <Text style={styles.userName}>{file.ownerName || 'Owner'}</Text>
-                                            <Text style={styles.userRole}>Owner</Text>
+                                            <Text style={[styles.userName, { color: theme.text }]}>{file.ownerName || 'Owner'}</Text>
+                                            <Text style={[styles.userRole, { color: theme.textSecondary }]}>Owner</Text>
                                         </View>
-                                        <View style={styles.ownerBadge}>
-                                            <Text style={styles.ownerBadgeText}>Owner</Text>
+                                        <View style={[styles.ownerBadge, { backgroundColor: theme.surfaceVariant }]}>
+                                            <Text style={[styles.ownerBadgeText, { color: theme.textSecondary }]}>Owner</Text>
                                         </View>
                                     </View>
 
                                     {/* Shared users */}
                                     {sharedPermissions.length === 0 ? (
                                         <View style={styles.emptyState}>
-                                            <Text style={styles.emptyText}>Not shared with anyone yet</Text>
+                                            <Text style={[styles.emptyText, { color: theme.textSecondary }]}>Not shared with anyone yet</Text>
                                         </View>
                                     ) : (
                                         sharedPermissions.map(perm => (
                                             <View key={perm.pid || perm._id} style={styles.permissionItem}>
-                                                <View style={[styles.avatar, { backgroundColor: '#5F6368' }]}>
+                                                <View style={[styles.avatar, { backgroundColor: theme.icon }]}>
                                                     <Text style={styles.avatarText}>
                                                         {(perm.userName || perm.userEmail || 'U').charAt(0).toUpperCase()}
                                                     </Text>
                                                 </View>
                                                 <View style={styles.userInfo}>
-                                                    <Text style={styles.userName}>
+                                                    <Text style={[styles.userName, { color: theme.text }]}>
                                                         {perm.userName || perm.userEmail || 'User'}
                                                     </Text>
-                                                    <Text style={styles.userEmail}>{perm.userEmail || ''}</Text>
+                                                    <Text style={[styles.userEmail, { color: theme.textSecondary }]}>{perm.userEmail || ''}</Text>
                                                 </View>
                                                 <TouchableOpacity
-                                                    style={styles.roleSelector}
+                                                    style={[styles.roleSelector, { backgroundColor: theme.surfaceVariant }]}
                                                     onPress={() => handleUpdatePermission(
                                                         perm,
                                                         perm.role === 'view' ? 'edit' : 'view'
                                                     )}
                                                 >
-                                                    <Text style={styles.roleSelectorText}>
+                                                    <Text style={[styles.roleSelectorText, { color: theme.textSecondary }]}>
                                                         {perm.role === 'view' ? 'Viewer' : 'Editor'}
                                                     </Text>
-                                                    <MaterialIcons name="arrow-drop-down" size={20} color="#5F6368" />
+                                                    <MaterialIcons name="arrow-drop-down" size={20} color={theme.icon} />
                                                 </TouchableOpacity>
                                                 <TouchableOpacity
                                                     style={styles.removeButton}
@@ -243,8 +244,8 @@ const ShareModal = ({ visible, file, onClose, onShared }) => {
                         </View>
                     </ScrollView>
 
-                    <View style={styles.footer}>
-                        <TouchableOpacity style={styles.doneButton} onPress={handleClose}>
+                    <View style={[styles.footer, { borderTopColor: theme.border }]}>
+                        <TouchableOpacity style={[styles.doneButton, { backgroundColor: theme.primary }]} onPress={handleClose}>
                             <Text style={styles.doneButtonText}>Done</Text>
                         </TouchableOpacity>
                     </View>
@@ -263,7 +264,6 @@ const styles = StyleSheet.create({
         padding: 16,
     },
     dialog: {
-        backgroundColor: '#FFFFFF',
         borderRadius: 12,
         width: '100%',
         maxWidth: 450,
@@ -274,12 +274,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     title: {
         fontSize: 18,
         fontWeight: '500',
-        color: '#202124',
         marginLeft: 12,
         flex: 1,
     },
@@ -292,12 +290,10 @@ const styles = StyleSheet.create({
     section: {
         padding: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E8EAED',
     },
     label: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#5F6368',
         marginBottom: 12,
     },
     addRow: {
@@ -306,12 +302,10 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     input: {
-        backgroundColor: '#F1F3F4',
         borderRadius: 8,
         paddingHorizontal: 12,
         paddingVertical: 10,
         fontSize: 14,
-        color: '#202124',
     },
     inputError: {
         borderColor: '#D93025',
@@ -320,27 +314,18 @@ const styles = StyleSheet.create({
     roleButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#E8F0FE',
         paddingHorizontal: 12,
         paddingVertical: 10,
         borderRadius: 8,
         gap: 4,
     },
-    roleSelected: {
-        backgroundColor: '#E8F0FE',
-    },
     roleButtonText: {
-        color: '#1A73E8',
         fontSize: 14,
         fontWeight: '500',
     },
     addButton: {
-        backgroundColor: '#1A73E8',
         padding: 10,
         borderRadius: 8,
-    },
-    addButtonDisabled: {
-        backgroundColor: '#A8C7FA',
     },
     errorText: {
         color: '#D93025',
@@ -378,38 +363,31 @@ const styles = StyleSheet.create({
     userName: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#202124',
     },
     userEmail: {
         fontSize: 12,
-        color: '#5F6368',
     },
     userRole: {
         fontSize: 12,
-        color: '#5F6368',
     },
     ownerBadge: {
-        backgroundColor: '#E8EAED',
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 16,
     },
     ownerBadgeText: {
         fontSize: 12,
-        color: '#5F6368',
         fontWeight: '500',
     },
     roleSelector: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F1F3F4',
         paddingHorizontal: 8,
         paddingVertical: 6,
         borderRadius: 4,
     },
     roleSelectorText: {
         fontSize: 12,
-        color: '#5F6368',
     },
     removeButton: {
         padding: 8,
@@ -420,17 +398,14 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     emptyText: {
-        color: '#5F6368',
         fontSize: 14,
     },
     footer: {
         padding: 16,
         borderTopWidth: 1,
-        borderTopColor: '#E8EAED',
         alignItems: 'flex-end',
     },
     doneButton: {
-        backgroundColor: '#1A73E8',
         paddingVertical: 10,
         paddingHorizontal: 24,
         borderRadius: 8,

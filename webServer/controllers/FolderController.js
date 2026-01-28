@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const FileInfo = require('../models/FileInfo');
 const Permission = require('../models/Permission');
 const User = require('../models/user');
@@ -380,14 +381,17 @@ exports.getAllFiles = async (req, res) => {
 exports.getSharedFiles = async (req, res) => {
     const userID = req.userId;
     try {
-        const permissions = await Permission.find({ userID: userID });
+        // Convert string userID to ObjectId for consistent comparison
+        const userObjectId = new mongoose.Types.ObjectId(userID);
+
+        const permissions = await Permission.find({ userID: userObjectId });
         const fileIDs = permissions.map(p => p.fileID);
 
         // Filter by ownerID != userID in the query
         const sharedFiles = await FileInfo.find({
             _id: { $in: fileIDs },
             trashed: false,
-            ownerID: { $ne: userID } // Not equal to my ID
+            ownerID: { $ne: userObjectId } // Not equal to my ID
         });
 
         const responseData = await Promise.all(sharedFiles.map(async (file) => {

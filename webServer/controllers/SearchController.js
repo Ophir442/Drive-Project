@@ -20,7 +20,7 @@ exports.searchFiles = async (req, res) => {
         return res.status(400).json({ message: 'Missing search query' });
     }
 
-    const resultFiles = [];
+    const resultFiles = []; // Will store { file, role }
 
     try {
         // Iterate over ALL files to find ones the user has access to
@@ -28,15 +28,18 @@ exports.searchFiles = async (req, res) => {
 
         for (const file of allFiles) {
             let hasAccess = false;
+            let role = null;
 
             // 1. Check if user is the owner
             if (String(file.ownerID) === String(userID)) {
                 hasAccess = true;
+                role = 'owner';
             } else {
                 // 2. Check if user has explicit permission
                 const userPerm = await Permission.getUserPermission(file.FID, userID);
                 if (userPerm) {
                     hasAccess = true;
+                    role = userPerm.role;
                 }
             }
 
@@ -45,7 +48,7 @@ exports.searchFiles = async (req, res) => {
 
                 // Check filename (case-insensitive)
                 if (file.name && file.name.toLowerCase().includes(queryLower)) {
-                    resultFiles.push(file);
+                    resultFiles.push({ file, role });
                     continue; // Already found, skip content check
                 }
 
@@ -71,8 +74,8 @@ exports.searchFiles = async (req, res) => {
                         }
 
                         if (decodedContent.toLowerCase().includes(queryLower)) {
-                            if (!resultFiles.some(f => f.FID === file.FID)) {
-                                resultFiles.push(file);
+                            if (!resultFiles.some(r => r.file.FID === file.FID)) {
+                                resultFiles.push({ file, role });
                             }
                         }
                     }
@@ -84,8 +87,8 @@ exports.searchFiles = async (req, res) => {
         }
         // return file info including new fields
         const resultFilesInfo = await Promise.all(resultFiles
-            .filter(file => !file.trashed) // exclude trashed files
-            .map(async file => ({
+            .filter(({ file }) => !file.trashed) // exclude trashed files
+            .map(async ({ file, role }) => ({
                 FID: file.FID,
                 name: file.name,
                 isDir: file.isDir,
@@ -98,6 +101,7 @@ exports.searchFiles = async (req, res) => {
                 createdAt: file.createdAt,
                 modifiedAt: file.modifiedAt,
                 lastAccessed: file.lastAccessed,
+                role: role,
             })));
         res.status(200).json(resultFilesInfo);
     } catch (error) {
