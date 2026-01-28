@@ -36,6 +36,8 @@ exports.getPermissionsByFileID = async (req, res) => {
 
 exports.createFile = async (req, res) => {
     const { nameOfFile, isDir, content, parentID, mimeType } = req.body;
+
+
     const ownerOfFileID = req.userId;
 
     if (!nameOfFile) return res.status(400).json({ message: 'Missing required fields' });
@@ -153,14 +155,31 @@ exports.deleteFile = async (req, res) => {
             return res.status(403).json({ message: 'Forbidden' });
         }
 
-        await fileToTrash.moveToTrash();
-        res.status(200).json({ message: 'Moved to trash' });
-    } catch (e) {
-        res.status(500).json({ message: 'Server Error' });
-    }
+// Get trashed files
+exports.getTrashedFiles = (req, res) => {
+    const userID = req.userId;
+    const allFiles = dataBase.getAllFiles();
+
+    const trashedFiles = allFiles.filter(file => {
+        const userPermission = permissionObject.getUserPermission(file.FID, userID);
+        return file.trashed && userPermission && userPermission.role === 'edit';
+    });
+
+    const responseData = trashedFiles.map(file => ({
+        FID: file.FID,
+        name: file.name,
+        isDir: file.isDir,
+        ownerID: file.ownerID,
+        parentID: file.parentID || '',
+        trashedAt: file.trashedAt,
+    }));
+
+    res.status(200).json(responseData);
 };
 
-exports.getTrashedFiles = async (req, res) => {
+// Restore file from trash
+exports.restoreFile = (req, res) => {
+    const fileID = parseInt(req.params.id);
     const userID = req.userId;
     try {
         // Find permissions first

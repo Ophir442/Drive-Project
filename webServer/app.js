@@ -16,6 +16,6 @@ const fileRoutes = require('./routes/router');   // Import router
 
 app.use('/api', fileRoutes); // every request to /api/ will be handled by fileRoutes
 
-app.listen(3000, () => {
+app.listen(3000, '0.0.0.0', () => {
     console.log('Server is running on port 3000');
 });
