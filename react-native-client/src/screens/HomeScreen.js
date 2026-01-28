@@ -201,10 +201,6 @@ const HomeScreen = ({ navigation, route }) => {
         }
     };
 
-    const handleShare = async (fileId, email, permission) => {
-        await api.addPermission(fileId, email, permission);
-    };
-
     const handleToggleStar = async () => {
         if (!selectedFile) return;
         try {
@@ -360,8 +356,8 @@ const HomeScreen = ({ navigation, route }) => {
     };
 
     const isOwner = (file) => {
-        const userId = user?.id || user?._id;
-        return file?.ownerID === userId || file?.ownerID === user?.id || file?.ownerID === user?._id;
+        const userId = user?.ID || user?.id || user?._id;
+        return String(file?.ownerID) === String(userId);
     };
 
     return (
@@ -548,7 +544,6 @@ const HomeScreen = ({ navigation, route }) => {
                 visible={shareVisible}
                 file={selectedFile}
                 onClose={() => setShareVisible(false)}
-                onShare={handleShare}
             />
 
             <FileViewerModal

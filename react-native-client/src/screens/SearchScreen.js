@@ -16,6 +16,9 @@ import { api } from '../services/api';
 import FileList from '../components/FileList';
 import FileActionSheet from '../components/FileActionSheet';
 import FileViewerModal from '../components/modals/FileViewerModal';
+import ShareModal from '../components/modals/ShareModal';
+import RenameModal from '../components/modals/RenameModal';
+import MoveModal from '../components/modals/MoveModal';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -30,6 +33,10 @@ const SearchScreen = ({ navigation }) => {
     const [actionSheetVisible, setActionSheetVisible] = useState(false);
     const [fileViewerVisible, setFileViewerVisible] = useState(false);
     const [fileContent, setFileContent] = useState('');
+    const [shareVisible, setShareVisible] = useState(false);
+    const [renameVisible, setRenameVisible] = useState(false);
+    const [moveVisible, setMoveVisible] = useState(false);
+    const [moveFolders, setMoveFolders] = useState([]);
 
     const debounce = (func, wait) => {
         let timeout;
@@ -118,7 +125,41 @@ const SearchScreen = ({ navigation }) => {
         );
     };
 
-    const isOwner = (file) => file?.ownerID === user?.id || file?.ownerID === user?._id;
+    const handleRename = async (fileId, newName) => {
+        await api.updateFile(fileId, { newNameOfFile: newName });
+        performSearch(query);
+    };
+
+    const handleMove = async (fileId, parentId) => {
+        await api.updateFile(fileId, { newParentID: parentId });
+        performSearch(query);
+    };
+
+    const openMoveModal = async () => {
+        try {
+            const allFilesData = await api.getFiles();
+            const folders = allFilesData.filter(f => f.isDir);
+            setMoveFolders(folders);
+            setMoveVisible(true);
+        } catch (error) {
+            Alert.alert('Error', 'Failed to load folders');
+        }
+    };
+
+    const handleCopy = async () => {
+        if (!selectedFile) return;
+        try {
+            await api.copyFile(selectedFile.FID);
+            performSearch(query);
+        } catch (error) {
+            Alert.alert('Error', 'Failed to copy file');
+        }
+    };
+
+    const isOwner = (file) => {
+        const userId = user?.ID || user?.id || user?._id;
+        return String(file?.ownerID) === String(userId);
+    };
 
     const handleSaveFile = async (fileId, content) => {
         await api.updateFile(fileId, { newContent: content });
@@ -198,6 +239,10 @@ const SearchScreen = ({ navigation }) => {
                 file={selectedFile}
                 onClose={() => setActionSheetVisible(false)}
                 onOpen={() => handleFilePress(selectedFile)}
+                onRename={() => setRenameVisible(true)}
+                onMove={openMoveModal}
+                onCopy={handleCopy}
+                onShare={() => setShareVisible(true)}
                 onToggleStar={handleToggleStar}
                 onDelete={handleDelete}
                 isOwner={isOwner(selectedFile)}
@@ -209,7 +254,29 @@ const SearchScreen = ({ navigation }) => {
                 content={fileContent}
                 onClose={() => setFileViewerVisible(false)}
                 onSave={handleSaveFile}
-                canEdit={isOwner(selectedFile)}
+                canEdit={isOwner(selectedFile) || selectedFile?.role === 'edit'}
+                theme={theme}
+            />
+
+            <ShareModal
+                visible={shareVisible}
+                file={selectedFile}
+                onClose={() => setShareVisible(false)}
+            />
+
+            <RenameModal
+                visible={renameVisible}
+                file={selectedFile}
+                onClose={() => setRenameVisible(false)}
+                onRename={handleRename}
+            />
+
+            <MoveModal
+                visible={moveVisible}
+                file={selectedFile}
+                folders={moveFolders}
+                onClose={() => setMoveVisible(false)}
+                onMove={handleMove}
                 theme={theme}
             />
         </View>

@@ -40,8 +40,6 @@ export default function Home() {
     const [searching, setSearching] = useState(false);
 
     const [shareModal, setShareModal] = useState(null);
-    const [shareEmail, setShareEmail] = useState('');
-    const [sharePerm, setSharePerm] = useState('view');
 
     const [moveModal, setMoveModal] = useState(null);
     const [folders, setFolders] = useState([]);
@@ -457,20 +455,7 @@ export default function Home() {
 
     const openShare = (f) => {
         setShareModal(f);
-        setShareEmail('');
-        setSharePerm('view');
         setMenu(null);
-    };
-
-    const share = async () => {
-        if (!shareEmail.trim() || !shareModal) return;
-        try {
-            await api.addPermission(getId(shareModal), shareEmail.trim(), sharePerm);
-            alert('Shared!');
-            setShareModal(null);
-        } catch (e) {
-            alert('Share failed');
-        }
     };
 
     const openMove = async (f) => {
@@ -808,12 +793,7 @@ export default function Home() {
             <ShareModal
                 show={!!shareModal}
                 file={shareModal}
-                email={shareEmail}
-                setEmail={setShareEmail}
-                permission={sharePerm}
-                setPermission={setSharePerm}
                 onClose={() => setShareModal(null)}
-                onShare={share}
             />
 
             <MoveModal
