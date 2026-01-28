@@ -1,37 +1,37 @@
-const dataBase = require('../models/DataBase');
+const FileInfo = require('../models/FileInfo');
 const WebClient = require('../models/webClient');
-const permissionModel = require('../models/Permission');
+const Permission = require('../models/Permission');
 const User = require('../models/user');
 
 // Helper function to get owner name by ID
-const getOwnerName = (ownerID) => {
-    const user = User.findByID(ownerID);
+const getOwnerName = async (ownerID) => {
+    const user = await User.findByID(ownerID);
     return user ? user.name : 'Unknown';
 };
 
-exports.searchFiles = async (req, res) => { 
+exports.searchFiles = async (req, res) => {
     const userID = req.userId;
     const query = req.params.query;
-    
+
     if (!query) {
         return res.status(400).json({ message: 'Missing search query' });
     }
 
     const resultFiles = [];
-    
+
     try {
         // Iterate over ALL files to find ones the user has access to
-        const allFiles = dataBase.getAllFiles();
+        const allFiles = await FileInfo.getAllFiles();
 
         for (const file of allFiles) {
             let hasAccess = false;
 
             // 1. Check if user is the owner
-            if (file.ownerID == userID) {
+            if (String(file.ownerID) === String(userID)) {
                 hasAccess = true;
             } else {
                 // 2. Check if user has explicit permission
-                const userPerm = permissionModel.getUserPermission(file.FID, userID);
+                const userPerm = await Permission.getUserPermission(file.FID, userID);
                 if (userPerm) {
                     hasAccess = true;
                 }
@@ -41,7 +41,7 @@ exports.searchFiles = async (req, res) => {
                 const queryLower = query.toLowerCase();
 
                 // Check filename (case-insensitive)
-                if (file.name.toLowerCase().includes(queryLower)) {
+                if (file.name && file.name.toLowerCase().includes(queryLower)) {
                     resultFiles.push(file);
                     continue; // Already found, skip content check
                 }
@@ -79,14 +79,14 @@ exports.searchFiles = async (req, res) => {
             }
         }
         // return file info including new fields
-        const resultFilesInfo = resultFiles
+        const resultFilesInfo = await Promise.all(resultFiles
             .filter(file => !file.trashed) // exclude trashed files
-            .map(file => ({
+            .map(async file => ({
                 FID: file.FID,
                 name: file.name,
                 isDir: file.isDir,
                 ownerID: file.ownerID,
-                ownerName: getOwnerName(file.ownerID),
+                ownerName: await getOwnerName(file.ownerID),
                 parentID: file.parentID || '',
                 starred: file.isStarredBy ? file.isStarredBy(userID) : false,
                 mimeType: file.mimeType,
@@ -94,7 +94,7 @@ exports.searchFiles = async (req, res) => {
                 createdAt: file.createdAt,
                 modifiedAt: file.modifiedAt,
                 lastAccessed: file.lastAccessed,
-            }));
+            })));
         res.status(200).json(resultFilesInfo);
     } catch (error) {
         console.error('Search Error:', error);

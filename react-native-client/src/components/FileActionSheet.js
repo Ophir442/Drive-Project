@@ -43,9 +43,12 @@ const FileActionSheet = ({
             actions.push(
                 { icon: 'edit', label: 'Rename', onPress: onRename },
                 { icon: 'drive-file-move', label: 'Move', onPress: onMove },
-                { icon: 'content-copy', label: 'Make a copy', onPress: onCopy },
                 { icon: 'person-add', label: 'Share', onPress: onShare }
             );
+        }
+
+        if (!file.isDir) {
+            actions.push({ icon: 'content-copy', label: 'Make a copy', onPress: onCopy });
         }
 
         actions.push({

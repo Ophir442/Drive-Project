@@ -51,7 +51,18 @@ const DrawerContent = ({ navigation, state }) => {
         navigation.closeDrawer();
         if (item.tab) {
             // Navigate to a bottom tab
-            navigation.navigate('MainTabs', { screen: item.tab });
+            if (item.tab === 'Home') {
+                // For Home tab, explicitly set viewType to 'home' to reset state
+                navigation.navigate('MainTabs', {
+                    screen: 'Home',
+                    params: {
+                        screen: 'HomeMain',
+                        params: { viewType: 'home' }
+                    }
+                });
+            } else {
+                navigation.navigate('MainTabs', { screen: item.tab });
+            }
         } else if (item.viewType) {
             // Navigate to Home tab with specific viewType (for recent, trash)
             navigation.navigate('MainTabs', {

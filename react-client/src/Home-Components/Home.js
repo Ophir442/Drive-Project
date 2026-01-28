@@ -647,7 +647,7 @@ export default function Home() {
                 onSearch={search}
                 onClearSearch={clearSearch}
                 currentView={view}
-                onGoHome={() => setView('home')}
+                onGoHome={() => { setView('home'); setQuery(''); setPath([{ id: '', name: 'My Drive' }]); }}
             />
 
             <div className="flex grow hidden">
