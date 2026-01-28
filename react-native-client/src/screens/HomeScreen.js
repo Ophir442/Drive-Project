@@ -356,8 +356,8 @@ const HomeScreen = ({ navigation, route }) => {
     };
 
     const isOwner = (file) => {
-        const userId = user?.id || user?._id;
-        return file?.ownerID === userId || file?.ownerID === user?.id || file?.ownerID === user?._id;
+        const userId = user?.ID || user?.id || user?._id;
+        return String(file?.ownerID) === String(userId);
     };
 
     return (
