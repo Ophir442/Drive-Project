@@ -494,7 +494,7 @@ const HomeScreen = ({ navigation, route }) => {
             )}
 
             {/* FAB for creating new items */}
-            {(viewType === 'my-drive' || viewType === 'my-drive-owned') && (
+            {(viewType === 'home' || viewType === 'my-drive' || viewType === 'my-drive-owned') && (
                 <TouchableOpacity
                     style={[styles.fab, { backgroundColor: theme.background, borderColor: theme.border }]}
                     onPress={() => setNewItemVisible(true)}
