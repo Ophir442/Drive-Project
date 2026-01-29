@@ -43,10 +43,10 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 ### Mobile Registration
 
-![Mobile Registration](mobile_images/register_screen.png)
+![Mobile Registration](mobile_Images/register_screen.png)
 *Mobile registration screen with name, email, password fields and profile picture option*
 
-![Profile Picture Options](mobile_images/register_profile_picture_options.png)
+![Profile Picture Options](mobile_Images/register_profile_picture_options.png)
 *Select profile picture from camera or photo library*
 
 1. Tap "Sign Up" on login screen
@@ -78,7 +78,7 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 ### Mobile Login
 
-![Mobile Login](mobile_images/login_screen.png)
+![Mobile Login](mobile_Images/login_screen.png)
 *Mobile sign in screen with email and password fields*
 
 1. Enter email and password
@@ -89,7 +89,7 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 ### Mobile Sign Out
 
-![Sign Out Confirmation](mobile_images/sign_out_confirmation.png)
+![Sign Out Confirmation](mobile_Images/sign_out_confirmation.png)
 *Confirmation dialog before signing out*
 
 1. Open drawer menu (hamburger icon or swipe from left)
@@ -143,10 +143,10 @@ Toggle between views using the icons in the top-right corner.
 
 ### Mobile Layout
 
-![Mobile Drawer Light](mobile_images/drawer_menu_light.png)
+![Mobile Drawer Light](mobile_Images/drawer_menu_light.png)
 *Drawer menu in light mode showing navigation options*
 
-![Mobile Drawer Dark](mobile_images/drawer_menu_dark.png)
+![Mobile Drawer Dark](mobile_Images/drawer_menu_dark.png)
 *Drawer menu in dark mode*
 
 **Components**:
@@ -158,16 +158,16 @@ Toggle between views using the icons in the top-right corner.
 
 ### Mobile Views
 
-![My Drive Empty](mobile_images/my_drive_empty.png)
+![My Drive Empty](mobile_Images/my_drive_empty.png)
 *Empty My Drive view*
 
-![Starred Empty](mobile_images/starred_empty.png)
+![Starred Empty](mobile_Images/starred_empty.png)
 *Empty Starred view*
 
-![Shared Empty](mobile_images/shared_with_me_empty.png)
+![Shared Empty](mobile_Images/shared_with_me_empty.png)
 *Empty Shared with me view*
 
-![Recent Empty](mobile_images/recent_files_empty.png)
+![Recent Empty](mobile_Images/recent_files_empty.png)
 *Empty Recent files view*
 
 ---
@@ -187,11 +187,11 @@ Toggle between views using the icons in the top-right corner.
 | Upload | "+ New" → "New file" → "Upload file" | FAB (+) → "Upload" |
 
 **Mobile Create Menu**:
-![Create New Menu](mobile_images/create_new_menu.png)
+![Create New Menu](mobile_Images/create_new_menu.png)
 *Tap the (+) FAB button to see create options: Folder, Upload, Text File*
 
 **Mobile Create File with Content**:
-![Create File](mobile_images/create_file_with_content.png)
+![Create File](mobile_Images/create_file_with_content.png)
 *Creating a new text file with name and content*
 
 **Create Folder**:
@@ -224,13 +224,13 @@ Toggle between views using the icons in the top-right corner.
 
 **Mobile Text Editor**:
 
-![View Text File](mobile_images/view_text_file.png)
+![View Text File](mobile_Images/view_text_file.png)
 *Viewing a text file on mobile - tap pencil icon to edit*
 
-![Edit Text File](mobile_images/edit_text_file.png)
+![Edit Text File](mobile_Images/edit_text_file.png)
 *Editing a text file with undo/redo and save options*
 
-![Text File Saved](mobile_images/view_text_file_saved.png)
+![Text File Saved](mobile_Images/view_text_file_saved.png)
 *File after saving changes*
 
 **Images**: Full display with download option
@@ -268,10 +268,10 @@ Right-click any file to see available actions:
 
 **Mobile Action Sheet** (long-press a file):
 
-![Owner Action Sheet](mobile_images/file_action_sheet_owner.png)
+![Owner Action Sheet](mobile_Images/file_action_sheet_owner.png)
 *Action sheet for your own files with all options including Share and Move to Trash*
 
-![Shared File Action Sheet](mobile_images/file_action_sheet_shared.png)
+![Shared File Action Sheet](mobile_Images/file_action_sheet_shared.png)
 *Action sheet for shared files (limited options - no Share or Trash)*
 
 ### Details Panel
@@ -296,7 +296,7 @@ Shows: Type, Size, Owner, Location, Starred status, Created date, Modified date
 
 **Mobile Rename**:
 
-![Mobile File Renamed](mobile_images/file_renamed.png)
+![Mobile File Renamed](mobile_Images/file_renamed.png)
 *File renamed on mobile - "Hemi renamed!!" shown in file list*
 
 ### Move File
@@ -306,10 +306,10 @@ Shows: Type, Size, Owner, Location, Starred status, Created date, Modified date
 
 **Mobile Move**:
 
-![Mobile Move Modal](mobile_images/move_file_modal.png)
+![Mobile Move Modal](mobile_Images/move_file_modal.png)
 *Select destination folder on mobile*
 
-![After Move](mobile_images/folder_contents_after_move.png)
+![After Move](mobile_Images/folder_contents_after_move.png)
 *File moved inside folder*
 
 ### Delete File
@@ -351,13 +351,13 @@ Shows: Type, Size, Owner, Location, Starred status, Created date, Modified date
 
 **Mobile Sharing**:
 
-![Create File for Sharing](mobile_images/create_file_for_sharing.png)
+![Create File for Sharing](mobile_Images/create_file_for_sharing.png)
 *Creating a file to share with another user*
 
-![Mobile Share Add Editor](mobile_images/share_modal_add_editor.png)
+![Mobile Share Add Editor](mobile_Images/share_modal_add_editor.png)
 *Adding a user with Edit permission on mobile*
 
-![Mobile Share User Added](mobile_images/share_modal_user_added.png)
+![Mobile Share User Added](mobile_Images/share_modal_user_added.png)
 *User added as Editor - can view and modify the file*
 
 ### Managing Shared Users
@@ -375,10 +375,10 @@ Files shared with you appear in **"Shared with me"** section (sidebar on web, ta
 
 **Mobile Shared Files**:
 
-![Mobile Shared File](mobile_images/shared_file_recipient_view.png)
+![Mobile Shared File](mobile_Images/shared_file_recipient_view.png)
 *Recipient's home screen showing shared file from Tzvi*
 
-![Mobile Shared File Content](mobile_images/shared_file_edited_content.png)
+![Mobile Shared File Content](mobile_Images/shared_file_edited_content.png)
 *Editor viewing and editing shared file content*
 
 ### Viewing Shared Files
@@ -412,7 +412,7 @@ Click the star icon on any file to add/remove from starred.
 
 **Mobile Starred**:
 
-![Mobile Starred](mobile_images/starred_with_file.png)
+![Mobile Starred](mobile_Images/starred_with_file.png)
 *Starred files on mobile with yellow star indicator*
 
 ### Recent Files
@@ -422,7 +422,7 @@ Click the star icon on any file to add/remove from starred.
 
 **Mobile Recent**:
 
-![Mobile Recent](mobile_images/recent_files_with_items.png)
+![Mobile Recent](mobile_Images/recent_files_with_items.png)
 *Recent files on mobile showing recently accessed items*
 
 ### Folders with Files
@@ -432,10 +432,10 @@ Click the star icon on any file to add/remove from starred.
 
 **Mobile My Drive with Files**:
 
-![Mobile My Drive](mobile_images/my_drive_with_files.png)
+![Mobile My Drive](mobile_Images/my_drive_with_files.png)
 *My Drive on mobile showing files and folders in list view*
 
-![Mobile Grid View](mobile_images/my_drive_grid_view.png)
+![Mobile Grid View](mobile_Images/my_drive_grid_view.png)
 *My Drive in grid view - toggle with the icon in header*
 
 ---
@@ -458,10 +458,10 @@ Click the star icon on any file to add/remove from starred.
 2. Type query (real-time results)
 3. Tap result to view
 
-![Mobile Search by Name](mobile_images/search_by_name.png)
+![Mobile Search by Name](mobile_Images/search_by_name.png)
 *Search results matching file name "S" - shows 2 results*
 
-![Mobile Search by Content](mobile_images/search_by_content.png)
+![Mobile Search by Content](mobile_Images/search_by_content.png)
 *Search by content - finds files containing "Q" in their content*
 
 ---
@@ -480,10 +480,10 @@ Items in trash will be deleted after 30 days.
 
 **Mobile Trash**:
 
-![Mobile Trash Empty Light](mobile_images/trash_empty_light.png)
+![Mobile Trash Empty Light](mobile_Images/trash_empty_light.png)
 *Empty trash in light mode*
 
-![Mobile Trash with File](mobile_images/trash_with_file.png)
+![Mobile Trash with File](mobile_Images/trash_with_file.png)
 *Trash with deleted file - "Empty trash" button in header*
 
 ### Restore File
@@ -491,7 +491,7 @@ Right-click/Long-press → "Restore"
 
 **Mobile Restore/Delete Options**:
 
-![Mobile Trash Options](mobile_images/trash_file_options.png)
+![Mobile Trash Options](mobile_Images/trash_file_options.png)
 *Long-press file in trash to see Restore or Delete forever options*
 
 ### Empty Trash
@@ -504,7 +504,7 @@ Right-click/Long-press → "Restore"
 
 **Mobile Empty Trash**:
 
-![Mobile Trash Empty Dark](mobile_images/trash_empty_dark.png)
+![Mobile Trash Empty Dark](mobile_Images/trash_empty_dark.png)
 *Empty trash in dark mode*
 
 **Warning**: Permanent deletion cannot be undone!
