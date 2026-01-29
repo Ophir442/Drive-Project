@@ -227,16 +227,64 @@ Components use `useSafeAreaInsets()` to respect device notches and home indicato
 
 ## Screenshots
 
-*Mobile screenshots will be added to the `react_Native_Images/` folder.*
+Mobile screenshots are located in the `mobile_images/` folder.
 
-Key screens to capture:
-- Login Screen
-- Home Screen with files
-- My Drive with folder navigation
-- File Action Sheet (long-press)
-- Drawer Menu
-- Dark Theme
-- Share Modal
+### Authentication Screens
+
+| Screenshot | Description |
+|------------|-------------|
+| ![Login](mobile_images/login_screen.png) | Login screen with email and password |
+| ![Register](mobile_images/register_screen.png) | Registration form |
+| ![Profile Options](mobile_images/register_profile_picture_options.png) | Profile picture selection |
+
+### Navigation
+
+| Screenshot | Description |
+|------------|-------------|
+| ![Drawer Light](mobile_images/drawer_menu_light.png) | Drawer menu (light mode) |
+| ![Drawer Dark](mobile_images/drawer_menu_dark.png) | Drawer menu (dark mode) |
+
+### File Views
+
+| Screenshot | Description |
+|------------|-------------|
+| ![My Drive](mobile_images/my_drive_with_files.png) | My Drive with files (list view) |
+| ![Grid View](mobile_images/my_drive_grid_view.png) | My Drive (grid view) |
+| ![Recent](mobile_images/recent_files_with_items.png) | Recent files |
+| ![Starred](mobile_images/starred_with_file.png) | Starred files |
+
+### File Operations
+
+| Screenshot | Description |
+|------------|-------------|
+| ![Create Menu](mobile_images/create_new_menu.png) | FAB create menu |
+| ![Create File](mobile_images/create_file_with_content.png) | Creating new file |
+| ![Action Sheet](mobile_images/file_action_sheet_owner.png) | File action sheet |
+| ![View File](mobile_images/view_text_file.png) | Viewing text file |
+| ![Edit File](mobile_images/edit_text_file.png) | Editing text file |
+| ![Move Modal](mobile_images/move_file_modal.png) | Move file dialog |
+
+### Sharing
+
+| Screenshot | Description |
+|------------|-------------|
+| ![Share Modal](mobile_images/share_modal_add_editor.png) | Share dialog |
+| ![User Added](mobile_images/share_modal_user_added.png) | User added with permissions |
+| ![Shared View](mobile_images/shared_file_recipient_view.png) | Recipient viewing shared file |
+
+### Search
+
+| Screenshot | Description |
+|------------|-------------|
+| ![Search Name](mobile_images/search_by_name.png) | Search by file name |
+| ![Search Content](mobile_images/search_by_content.png) | Search by file content |
+
+### Trash
+
+| Screenshot | Description |
+|------------|-------------|
+| ![Trash Files](mobile_images/trash_with_file.png) | Trash with deleted files |
+| ![Trash Options](mobile_images/trash_file_options.png) | Restore/Delete options |
 
 ---
 
