@@ -265,13 +265,47 @@ Shows: Type, Size, Owner, Location, Starred status, Created date, Modified date
 **Web**: Right-click → "Share"
 **Mobile**: Long-press → "Share"
 
-1. Enter recipient's email
-2. Select permission (View/Edit)
-3. Click/Tap "Add"
+![Share Modal](web_Images/share_modal_empty.png)
+*Share dialog showing owner and "Add people" section*
+
+**Steps to share:**
+1. Enter recipient's email address
+2. Select permission level from dropdown (Viewer or Editor)
+3. Click "Add" button
+
+![Share with Viewer](web_Images/share_modal_with_viewer.png)
+*File shared with another user as Viewer - can view but not edit*
+
+![Share with Editor](web_Images/share_modal_with_editor.png)
+*File shared with Editor permission - can view and edit*
+
+### Managing Shared Users
+
+- **Change permission**: Use the dropdown next to the user's name
+- **Remove access**: Click the X button next to the user
+- **View all users**: All users with access are listed in "People with access"
 
 ### Accessing Shared Files
 
 Files shared with you appear in **"Shared with me"** section (sidebar on web, tab on mobile).
+
+![Shared With Me](web_Images/shared_with_me_view.png)
+*Files shared by others appear in "Shared with me"*
+
+### Viewing Shared Files
+
+**As Viewer (read-only)**:
+
+![View as Viewer](web_Images/view_shared_file_readonly.png)
+*Viewers can only read file content - no edit option*
+
+**As Editor**:
+
+![View as Editor](web_Images/view_shared_file_edit_button.png)
+*Editors see an "Edit" button to modify the file*
+
+![Editing Shared File](web_Images/text_editor_shared_editing.png)
+*Editors can modify and save changes to shared files*
 
 ---
 
