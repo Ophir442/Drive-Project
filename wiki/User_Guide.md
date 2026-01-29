@@ -32,18 +32,19 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 ### Web Registration
 
-![Web Registration](screenshots/web-registration.png)
-*Screenshot: Web registration form*
+![Web Registration](web_Images/registration_with_profile_picture.png)
+*Create account form with email, name, password fields and profile picture upload*
 
-1. Click "Don't have an account? Register"
-2. Fill in all fields
-3. Click "Register"
-4. Redirected to login on success
+1. Click "Create account" link on login page
+2. Fill in email, name, and password (confirm password)
+3. Optionally upload a profile picture
+4. Click "Create" button
+5. Redirected to login on success
 
 ### Mobile Registration
 
-![Mobile Registration](screenshots/mobile-registration.png)
-*Screenshot: Mobile registration screen*
+![Mobile Registration](react_Native_Images/mobile_registration.png)
+*Mobile registration screen*
 
 1. Tap "Register" on login screen
 2. Fill in form (email keyboard auto-enabled)
@@ -56,17 +57,26 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 ### Web Login
 
-![Web Login](screenshots/web-login-page.png)
-*Screenshot: Web login page*
+![Web Login](web_Images/login_page_empty.png)
+*Sign in page with Google-style layout*
+
+![Web Login Filled](web_Images/login_page_filled.png)
+*Login form with credentials entered*
 
 1. Enter email and password
-2. Click "Login"
-3. Dashboard appears on success
+2. Optionally check "Show password" to verify input
+3. Click "Sign in"
+4. Dashboard appears on success
+
+**Returning User**: If you've logged in before, the system remembers your profile picture.
+
+![Returning User Login](web_Images/login_returning_user.png)
+*Welcome back screen for returning users*
 
 ### Mobile Login
 
-![Mobile Login](screenshots/mobile-login-page.png)
-*Screenshot: Mobile login page*
+![Mobile Login](react_Native_Images/mobile_login.png)
+*Mobile login screen*
 
 1. Enter credentials
 2. Tap "Login"
@@ -80,8 +90,8 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 ### Web Layout
 
-![Web Dashboard](screenshots/web-dashboard-overview.png)
-*Screenshot: Web dashboard with components labeled*
+![Web Dashboard](web_Images/home_with_files.png)
+*Home dashboard showing files with sidebar navigation*
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -103,14 +113,26 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 **Components**:
 - **Header**: Search, theme toggle, profile menu
-- **Sidebar**: "+ New" button, navigation links
-- **Main Content**: Breadcrumb, view toggle, file list
-- **Details Panel**: Selected file info (Ctrl+I to toggle)
+- **Sidebar**: "+ New" button, navigation links (Home, My Drive, Shared, Starred, Recent, Trash)
+- **Main Content**: Breadcrumb, view toggle (list/grid), file list
+- **Details Panel**: Selected file info (click "Details" in context menu)
+
+### View Modes
+
+**List View** (default):
+![List View](web_Images/dark_mode_list_view.png)
+*Files displayed in list format with columns*
+
+**Grid View**:
+![Grid View](web_Images/dark_mode_grid_view.png)
+*Files displayed as thumbnail cards*
+
+Toggle between views using the icons in the top-right corner.
 
 ### Mobile Layout
 
-![Mobile Layout](screenshots/mobile-layout-overview.png)
-*Screenshot: Mobile home screen with drawer open*
+![Mobile Layout](react_Native_Images/mobile_layout.png)
+*Mobile home screen with drawer*
 
 **Components**:
 - **Header**: Hamburger menu (☰), search icon (🔍), options (⋮)
@@ -124,14 +146,29 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 ### Creating Files and Folders
 
+**New Menu**:
+![New Menu](web_Images/new_menu_dropdown.png)
+*Click "+ New" to see options*
+
 | Action | Web | Mobile |
 |--------|-----|--------|
-| New Folder | "+ New" → "Folder" | FAB (+) → "New Folder" |
-| New File | "+ New" → "New File" | FAB (+) → "New File" |
-| Upload | "+ New" → "Upload" or drag & drop | FAB (+) → "Upload" |
+| New Folder | "+ New" → "New folder" | FAB (+) → "New Folder" |
+| New File | "+ New" → "New file" | FAB (+) → "New File" |
+| Upload | "+ New" → "New file" → "Upload file" | FAB (+) → "Upload" |
 
-![Create Folder](screenshots/create-folder.png)
-*Screenshot: Create folder modal*
+**Create Folder**:
+![Create Folder](web_Images/new_folder_modal.png)
+*Enter folder name and click Create*
+
+**Create/Upload File**:
+![New File Modal](web_Images/new_file_modal.png)
+*Choose to create empty file or upload*
+
+![Upload File](web_Images/upload_file_modal.png)
+*Drag and drop or click to select file*
+
+![File Selected](web_Images/upload_file_selected.png)
+*Selected file ready to upload*
 
 ### Viewing Files
 
@@ -139,27 +176,76 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 |-----|--------|
 | Double-click file | Tap file |
 
-- **Text files**: Opens in editor (editable on web)
-- **Images**: Full display with zoom
-- **Folders**: Navigate inside
+**Text files**: Opens in editor (editable on web)
 
-![File Viewer](screenshots/file-viewer.png)
-*Screenshot: File viewer showing text file*
+![Text Editor](web_Images/text_editor.png)
+*Built-in text editor with Save/Cancel buttons*
 
-### Rename, Move, Delete, Copy
+![File Saved](web_Images/file_saved_alert.png)
+*Confirmation after saving changes*
 
-| Action | Web | Mobile |
-|--------|-----|--------|
-| Rename | Right-click → "Rename" or F2 | Long-press → "Rename" |
-| Move | Right-click → "Move" or drag & drop | Long-press → "Move" |
-| Delete | Right-click → "Delete" or Del key | Long-press → "Delete" |
-| Copy | Right-click → "Copy" | Long-press → "Copy" |
+**Images**: Full display with download option
 
-![Context Menu](screenshots/context-menu.png)
-*Screenshot: Right-click context menu (web)*
+![Image Viewer](web_Images/view_image_file.png)
+*Image preview with download button*
 
-![Action Sheet](screenshots/action-sheet.png)
-*Screenshot: Long-press action sheet (mobile)*
+**PDFs**: Built-in PDF viewer with navigation
+
+![PDF Viewer](web_Images/view_pdf_file.png)
+*PDF viewer with page controls*
+
+**Folders**: Navigate inside (breadcrumb shows path)
+
+![Folder Contents](web_Images/folder_contents.png)
+*Inside a folder showing breadcrumb navigation*
+
+### Context Menu Actions
+
+Right-click any file to see available actions:
+
+![Context Menu](web_Images/context_menu.png)
+*Right-click context menu with all file actions*
+
+| Action | Description |
+|--------|-------------|
+| Open | View/edit the file |
+| Star/Unstar | Add to or remove from Starred |
+| Details | Show file information panel |
+| Make a copy | Duplicate the file |
+| Share | Share with other users |
+| Rename | Change file name |
+| Move | Move to different folder |
+| Trash | Move to trash |
+
+### Details Panel
+
+![Details Panel](web_Images/details_panel.png)
+*File details showing type, size, owner, location, dates*
+
+Shows: Type, Size, Owner, Location, Starred status, Created date, Modified date
+
+### Copy File
+
+![File Copied](web_Images/file_copied_alert.png)
+*Confirmation when file is copied*
+
+![After Copy](web_Images/file_after_copy.png)
+*"Copy of" prefix added to duplicated file*
+
+### Rename File
+
+![Renamed File](web_Images/file_renamed.png)
+*File renamed successfully*
+
+### Move File
+
+![Move Modal](web_Images/move_file_modal.png)
+*Select destination folder*
+
+### Delete File
+
+![Delete Confirmation](web_Images/delete_confirmation.png)
+*Confirm before moving to trash*
 
 **Note**: Delete moves to trash (soft delete). Restore from Trash section.
 
@@ -171,13 +257,10 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 | Permission | View | Edit | Delete | Share |
 |------------|------|------|--------|-------|
-| **View** | ✅ | ❌ | ❌ | ❌ |
-| **Edit** | ✅ | ✅ | ✅ | ✅ |
+| **View** | Yes | No | No | No |
+| **Edit** | Yes | Yes | Yes | Yes |
 
 ### Sharing a File
-
-![Share Modal](screenshots/share-modal.png)
-*Screenshot: Share modal with permission selector*
 
 **Web**: Right-click → "Share"
 **Mobile**: Long-press → "Share"
@@ -186,15 +269,33 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 2. Select permission (View/Edit)
 3. Click/Tap "Add"
 
-### Managing Permissions
-
-- Change permission level via dropdown
-- Remove access with "Remove" button
-- View all shared users in the modal
-
 ### Accessing Shared Files
 
 Files shared with you appear in **"Shared with me"** section (sidebar on web, tab on mobile).
+
+---
+
+## Special Views
+
+### Starred Files
+
+![Starred View](web_Images/starred_view.png)
+*Files you've starred for quick access*
+
+Click the star icon on any file to add/remove from starred.
+
+![Files with Stars](web_Images/files_starred.png)
+*Yellow star indicates starred files*
+
+### Recent Files
+
+![Recent View](web_Images/recent_view.png)
+*Recently accessed files sorted by "Opened" date*
+
+### Folders with Files
+
+![Home with Folders](web_Images/home_with_folder.png)
+*Dashboard showing folders and files separately*
 
 ---
 
@@ -205,32 +306,43 @@ Files shared with you appear in **"Shared with me"** section (sidebar on web, ta
 2. Press Enter
 3. Results appear in main area
 
+![Search by Name](web_Images/search_results.png)
+*Search results matching file name*
+
+![Search by Content](web_Images/search_content_results.png)
+*Search also finds content within text files*
+
 ### Mobile
 1. Tap search icon (🔍)
 2. Type query (real-time results)
 3. Tap result to view
-
-![Search Results](screenshots/search-results.png)
-*Screenshot: Search results*
 
 ---
 
 ## Trash Management
 
 ### View Trash
+
+![Trash View](web_Images/trash_view.png)
+*Trash showing deleted files with "Empty trash" button*
+
 **Web**: Click "Trash" in sidebar
 **Mobile**: Drawer → "Trash"
+
+Items in trash will be deleted after 30 days.
 
 ### Restore File
 Right-click/Long-press → "Restore"
 
-### Permanent Delete
-Right-click/Long-press → "Delete Forever"
-**Warning**: Cannot be undone!
-
 ### Empty Trash
-**Web**: "Empty Trash" button
-**Mobile**: Options (⋮) → "Empty Trash"
+
+![Empty Trash Confirmation](web_Images/empty_trash_confirmation.png)
+*Confirm before permanently deleting all items*
+
+![Empty Trash](web_Images/trash_empty.png)
+*Trash after emptying*
+
+**Warning**: Permanent deletion cannot be undone!
 
 ---
 
@@ -240,14 +352,22 @@ Toggle dark/light mode:
 - **Web**: Click sun/moon icon in header
 - **Mobile**: Drawer → "Dark Mode" switch
 
-![Dark Theme](screenshots/dark-theme.png)
-*Screenshot: Application in dark mode*
+![Dark Mode List](web_Images/dark_mode_list_view.png)
+*Application in dark mode (list view)*
+
+![Dark Mode Grid](web_Images/dark_mode_grid_view.png)
+*Application in dark mode (grid view)*
 
 ---
 
-## Logout
+## Profile and Logout
 
-- **Web**: Click profile → "Logout"
+Click your profile picture in the header to see options:
+
+![Profile Dropdown](web_Images/profile_dropdown.png)
+*Profile menu showing user info and Sign out option*
+
+- **Web**: Click profile → "Sign out"
 - **Mobile**: Drawer → "Logout"
 
 ---

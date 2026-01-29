@@ -93,9 +93,6 @@ The system follows a **three-tier architecture** with clear separation of concer
 └──────────────────┘  └─────────────────────────────────────┘
 ```
 
-![Architecture Diagram](screenshots/architecture-diagram.png)
-*Add visual system architecture diagram*
-
 ### Data Flow: File Upload
 
 1. **Client** → User uploads file via React/React Native UI

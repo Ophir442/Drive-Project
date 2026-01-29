@@ -64,9 +64,6 @@ This builds:
 - React frontend image (`drive-frontend`)
 - Pulls MongoDB image from Docker Hub
 
-![Docker Build Output](screenshots/docker-build.png)
-*Screenshot: Docker Compose build output showing successful image creation*
-
 ---
 
 ## Running the Application
@@ -87,9 +84,6 @@ Docker Compose manages dependencies automatically:
 2. **C++ Storage Server** (Port 8080) - File storage backend
 3. **Web Server** (Port 3000) - API backend
 4. **React Frontend** (Port 3001) - Web interface
-
-![Docker Services Running](screenshots/docker-running.png)
-*Screenshot: Docker Compose up output showing all services running*
 
 ### Check Service Health
 
@@ -112,9 +106,6 @@ docker logs drive_server_container
 
 Expected: "Server running on port 8080", "ThreadPool initialized with 10 workers"
 
-![C++ Server Logs](screenshots/cpp-server-logs.png)
-*Screenshot: C++ server logs showing successful initialization*
-
 ### 2. Verify Web Server API
 
 Open browser or use curl to test:
@@ -136,28 +127,32 @@ Inside shell: `show dbs` should list databases.
 
 Open browser: `http://localhost:3001`
 
-You should see the login page.
+You should see the login page:
 
-![Web Login Page](screenshots/web-login.png)
-*Screenshot: Web application login page*
+![Web Login Page](web_Images/login_page_empty.png)
+*Web application login page*
 
 ### 5. Test User Registration & Login
 
-1. Click "Register" and create an account
+1. Click "Create account" and register
+
+![Registration](web_Images/registration_with_profile_picture.png)
+*Registration form*
+
 2. Login with your credentials
 3. Main dashboard should appear
 
-![Web Dashboard](screenshots/web-dashboard.png)
-*Screenshot: Main dashboard after successful login*
+![Web Dashboard](web_Images/home_with_files.png)
+*Main dashboard after successful login*
 
 ### 6. Test File Operations
 
-- Create a folder using "+ New" → "Folder"
-- Upload a file using "+ New" → "File Upload"
+- Create a folder using "+ New" → "New folder"
+- Upload a file using "+ New" → "New file" → "Upload file"
 - Right-click a file to see context menu options
 
-![File Operations](screenshots/web-file-operations.png)
-*Screenshot: Context menu showing available file operations*
+![File Operations](web_Images/context_menu.png)
+*Context menu showing available file operations*
 
 ---
 
@@ -186,9 +181,6 @@ Edit `src/config.js` and set your machine's local IP:
 npx expo start
 ```
 
-![Expo CLI Output](screenshots/expo-start.png)
-*Screenshot: Expo CLI output with QR code*
-
 ### Step 4: Run on Device/Emulator
 
 | Option | Instructions |
@@ -197,17 +189,11 @@ npx expo start
 | **Android Emulator** | Press `a` in Expo CLI |
 | **iOS Simulator** | Press `i` in Expo CLI (macOS only) |
 
-![Mobile App Login](screenshots/mobile-login.png)
-*Screenshot: Mobile app login screen*
-
 ### Step 5: Test Mobile App
 
 1. Login with same credentials as web
 2. Navigate using bottom tabs (Home, My Drive, Shared, Starred)
 3. Long-press a file to open action sheet
-
-![Mobile Home Screen](screenshots/mobile-home.png)
-*Screenshot: Mobile app home screen showing files*
 
 ---
 
@@ -263,9 +249,6 @@ docker rmi drive-app drive-web-server drive-frontend
 ```bash
 docker-compose run tests
 ```
-
-![Test Results](screenshots/test-results.png)
-*Screenshot: Test execution output showing all tests passing*
 
 ---
 

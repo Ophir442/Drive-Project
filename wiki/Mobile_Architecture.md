@@ -84,9 +84,6 @@ App
              └─ Starred Tab → HomeScreen (viewType='starred')
 ```
 
-![Navigation Flow](screenshots/mobile-navigation-flow.png)
-*Diagram: Mobile app navigation hierarchy*
-
 ### Navigation Pattern Details
 
 **Auth Stack**: Simple stack for Login ↔ Register, no header (custom UI)
@@ -230,33 +227,16 @@ Components use `useSafeAreaInsets()` to respect device notches and home indicato
 
 ## Screenshots
 
-### Login Screen
-![Mobile Login](screenshots/mobile-login-screen.png)
-*Mobile login screen with email and password fields*
+*Mobile screenshots will be added to the `react_Native_Images/` folder.*
 
-### Home Screen
-![Mobile Home](screenshots/mobile-home-screen.png)
-*Home screen showing recent files*
-
-### My Drive with Files
-![Mobile My Drive](screenshots/mobile-mydrive.png)
-*My Drive tab with folder navigation*
-
-### File Action Sheet
-![Action Sheet](screenshots/mobile-action-sheet.png)
-*Action sheet opened on long-press*
-
-### Drawer Menu
-![Drawer](screenshots/mobile-drawer-open.png)
-*Drawer menu showing user profile and navigation*
-
-### Dark Theme
-![Dark Theme](screenshots/mobile-dark-theme.png)
-*App in dark mode*
-
-### Share Modal
-![Share Modal](screenshots/mobile-share-modal.png)
-*Share file modal with permission selection*
+Key screens to capture:
+- Login Screen
+- Home Screen with files
+- My Drive with folder navigation
+- File Action Sheet (long-press)
+- Drawer Menu
+- Dark Theme
+- Share Modal
 
 ---
 
