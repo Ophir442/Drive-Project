@@ -15,14 +15,9 @@ const authorizer = (req, res, next) => {
     }
 
     // if there isnt a user ID in the url for an action that needs a logged-in user, we return an unauthorized error
-    // if (!userId) {
-    //     /*
-    //     for part 3 of the project, we will allow actions without a logged-in user
-    //     for part 4, we will uncomment the following line to enforce authorization
-    //     + we will check the user exists in the database
-    //     */
-    //     return res.status(401).json({ error: "Unauthorized: Missing User ID" });
-    // }
+    if (!userId) {
+        return res.status(401).json({ error: "Unauthorized: Missing User ID" });
+    }
 
     // save user id to request object for further use in controllers
     req.userId = userId;
