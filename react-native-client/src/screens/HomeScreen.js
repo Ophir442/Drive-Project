@@ -666,7 +666,10 @@ const HomeScreen = ({ navigation, route }) => {
                 visible={fileViewerVisible}
                 file={selectedFile}
                 content={fileContent}
-                onClose={() => setFileViewerVisible(false)}
+                onClose={() => {
+                    setFileViewerVisible(false);
+                    fetchFiles();
+                }}
                 onSave={handleSaveFile}
                 canEdit={isOwner(selectedFile) || selectedFile?.role === 'edit'}
                 theme={theme}

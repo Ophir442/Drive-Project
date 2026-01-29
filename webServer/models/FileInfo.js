@@ -82,6 +82,7 @@ fileInfoSchema.statics.update = async function(fileID, newNameOfFile, newParentI
         if (newParentID !== undefined) file.parentID = newParentID;
         if (newSize !== null) file.size = newSize;
         file.modifiedAt = Date.now();
+        file.lastAccessed = Date.now();
         return file.save();
     }
     return null;

@@ -282,8 +282,8 @@ exports.getFileContentByID = async (req, res) => {
             return res.status(404).json({ message: 'File not found' });
         }
 
-        // Async update of last accessed (fire and forget, or await if critical)
-        await file.updateLastAccessed();
+        // Update last accessed timestamp
+        await FileInfo.findByIdAndUpdate(fileID, { lastAccessed: Date.now() });
 
         const fileContentResponse = await WebClient.send('GET ' + file.storageNameOfFile);
 
