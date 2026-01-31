@@ -15,7 +15,7 @@ docker-compose up --build
 docker-compose up
 ```
 
-### 2. Run expo 
+### 2.1 Run expo (for mobile)
 From the react-native-client directory:
 
 **For first time, install dependencies:**
@@ -26,6 +26,9 @@ npm install
 ```bash
 npx expo start --clear
 ```
+
+### 2.2 Go to localhost:3001 (for mobile)
+Open a web browser and enter http://localhost:3001 to use our site.
 
 ## Wiki
 Go to the wiki folder, and then open the Home.md file : )
