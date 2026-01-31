@@ -37,7 +37,7 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 
 1. Click "Create account" link on login page
 2. Fill in email, name, and password (confirm password)
-3. Optionally upload a profile picture
+3. Upload a profile picture
 4. Click "Create" button
 5. Redirected to login on success
 
