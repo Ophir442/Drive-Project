@@ -25,7 +25,7 @@ Complete guide for using the Google Drive Clone application on both **Web** and 
 | Name | Full name (any characters) |
 | Email | Valid email format, must be unique |
 | Password | Minimum 8 characters, letters and numbers only |
-| Profile Image | Optional |
+| Profile Image | Required |
 
 **Valid passwords**: `password123`, `MyPass2024`
 **Invalid**: `pass12` (too short), `pass@123` (special char)
